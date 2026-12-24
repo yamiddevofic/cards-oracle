@@ -34,8 +34,8 @@ function Sources({ group, cards }) {
       <p>{entry.note}</p>
       <a href={entry.href} target="_blank" rel="noreferrer">{entry.author} · {entry.location} ↗</a>
     </div>)}
-    <p>{oracle ? 'Oráculo aplica la relación entre palos a las claves propias de las dos barajas.' :
-      'La interpretación aplica estas referencias a las cartas visibles. El texto es una síntesis de Oráculo.'}</p>
+    <p>{oracle ? 'La Mesa Roja aplica la relación entre palos a las claves propias de las dos barajas.' :
+      'La interpretación aplica estas referencias a las cartas visibles. El texto es una síntesis de La Mesa Roja.'}</p>
   </details>
 }
 

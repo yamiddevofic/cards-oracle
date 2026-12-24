@@ -1,4 +1,4 @@
-# Oráculo de Cartas
+# La Mesa Roja
 
 Mesa interactiva en español con React, Vite y Three.js. Las imágenes de los naipes, los textos y las fuentes se sirven desde el proyecto. La lectura básica funciona sin cuentas ni servicios de IA.
 

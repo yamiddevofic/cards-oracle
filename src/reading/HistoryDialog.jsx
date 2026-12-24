@@ -65,7 +65,7 @@ export default function HistoryDialog({ history, close, resume, saveCurrent, can
       setQuery('')
     } catch (e) {
       fail(e.name === 'QuotaExceededError' ? 'Falta espacio para la copia. El historial anterior se conserva.'
-        : 'No se pudo restaurar el archivo. Elige una copia JSON creada por Oráculo.')
+        : 'No se pudo restaurar el archivo. Elige una copia JSON creada por La Mesa Roja.')
     }
   }
   function request(record) {

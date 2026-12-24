@@ -105,7 +105,7 @@ const CardList = ({
     <div className={`min-h-screen bg-gray-50 dark:bg-gray-900 ${className}`}>
       <div className="max-w-7xl mx-auto p-4 lg:p-6">
         <h1 className="text-gray-800 dark:text-white text-center mb-8 text-2xl lg:text-5xl font-light tracking-wider" style={{ fontFamily: 'Edu NSW ACT Cursive, sans-serif' }}>
-          Oráculo de Cartas
+          La Mesa Roja
         </h1>
 
         {/* Card Filter Component */}

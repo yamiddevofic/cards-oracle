@@ -473,7 +473,7 @@ function App({ initialPreferences }) {
     <div className="embers" aria-hidden="true">{Array.from({ length: 52 }, (_, i) =>
       <i key={i} style={{ left: (i * 41.177 % 100) + '%', top: (i * 17.37 % 100) + '%', animationDelay: -(i % 11) + 's' }}/>)}</div>
     <header>
-      <div className="brand"><img src="/favicon.svg" alt=""/>Oráculo</div>
+      <div className="brand"><img src="/favicon.svg" alt=""/>La Mesa Roja</div>
       <nav>
         {reading && <button className="library" aria-label="Nueva tirada" title="Nueva tirada" onClick={() => open('restart')}><ArrowLeft size={18}/><span>Nueva tirada</span></button>}
         <button className="library" aria-label="Historial de lecturas" title="Historial de lecturas" onClick={() => open('history')}><History size={19}/><span>Historial</span></button>

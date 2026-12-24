@@ -105,13 +105,13 @@ function GuideSources({ card }) {
       <h3>Tradición de Kier</h3>
       {key && <p>{key}.</p>}
       <p>Iglesias Janeiro estudia los planos espiritual, mental y físico. En la lectura personal de Rovira corresponden al pensamiento, al afecto y la voluntad, y a la experiencia corporal.</p>
-      <p>El principio sigue la lección XII. Las imágenes son las de este mazo. El comentario de cada zona y las dos orientaciones son interpretaciones de Oráculo.</p>
+      <p>El principio sigue la lección XII. Las imágenes son las de este mazo. El comentario de cada zona y las dos orientaciones son interpretaciones de La Mesa Roja.</p>
     </> : <>
       <h3>El juego del recuerdo</h3>
       <p>Peter Orban e Ingrid Zinnel proponen reconocer personajes de la vida interior en las ilustraciones de Thea Weller. Doce personajes se asocian a los signos del zodiaco y otras 66 cartas los reúnen en parejas.</p>
       <p>Arriba se leen los signos y abajo sus planetas. El número solo sirve para encontrar la carta en la biblioteca. El problema, el camino y el resultado son tres maneras de mirar la misma escena.</p>
       {guide.actors.some(a => a.sign === 'Escorpio') && <p>En esta edición el símbolo de Plutón, asociado a Escorpio, parece una luna doble. La Luna de Cáncer tiene una sola línea curva en el interior.</p>}
-      <p>Los comentarios de las imágenes y sus aplicaciones son interpretaciones de Oráculo a partir de este método.</p>
+      <p>Los comentarios de las imágenes y sus aplicaciones son interpretaciones de La Mesa Roja a partir de este método.</p>
     </>}
     <div>{(kier ? kierSources : symbolonSources).map(([label, href]) =>
       <a key={href} href={href} target="_blank" rel="noreferrer">{label} ↗</a>)}</div>

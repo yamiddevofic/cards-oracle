@@ -283,7 +283,7 @@ const CartasList = () => {
           </p>
 
           <h1 className="mt-8 font-display text-5xl font-semibold leading-[1.05] tracking-wide sm:mt-10 sm:text-7xl lg:text-8xl">
-            <span className="text-gradient">Oráculo de Cartas</span>
+            <span className="text-gradient">La Mesa Roja</span>
           </h1>
 
           <div className="mx-auto mt-10 flex max-w-sm items-center gap-5 sm:mt-12" aria-hidden="true">
