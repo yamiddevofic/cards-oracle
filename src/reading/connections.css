@@ -1,0 +1,119 @@
+.connections {
+  margin: 18px auto;
+  padding: 14px 0;
+  border-block: 1px solid var(--line);
+  text-align: left;
+}
+.connection-heading, .connection-heading label, .relation-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+}
+.connection-heading { flex-wrap: wrap; gap: 4px }
+.connection-heading h3 { font: 600 23px/1.1 var(--serif); color: #ffe6b7; margin: 0 }
+.connection-heading label {
+  position: relative;
+  max-width: 100%;
+  min-height: 34px;
+  padding: 4px 10px;
+  border-radius: 18px;
+  border: 1px solid var(--line);
+  color: var(--gold);
+  font-size: 12px;
+}
+.connection-heading label:focus-within { outline: 2px solid var(--gold); outline-offset: 2px }
+.connection-heading select { position: absolute; inset: 0; width: 100%; height: 100%; opacity: 0; cursor: pointer }
+.relation-row { align-items: stretch; margin: 13px 0 }
+.connection-card {
+  flex: 1;
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+  justify-content: flex-start;
+  align-items: center;
+  gap: 5px;
+  text-align: center;
+  color: var(--paper);
+  font-size: 12px;
+  line-height: 1.35;
+  overflow-wrap: anywhere;
+}
+.connection-card img {
+  height: 68px;
+  max-width: 100%;
+  object-fit: contain;
+  box-shadow: 0 3px 9px #0006;
+  border-radius: 4px;
+  margin-bottom: 3px;
+}
+.connection-card:is([aria-current],button:hover) { color: var(--gold) }
+.connection-card:is([aria-current],button:hover) img { outline: 1px solid var(--gold); outline-offset: 3px }
+.connection-card em, .connection-position { display: block; color: #c5d0ce; font-style: normal; font-size: 11px }
+dialog .connection-text { margin: 9px 0 0; color: #f5ebd7; line-height: 1.6; text-align: left }
+dialog .connection-sources { margin: 5px 0 0; font-size: 12px; line-height: 1.5 }
+.connection-sources summary { padding: 6px 0 }
+.connection-sources div { margin: 8px 0 12px }
+.connection-sources span { display: block; font-weight: 600; color: #f5ebd7 }
+.connection-sources p, dialog .connection-hint { font-size: 12px; line-height: 1.55; color: #c5d0ce; margin: 3px auto }
+.connection-sources a { text-decoration: underline; text-underline-offset: 3px }
+.connection-sources a:hover { color: #fff0bd }
+.wide .connections { max-width: 600px; margin-top: 0 }
+.wide .connection-card img { height: clamp(86px, 16svh, 140px) }
+@media (min-width: 760px) {
+  .wide .connections { max-width: 680px }
+  .wide .connection-card img { height: clamp(118px, 22svh, 200px) }
+  .wide .connection-card { gap: 9px; font-size: 14px }
+}
+dialog .connection-hint { margin: -10px auto 18px }
+.connection-hint button { display: inline-flex; color: var(--gold); padding: 5px }
+.connection-hint button:hover { text-decoration: underline }
+.message-card .connections { border-top: 0; margin-top: 0; padding-top: 0 }
+dialog .memory-status { font-size: 12px; color: #c5d0ce; margin: -8px auto 12px }
+@media (max-width: 440px) {
+  .connection-heading h3 { font-size: 21px }
+  .relation-row { gap: 6px }
+  .connection-card img { height: 57px }
+}
+
+.connection-tools, .ai-response > span, .connection-tools > span {
+  display: flex; gap: 6px; align-items: center; flex-wrap: wrap;
+  font-size: 12px; color: #c5d0ce; line-height: 1.4; overflow-wrap: anywhere;
+}
+.connection-tools { gap: 4px 14px }
+.connection-tools [role="alert"] { color: #ffbcaa }
+.ai-response { margin-top: 10px; padding: 12px 14px; background: #9be1d709; border-radius: 12px; border: 1px solid #f1d7a133 }
+.ai-response > span { color: var(--gold) }
+dialog .ai-response p { margin: 6px 0 0; text-align: left; white-space: pre-wrap; overflow-wrap: anywhere }
+.connections .personal:not(.filled), .connections .connection-tools { margin: 0; display: inline-flex; vertical-align: middle }
+.connections .personal:not(.filled) { margin-right: 17px }
+dialog .connections .connection-text + .connection-tools { margin-top: 3px }
+dialog .library-topic { display: block; width: min(100%,680px); margin: 0 auto 14px; }
+dialog .note-revision { text-align: left; font-size: 13px; line-height: 1.5; color: #d0deda; margin: 8px auto 16px }
+.note-revision button { color: var(--gold); display: block; padding: 8px 0 }
+/* When comparing a few cards, keep the question and the actions in reach. */
+dialog.wide:has(.library-topic) section { padding-block: 24px 16px }
+dialog.wide:has(.library-topic) .filters { margin: 13px auto }
+dialog.wide:has(.library-topic) .connection-hint { margin: -5px auto 10px }
+dialog.wide:has(.library-topic) .connections { margin-bottom: 0; padding-bottom: 0; border-bottom: none }
+@media (min-width: 760px) and (max-height: 760px) {
+  dialog.wide:has(.library-topic) h2 { font-size: 30px; margin-bottom: 8px }
+  dialog.wide:has(.library-topic) .filters { margin: 8px auto }
+  dialog.wide:has(.library-topic) section { padding-block: 14px }
+  dialog.wide:has(.library-topic) .connection-hint { margin-bottom: 5px }
+  dialog.wide .library-topic { margin-bottom: 9px; padding-block: 7px }
+  dialog.wide .connections { padding-top: 8px }
+  dialog.wide .connection-card img { height: clamp(95px,19svh,140px) }
+  dialog.wide .relation-row { margin: 8px auto }
+  dialog.wide .connection-card { gap: 4px }
+}
+@media (max-width: 640px) {
+  dialog.wide:has(.library-topic) h2 { font-size: 28px; margin: 6px 18px 14px }
+  dialog.wide:has(.library-topic) .filters { display: grid; grid-template-columns: 1fr 1fr; gap: 8px }
+  dialog.wide:has(.library-topic) .deck-picker { grid-column: span 2; justify-self: center }
+  dialog.wide:has(.library-topic) .filters input[type=search] { min-width: 0; width: 100%; font-size: 16px }
+  dialog.wide:has(.library-topic) .filters > input[type=search]:last-child { grid-column: span 2 }
+}
+@media (max-width: 640px) {
+  dialog.wide:has(.library-topic) .filters > select { min-width: 0; width: 100%; padding-inline: 5px; font-size: 13px }
+}

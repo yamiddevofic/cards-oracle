@@ -1,0 +1,78 @@
+1.png -> El Mago
+2.png -> La Sacerdotisa
+3.png -> La Emperatriz
+4.png -> El Emperador
+5.png -> El Hierofante
+6.png -> Los Amantes
+7.png -> El Carro
+8.png -> Fuerza
+9.png -> El Ermitaño
+10.png -> La Rueda de la Fortuna
+11.png -> Justicia
+12.png -> El Colgado
+13.png -> Muerte
+14.png -> Templanza
+15.png -> El Diablo
+16.png -> La Torre
+17.png -> La Estrella
+18.png -> La Luna
+19.png -> El Sol
+20.png -> Juicio
+21.png -> El Mundo
+22.png -> El Loco
+23.png -> As de Oros
+24.png -> Dos de Oros
+25.png -> Tres de Oros
+26.png -> Cuatro de Oros
+27.png -> Cinco de Oros
+28.png -> Seis de Oros
+29.png -> Siete de Oros
+30.png -> Ocho de Oros
+31.png -> Nueve de Oros
+32.png -> Diez de Oros
+33.png -> Sota de Oros
+34.png -> Caballero de Oros
+35.png -> Reina de Oros
+36.png -> Rey de Oros
+37.png -> As de Copas
+38.png -> Dos de Copas
+39.png -> Tres de Copas
+40.png -> Cuatro de Copas
+41.png -> Cinco de Copas
+42.png -> Seis de Copas
+43.png -> Siete de Copas
+44.png -> Ocho de Copas
+45.png -> Nueve de Copas
+46.png -> Diez de Copas
+47.png -> Sota de Copas
+48.png -> Caballero de Copas
+49.png -> Reina de Copas
+50.png -> Rey de Copas
+51.png -> As de Espadas
+52.png -> Dos de Espadas
+53.png -> Tres de Espadas
+54.png -> Cuatro de Espadas
+55.png -> Cinco de Espadas
+56.png -> Seis de Espadas
+57.png -> Siete de Espadas
+58.png -> Ocho de Espadas
+59.png -> Nueve de Espadas
+60.png -> Diez de Espadas
+61.png -> Sota de Espadas
+62.png -> Caballero de Espadas
+63.png -> Reina de Espadas
+64.png -> Rey de Espadas
+65.png -> As de Bastos
+66.png -> Dos de Bastos
+67.png -> Tres de Bastos
+68.png -> Cuatro de Bastos
+69.png -> Cinco de Bastos
+70.png -> Seis de Bastos
+71.png -> Siete de Bastos
+72.png -> Ocho de Bastos
+73.png -> Nueve de Bastos
+74.png -> Diez de Bastos
+75.png -> Sota de Bastos
+76.png -> Caballero de Bastos
+77.png -> Reina de Bastos
+78.png -> Rey de Bastos

@@ -1,0 +1,33 @@
+.intake-offer, .consult .intake-private { color: #c6d6d0; font-size: 12px; margin: 0 auto 15px; line-height: 1.55 }
+.intake-offer label { display: inline-flex; align-items: center; gap: 7px; color: var(--paper); font-size: 14px; cursor: pointer }
+.intake-offer input { margin: 0; width: 16px; height: 16px }
+.intake-offer p { font-size: inherit; line-height: inherit; margin: 4px 0 }
+.intake { animation: fade-in .45s ease-out }
+.intake blockquote { font: 500 23px/1.15 var(--serif); margin: 0 auto 15px; max-height: 5.75em; overflow: auto; overflow-wrap: anywhere }
+.intake-row { display: grid; gap: 6px; text-align: left; margin-bottom: 12px; grid-template-columns: minmax(0,1fr) }
+.intake-row label { font-size: 14px; line-height: 1.4; overflow-wrap: anywhere }
+.intake .intake-source { color: var(--gold); font-size: 12px; margin-top: -5px }
+.intake-row > div { display: flex; align-items: center; border-radius: 14px; border: 1px solid var(--line); background: #051b20; padding-right: 7px }
+.intake-row > div:focus-within { border-color: var(--gold) }
+.intake-row textarea { flex: 1; min-width: 0; font: inherit; font-size: 14px; line-height: 1.4; background: transparent; color: var(--paper); padding: 9px 12px; border: 0; resize: vertical; outline: none }
+.intake .primary:disabled { opacity: .56 }
+.intake-options, .intake-progress { display: flex; align-items: center; justify-content: center; flex-wrap: wrap; gap: 4px 20px }
+.intake-options { margin-top: 9px }
+.intake-options button { min-height: 38px; font-size: 13px; color: var(--gold); gap: 6px }
+.intake-options button:hover { text-decoration: underline }
+dialog .reading-context { font-size: 13px; line-height: 1.5; margin: 10px 0 14px; text-align: left }
+.reading-context summary { width: fit-content; margin: auto }
+.reading-context p { margin: 4px 0 8px; font-size: 13px }
+.reading-context b { display: block; color: var(--paper); margin-top: 12px; font-weight: 500 }
+@media (max-height: 730px) {
+  dialog section:has(.intake) { padding-block: 24px 10px }
+  .consult .intake h2 { font-size: 30px; margin: 6px 0 10px; max-width: none }
+  .consult:has(.intake) .phases { margin: 0 }
+  .intake .primary { height: 43px }
+}
+@media (max-width: 540px) {
+  .intake-row textarea { font-size: 16px }
+  .intake-options { gap: 0 12px }
+  .intake .primary { max-width: 100%; padding-inline: 12px }
+}
+@media (prefers-reduced-motion: reduce) { .intake { animation: none } }

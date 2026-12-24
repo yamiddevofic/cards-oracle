@@ -1,0 +1,123 @@
+dialog[aria-label="Sobre tu tirada"] {
+  --gutter: clamp(15px, 4vw, 28px);
+  width: min(94vw, 600px);
+  height: min(92dvh, 730px);
+  max-height: 92dvh;
+  overflow: hidden;
+}
+dialog[aria-label="Sobre tu tirada"] section {
+  display: grid;
+  grid-template-rows: auto auto minmax(0, 1fr) auto;
+  height: 100%;
+  padding: 0;
+}
+dialog[aria-label="Sobre tu tirada"] h2 { font-size: 30px; margin: 15px 50px 13px }
+.chat-back { position: absolute; left: 12px; top: 12px; width: 35px; height: 35px }
+.reading-focus {
+  position: relative;
+  display: flex;
+  align-items: center;
+  gap: 15px;
+  margin: 0 var(--gutter);
+  padding: 10px 3px;
+  border-block: 1px solid var(--line);
+  color: var(--gold);
+  font-size: 12px;
+  line-height: 1.5;
+  text-align: left;
+}
+.reading-focus:focus-within { outline: 2px solid var(--gold); outline-offset: 2px }
+.reading-focus div { min-width: 0 }
+.reading-focus strong { display: block; color: var(--paper); font: 600 23px/1.15 var(--serif); margin-bottom: 3px; overflow-wrap: anywhere }
+.reading-focus svg { margin-left: auto }
+.reading-focus select { position: absolute; inset: 0; width: 100%; height: 100%; opacity: 0 }
+.reading-focus option { background-color: #082429; color: var(--paper) }
+.focus-previews { display: flex; flex-shrink: 0; align-items: center }
+.focus-previews img { height: 53px; border-radius: 4px; box-shadow: 0 3px 8px #0008 }
+.focus-previews img + img { margin-left: -17px }
+.conversation-log {
+  min-height: 0;
+  overflow-y: auto;
+  overscroll-behavior: contain;
+  scrollbar-color: #b09969 transparent;
+  scrollbar-width: thin;
+  padding: 20px var(--gutter) 10px;
+  text-align: left;
+}
+.conversation-log:focus-visible { outline: 1px solid var(--line); outline-offset: -2px }
+.exchange + .exchange { margin-top: 19px }
+.exchange p { margin: 0; line-height: 1.6; white-space: pre-wrap }
+.doubt {
+  width: fit-content;
+  max-width: 87%;
+  margin: 0 0 15px auto;
+  padding: 9px 15px;
+  background: #efc47719;
+  border: 1px solid #e4c17b4a;
+  border-radius: 16px 16px 3px 16px;
+}
+.doubt p { color: var(--paper) }
+.doubt span,.reply > span { font-size: 12px; color: var(--gold); overflow-wrap: anywhere }
+.reply > span { display: flex; align-items: center; gap: 7px; margin-bottom: 6px; font-weight: 500 }
+.reply-progress { color: #cfddd8; font-size: 13px; margin-top: 7px }
+.reply-memory { font-size: 11px; margin-top: 7px; color: #c8d7d2 }
+.composer { padding: 11px var(--gutter) 15px; background: linear-gradient(transparent, #02161b77) }
+.composer [role=alert] { margin: 0 0 8px; color: #ffdbbb; text-align: left; font-size: 13px; line-height: 1.4 }
+.starters { display: flex; gap: 7px; margin: 0 0 12px }
+.starters button { flex: 0 1 auto; padding: 7px 12px; border-radius: 16px; color: #e4ceaa; border: 1px solid var(--line); font-size: 12px; line-height: 1.3 }
+.starters button:hover { background: #f5db9812 }
+.compose-field {
+  display: flex;
+  gap: 5px;
+  align-items: flex-end;
+  background: #00101499;
+  border: 1px solid #dcb77580;
+  border-radius: 20px;
+  padding: 7px;
+}
+.compose-field:focus-within { border-color: var(--gold) }
+.compose-field textarea {
+  flex: 1;
+  min-width: 0;
+  field-sizing: content;
+  min-height: 39px;
+  max-height: min(120px, 17dvh);
+  padding: 9px 6px 8px 10px;
+  border: 0;
+  background: transparent;
+  color: var(--paper);
+  outline: none;
+  resize: none;
+  font: 400 14px/1.5 Inter, sans-serif;
+}
+.compose-field textarea::placeholder { color: #acbcb8 }
+.compose-field button { width: 38px; height: 38px; flex-shrink: 0; border-radius: 50% }
+.dictate-doubt { color: var(--gold) }
+.dictate-doubt.listening { color: #ffbba6; background: #ff9f8633 }
+.compose-field .send-doubt { background: linear-gradient(135deg, #fce7b0, #e5b465); color: #2a1c08 }
+.compose-field .send-doubt:hover:not(:disabled) { color: #2a1c08; box-shadow: 0 0 15px #ebca8c40 }
+.send-doubt:disabled { opacity: .52 }
+.composer .enable-ai { height: 40px; margin-top: 12px; font-size: 13px }
+.chat-provider { display: flex; justify-content: space-between; align-items: center; gap: 10px; margin-top: 8px; color: #afc3bf; font-size: 11px; text-align: right; line-height: 1.35 }
+.chat-provider button { color: #e4ceaa; gap: 6px; min-height: 26px; max-width: 55% }
+.chat-provider button span { overflow: hidden; text-overflow: ellipsis; white-space: nowrap }
+@media (max-width: 550px) {
+  dialog[aria-label="Sobre tu tirada"] { height: 94dvh; max-height: 94dvh }
+  dialog[aria-label="Sobre tu tirada"] h2 { font-size: 26px }
+  .chat-back { left: 7px; top: 7px }
+  .compose-field textarea { font-size: 16px; padding: 7px 0 7px 6px }
+  .compose-field button { width: 34px; height: 38px }
+  .starters button { padding-inline: 9px }
+  .doubt { max-width: 92% }
+  .reading-focus { gap: 10px }
+  .reading-focus strong { font-size: 21px }
+  .chat-provider button { max-width: 47% }
+}
+@media (max-height: 545px) {
+  .starters,.focus-previews { display: none }
+  .reading-focus { padding-block: 5px }
+  .reading-focus strong { font-size: 18px; margin: 0 }
+  .composer { padding-block: 6px }
+  .conversation-log { padding-top: 10px }
+  .chat-provider { margin-top: 2px }
+}

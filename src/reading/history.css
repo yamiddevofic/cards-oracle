@@ -1,0 +1,70 @@
+/* Use the same glass, gold and type as the card library. */
+dialog[aria-label="Historial de lecturas"] { width: min(94vw, 640px) }
+dialog[aria-label="Historial de lecturas"] h2 { margin-inline: 20px }
+.history-private, .backup-note { font-size: 13px; line-height: 1.55; max-width: 430px }
+.history-auto { display: flex; justify-content: center; align-items: center; gap: 9px; cursor: pointer; font-size: 13px; line-height: 1.5; color: var(--gold); margin-block: 12px }
+.history-auto input { accent-color: #f6d289; width: 17px; height: 17px; flex: none }
+.history-search { display: flex; gap: 12px; align-items: center; margin-top: 18px; padding: 0 15px; height: 45px; background: #00141880; border: 1px solid var(--line); border-radius: 24px; color: var(--gold) }
+.history-search:focus-within { border-color: #efcd90 }
+.history-search input { width: 100%; font-size: 15px; color: var(--paper); outline: none }
+.history-list { margin: 12px 0; padding: 0; list-style: none; max-height: 41dvh; overflow-y: auto; scrollbar-width: thin; scrollbar-color: #b09969 transparent; overscroll-behavior: contain }
+.history-list li { display: flex; align-items: center; border-bottom: 1px solid #efd09832; padding: 2px 0 3px }
+.history-entry { width: 100%; padding: 16px 5px; gap: 19px; text-align: left }
+.history-entry:focus-visible, .history-delete:focus-visible { outline-offset: -2px }
+.entry-cards { width: 82px; display: flex; justify-content: center; flex-shrink: 0; margin-inline: 5px }
+.entry-cards img { position: relative; height: 77px; width: 45px; box-shadow: 0 3px 8px #0009; border: 1px solid #ffedc277; border-radius: 4px; background: #cbb892 }
+.entry-cards img:nth-child(2):not(:last-child) { z-index: 1; top: -4px }
+.entry-cards img:not(:only-child):first-child { rotate: -9deg }
+.entry-cards img:not(:only-child):last-child { rotate: 9deg }
+.entry-cards img + img { margin-left: -25px }
+.entry-info { flex: 1; min-width: 0; display: grid; gap: 4px; line-height: 1.45; color: #ccd6d2; font-size: 12px }
+.entry-info span:first-child, .history-entry > svg { color: var(--gold) }
+.entry-info strong { font: 600 23px/1.16 var(--serif); color: var(--paper); overflow-wrap: anywhere; display: -webkit-box; -webkit-box-orient: vertical; -webkit-line-clamp: 2; overflow: hidden }
+.history-entry:hover strong { color: #ffdfa5 }
+.active-reading { background: linear-gradient(90deg, transparent, #f3d1940c,transparent) }
+.history-delete { width: 40px; height: 44px; flex-shrink: 0; color: #ccc7bb }
+.history-tools { display: flex; justify-content: center; flex-wrap: wrap; gap: 2px 20px }
+.history-tools button, .save-reading { gap: 7px; color: var(--gold); font-size: 13px; min-height: 37px }
+.history-tools button:hover { color: var(--paper) }
+.backup-note { font-size: 12px; margin: 6px auto 0; color: #c7cecb }
+.empty-history { color: var(--gold); margin: 22px auto 12px; border-block: 1px solid var(--line); padding: 22px 4px 10px }
+.archive-confirm { padding-top: 5px }
+.archive-confirm blockquote { overflow: auto; max-height: 28dvh }
+.archive-confirm .primary { margin: 12px auto }
+.archive-confirm .subtle, .save-current { color: var(--gold) }
+dialog[aria-label="Mensaje final"] section { padding-top: 10px }
+.message-bookmark { display: flex; margin-right: 40px; min-height: 39px }
+.message-bookmark .save-reading { min-height: 39px }
+.message-bookmark .save-reading:hover { color: var(--paper) }
+.chat-save { position: absolute; top: 12px; right: 54px; height: 35px; width: 35px; color: var(--gold) }
+.chat-save svg { width: 18px; height: 18px }
+@media (max-width: 495px) {
+  .entry-cards { width: 58px; margin-inline: 1px 3px }
+  .entry-cards img { width: 34px; height: 57px }
+  .entry-cards img + img { margin-left: -22px }
+  .history-entry { gap: 12px }
+  .history-entry > svg { display: none }
+  .entry-info strong { font-size: 20px }
+  .entry-info { font-size: 11px }
+  .history-auto { text-align: left; font-size: 12px }
+  .history-search input { font-size: 16px }
+  .history-search input::placeholder { font-size: 14px }
+  .history-tools { gap: 0 14px }
+  .history-tools button { font-size: 12px }
+  .chat-save { top: 7px; right: 47px }
+  dialog[aria-label="Sobre tu tirada"] h2 { margin-inline: 80px; font-size: 25px }
+}
+@media (max-width: 410px) {
+  .oracle:has(.read) header { padding: 0 3vw }
+  .oracle:has(.read) .brand { gap: 5px; font-size: 24px }
+  .oracle:has(.read) .brand img { width: 28px }
+  .oracle:has(.read) nav { gap: 4px }
+  .oracle:has(.read) nav button { height: 35px; width: 35px }
+}
+@media (max-width: 359px) {
+  header { padding: 0 3vw }
+  .brand { font-size: 24px; gap: 4px }
+  .brand img { width: 28px }
+  nav { gap: 4px }
+  .oracle:has(.read) .brand img { display: none }
+}

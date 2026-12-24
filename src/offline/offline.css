@@ -1,0 +1,8 @@
+.offline-copy { margin-top: 16px; border-top: 1px solid var(--line); padding: 14px 0 2px }
+.offline-line { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: 3px 12px }
+.offline-line strong { font-size: 14px; font-weight: 500 }
+.offline-line span, .offline-line button { display: inline-flex; align-items: center; gap: 5px; font-size: 12px }
+.offline-line span { color: #a2ecc8 }
+.offline-line button { min-height: 32px; color: var(--gold) }
+.offline-line button:hover { text-decoration: underline }
+.offline-copy progress { width: 100%; height: 8px; margin: 12px 0 3px; accent-color: var(--gold) }
