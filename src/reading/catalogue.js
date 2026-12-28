@@ -16,7 +16,7 @@ export function byReference(all, input) {
   const match = input.trim().match(/^(\d+)([di]?)$/)
   if (match) {
     const c = all.find(c => c.number === Number(match[1]) ||
-      (Number(match[1]) === 0 && c.tradition === 'waite' && c.title === 'El Loco'))
+      (Number(match[1]) === 0 && ['waite', 'marsella'].includes(c.tradition) && c.title === 'El Loco'))
     return c && { ...c, inverted: !!c.reversed && match[2] === 'i' }
   }
   const title = text => cardTerms(text).replace(/^(el|la|los|las) /, '')

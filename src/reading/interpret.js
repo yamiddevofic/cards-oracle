@@ -223,6 +223,7 @@ export function payload(original, deck, spread, cards, notes, answers, reverse) 
   }).join('. ') : ''
   return {
     pregunta: original, mazo: deck, tirada: spread.name,
+    ...(cards[0]?.tradition === 'marsella' && { enfoque: 'Marsella: observe gestos, miradas, números y relaciones entre cartas. La escuela de Jodorowsky propone una lectura simbólica del presente. Las inversiones son matices opcionales de esta mesa.' }),
     ...(contexto.length && { contexto }),
     ...(cards[0]?.guide && { sistema: cards[0].tradition }),
     ...(lore && { asociaciones: lore }),
@@ -355,6 +356,7 @@ export function readingMessages(reading, options) {
     'Consulta: ' + JSON.stringify(pregunta),
     'Mazo: ' + mazo,
     guideInstruction(reading.sistema),
+    reading.enfoque,
     !single && 'Tirada: ' + tirada,
     ...rows,
     palos && 'Asociaciones presentes en la tirada: ' + palos,

@@ -2,7 +2,7 @@ import { clamp, drop, follow, lean, mix, reach, span, thickness } from '../scene
 import { along, released } from './tableMotion.js'
 import { ratio } from './layout.js'
 
-export const deckOrder = ['rider-waite', 'fenestra', 'egipcio', 'symbolon', 'angel', 'oraculo', 'baraja-espanola']
+export const deckOrder = ['rider-waite', 'marsella', 'egipcio', 'symbolon', 'angel', 'oraculo', 'baraja-espanola']
 
 // The closed chest waits in the middle of the table. Opened, it is pushed to
 // the back and the seven decks have the whole cloth for themselves. Once one is

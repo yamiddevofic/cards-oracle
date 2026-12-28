@@ -20,8 +20,8 @@ import Correspondences from '../atlas/Correspondences'
 export function DeckSelect({ deck, change }) {
   return <label className="deck-picker">
     <Layers size={17}/><span>{DECK_OPTIONS.find(d => d.value === deck).label}</span><ChevronDown size={15}/>
-    <select aria-label="Mazo" value={deck} onChange={e => change(e.target.value)}>
-      {DECK_OPTIONS.map(d => <option key={d.value} value={d.value}>{d.label}</option>)}
+    <select aria-label="Mazo" value={deck === 'fenestra' ? 'rider-waite' : deck} onChange={e => change(e.target.value)}>
+      {DECK_OPTIONS.filter(d => !d.hidden).map(d => <option key={d.value} value={d.value}>{d.label}</option>)}
     </select>
   </label>
 }
@@ -74,6 +74,10 @@ export default function Library({ deck, start, close, learn }) {
   const count = combining && chosen.length
   return <>
     <Dialog title="Biblioteca de cartas" kind="wide" name="library" close={close}>
+      {(current === 'rider-waite' || current === 'fenestra') && <div className="rider-library-variants" role="group" aria-label="Ilustración de Rider-Waite-Smith">
+        {[['rider-waite', 'Tradicional'], ['fenestra', 'Fenestra']].map(([id, label]) => <button key={id} type="button" className="chip" aria-pressed={current === id}
+          onClick={() => { change(id); choose(''); search(''); mix([]) }}><img src={preview(decks[id][0].image)} alt="" width="26" height="45"/>{label}</button>)}
+      </div>}
       <div className="filters">
         <DeckSelect deck={current} change={v => { change(v); choose(''); search(''); mix([]) }}/>
         {learn && <button type="button" className="chip" aria-label="Historia del mazo" onClick={() => learn(current)}><Info size={15}/>Historia</button>}

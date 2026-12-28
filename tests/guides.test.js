@@ -31,7 +31,7 @@ test('Cada cara de los siete mazos tiene una aportación propia para las cartas 
     }
     count += faces.length
   }
-  assert.equal(count, 838)
+  assert.equal(count, 994)
   assert.notDeepEqual(profile(decks.oraculo[0]), profile(decks.oraculo[38]))
 })
 

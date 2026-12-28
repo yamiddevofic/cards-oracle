@@ -1,3 +1,4 @@
+import { marsellaCards } from './marsella.js'
 import { reflections } from './oracle.js'
 import { kierPlates } from './kierPlates.js'
 import { symbolonPlates } from './symbolonPlates.js'
@@ -51,6 +52,7 @@ export const decks = {
   oraculo: kier.cartas_oraculo.map(oracleCard),
   'rider-waite': tarot(false),
   fenestra: tarot(true),
+  marsella: marsellaCards(),
   egipcio: kier.cartas_oraculo.map(kierCard),
   'baraja-espanola': spanish.map((c, i) => card(i + 1, 'baraja_espanola/' + (i + 1) + '.jpg',
     c.titulo, c.palabra_clave, c.significado, null, c.invertida?.significado, suitOf(c.titulo))),

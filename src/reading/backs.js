@@ -8,6 +8,7 @@ export const backs = {
   egipcio: '/images/dorsos/kier.jpg',
   'baraja-espanola': spanishBack,
   angel: '/images/dorsos/angeles.webp',
+  marsella: '/images/dorsos/marsella.svg',
   fenestra: '/images/dorsos/fenestra.jpg',
   symbolon: '/images/dorsos/symbolon.gif',
 }

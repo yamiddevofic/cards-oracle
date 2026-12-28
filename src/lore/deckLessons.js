@@ -159,3 +159,19 @@ export const deckLessons = {
     beside: { 1: [0] },
   },
 }
+
+deckLessons.marsella = {
+  points: [
+    ['Sirve para','Explorar una situación observando las imágenes, sus gestos y sus relaciones.'],
+    ['Es diferente porque','Los menores numerados muestran los símbolos de cada palo y sus adornos.'],
+    ['Le conviene si','Quiere practicar la observación de figuras y números del tarot de Marsella.'],
+  ],
+  groups: tarot,
+  tip: 'La Justicia ocupa el VIII y la Fuerza el XI. El Loco no lleva número en la lámina.',
+  example: { cards: [5], title: 'El Enamorado', steps: [
+    ['Qué se ve','Tres figuras se relacionan bajo la flecha de Cupido. Observe las miradas.'],
+    ['Qué quiere decir','La escena permite explorar una elección y los vínculos que intervienen.'],
+    ['En una pregunta','Al decidir entre dos proyectos, identifique qué compromiso representa cada figura para usted.'],
+  ] },
+  beside: {},
+}

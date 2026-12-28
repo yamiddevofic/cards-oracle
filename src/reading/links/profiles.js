@@ -1,3 +1,4 @@
+import { marsellaProfile } from '../marsella.js'
 import { tarot } from './tarot.js'
 import { spanish } from './spanish.js'
 import { kier } from './kier.js'
@@ -11,6 +12,7 @@ import { described } from '../intent.js'
 export function profile(card) {
   const id = card.inverted ? -card.number : card.number
   const offset = 2 * (card.number - 1) + (card.inverted ? 1 : 0)
+  if (card.tradition === 'marsella') return marsellaProfile(card)
   if (card.tradition === 'waite') return tarot[offset]
   if (card.tradition === 'kier') return kier[offset]
   if (card.tradition === 'symbolon') return card.guide.link

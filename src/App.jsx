@@ -31,6 +31,7 @@ import Packets from './reading/Packets'
 import Table from './reading/Table'
 import ShuffleTable from './reading/ShuffleTable'
 import DeckTable from './reading/DeckTable'
+import RiderVariant from './reading/RiderVariant'
 import { Message, Study } from './reading/Dialogs'
 import Library from './reading/Library'
 import RoleDialog from './shell/RoleDialog'
@@ -236,6 +237,12 @@ function Mesa({ initialPreferences, initialConsultants = [] }) {
   }, [])
 
   function chooseDeck(key) {
+    if (key === 'rider-waite') return show('rider-variant')
+    selectDeck(key)
+  }
+
+  function selectDeck(key) {
+    show('')
     jess.touch()
     setDeck(key)
     openChest(true)
@@ -687,6 +694,7 @@ function Mesa({ initialPreferences, initialConsultants = [] }) {
       {!greeted && <Welcome role={role} name={cleanRecipient(role === 'tarotista' ? user?.name : seat.name).split(' ')[0]} close={() => greet(true)} enter={() => open('account')}/>}
       {news && <Toast key={news.title} {...news} done={quiet}/>}
 
+      {modal === 'rider-variant' && <RiderVariant close={close} choose={selectDeck}/>}
       {modal === 'question' && <Consult close={close} {...{ question, ask, start, config, listening, dictate, stopDictation, notice, notify }}
         names={people.names} role={role} enter={() => open('account')} automatic={preferences.clarify}/>}
       {modal === 'figure' && <FigureDialog close={close} choose={chosen => { setFigure(chosen); if (figure) close(); else begin({ figure: chosen }) }}/>}

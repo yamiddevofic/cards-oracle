@@ -4,6 +4,7 @@ import { face } from './decks'
 import { backs } from './backs'
 import { originalScan } from './artwork'
 import { association } from './traditions'
+import { marsellaSources } from './marsella'
 import { traditionalMeaning } from './heritage'
 import { ReadingTools } from './readingTools'
 import { agree } from './profile'
@@ -41,6 +42,7 @@ export default function Meaning({ card, question = '', library }) {
   const symbol = association(card, question)
   const tradition = traditionalMeaning(card)
   const meaning = agree(info.meaning, profile)
+  if (card.tradition === 'marsella') return <>{<p className="keywords">{info.keys}</p>}<p>{meaning}</p><details className="symbol-notes"><summary>Fuentes y lectura de Marsella</summary><p>Interpretación propia a partir de la tradición de Marsella. La escuela de Jodorowsky invita a observar las figuras y sus relaciones.</p><div className="sources">{marsellaSources.map(([label, href]) => <a key={href} href={href} target="_blank" rel="noreferrer">{label}</a>)}</div></details></>
   if (card.guide) return <p>{meaning}</p>
   const original = <>
     {info.keys && !info.meaning.startsWith(info.keys) && <p className="keywords">{info.keys}</p>}

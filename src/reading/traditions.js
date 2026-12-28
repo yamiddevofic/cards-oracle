@@ -39,6 +39,7 @@ function archetype(title, label, question) {
 }
 
 export function association(card, question = '') {
+  if (card.tradition === 'marsella') return null
   const suit = suits[card.suit]
   if (card.tradition !== 'waite') {
     if (!suit) return null

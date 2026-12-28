@@ -4,6 +4,7 @@ export const DECK_OPTIONS = [
   { value: 'rider-waite', label: 'Rider-Waite', note: 'Las escenas de 1909. Ideal para empezar.' },
   { value: 'baraja-espanola', label: 'Baraja Española', note: 'Cuarenta naipes directos y prácticos.' },
   { value: 'angel', label: 'Ángeles', note: 'Mensajes de calma y actitudes para el día.' },
-  { value: 'fenestra', label: 'Fenestra', note: 'La tradición de Rider-Waite con otra mirada.' },
+  { value: 'marsella', label: 'Tarot de Marsella', note: 'Restauración Conver de Yoav Ben-Dov, con lectura simbólica de Marsella.' },
+  { value: 'fenestra', hidden: true, label: 'Fenestra', note: 'La tradición de Rider-Waite con otra mirada.' },
   { value: 'symbolon', label: 'Symbolon', note: 'Personajes, signos y planetas en 78 encuentros.' },
 ];

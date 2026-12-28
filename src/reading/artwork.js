@@ -3,6 +3,7 @@ const scans = '/images/rws-1909/'
 export const isScan = url => url.startsWith(scans)
 // The open card of each deck on the table, small (scripts/table-images.mjs).
 const small = {
+  '/images/marsella/1.jpg': '/images/mazos/marsella.webp',
   '/images/arcana_egipcio_kier/2.jpg': '/images/mazos/egipcio.webp',
   '/images/cartas_angeles/4.jpg': '/images/mazos/angeles.webp',
   '/images/tarot_fenetra/18.webp': '/images/mazos/fenestra.webp',

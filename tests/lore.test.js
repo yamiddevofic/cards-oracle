@@ -96,7 +96,7 @@ test('Las veintidós letras se reparten en tres, siete y doce', () => {
 test('Las asociaciones son las de cada mazo y no se inventan donde no hay', () => {
   for (const [key, cards] of Object.entries(decks)) {
     const found = cards.map(correspondencesOf)
-    if (['oraculo', 'baraja-espanola', 'angel'].includes(key)) assert.ok(found.every(one => one === null), key)
+    if (['oraculo', 'baraja-espanola', 'angel', 'marsella'].includes(key)) assert.ok(found.every(one => one === null), key)
     else assert.ok(found.every(one => one && (one.signs.length || one.planets.length || one.element || one.letter)), key)
     for (const one of found.filter(Boolean)) {
       assert.ok(one.signs.every(Boolean), key)

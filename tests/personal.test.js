@@ -42,7 +42,7 @@ test('La IA no puede cambiar los títulos ni declarar que un extremo es el centr
 
 test('La tradición se consulta por carta y cara, sin trasladarla al oráculo doble o a Kier', () => {
   for (const [name, deck] of Object.entries(decks)) {
-    const expected = ['rider-waite','fenestra','baraja-espanola'].includes(name)
+    const expected = ['rider-waite','fenestra','baraja-espanola','marsella'].includes(name)
     for (const c of deck) {
       const front = traditionalMeaning(c)
       if (!expected) {

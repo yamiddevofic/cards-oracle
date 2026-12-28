@@ -19,7 +19,7 @@ const labelOf = key => DECK_OPTIONS.find(d => d.value === key)?.label
 function Shelf({ open }) {
   return <>
     <p className="lead">Cada mazo tiene su historia: quién lo hizo, de dónde salieron sus dibujos y cómo llegó hasta esta mesa. Toque uno para conocerlo.</p>
-    <div className="story-shelf">{DECK_OPTIONS.map(({ value, label }) => <button key={value} type="button" onClick={() => open(value)}>
+    <div className="story-shelf">{DECK_OPTIONS.filter(d => !d.hidden).map(({ value, label }) => <button key={value} type="button" onClick={() => open(value)}>
       <img src={preview(cover(value))} alt="" loading="lazy"/>
       <span><small>{deckStories[value].when}</small><strong>{label}</strong><span>{deckStories[value].lead}</span></span>
     </button>)}</div>
@@ -103,7 +103,7 @@ export default function Decks({ start = '', close, leave, seeCards }) {
   const story = deckStories[current]
   const parts = [['basics', 'Lo básico'], ['past', 'Su historia'], ...(story?.people.length ? [['people', 'Las personas']] : [])]
   const after = parts[parts.findIndex(([id]) => id === part) + 1]
-  const order = DECK_OPTIONS.map(d => d.value)
+  const order = DECK_OPTIONS.filter(d => !d.hidden).map(d => d.value)
   const next = current && order[(order.indexOf(current) + 1) % order.length]
   const share = current && {
     label: 'Compartir esta historia', title: 'Historia de ' + labelOf(current), path: storyPath(current), text: deckStories[current].lead, image: cover(current),

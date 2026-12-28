@@ -26,6 +26,7 @@ const collections = {
   'baraja-espanola': ['Baraja española', 'Los oros, las copas, las espadas y los bastos reúnen diez naipes por palo. Compare sus figuras y los sentidos invertidos que admite esta baraja de 40 cartas.'],
   oraculo: ['Oráculo con baraja española', 'Dos barajas forman un solo oráculo. Distinga las series I y II para descubrir cómo cambia el mensaje de un mismo naipe según el ejemplar que aparece.'],
   angel: ['Tarot de los ángeles', 'Explore los ángeles, sus cualidades y las actitudes que puede llevar a la vida cotidiana. En este mazo cada figura tiene una sola orientación.'],
+  marsella: ['Tarot de Marsella', 'El modelo de Conver restaurado por Yoav Ben-Dov reúne 78 cartas.'],
   fenestra: ['Tarot Fenestra', 'El Tarot Fenestra reinterpreta la tradición de Rider-Waite con otras ilustraciones. Observe qué detalle llama primero su atención y compárelo con la carta de 1909.'],
   symbolon: ['Oráculo Symbolon', 'Doce personajes y 66 encuentros componen este oráculo. Explore signos, planetas y tres maneras de mirar cada escena como problema, camino o resultado.'],
 }
@@ -283,7 +284,7 @@ function cardPage(key, card, i, cards) {
 function nameForTitle(key) {
   return {
     oraculo: 'el oráculo español', angel: 'el tarot de los ángeles', egipcio: 'el tarot egipcio',
-    'baraja-espanola': 'la baraja española', 'rider-waite': 'Rider-Waite', fenestra: 'Fenestra', symbolon: 'Symbolon',
+    'baraja-espanola': 'la baraja española', 'rider-waite': 'Rider-Waite', marsella: 'Marsella', fenestra: 'Fenestra', symbolon: 'Symbolon',
   }[key]
 }
 

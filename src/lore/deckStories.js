@@ -150,3 +150,18 @@ export const deckStories = {
 
 export const storyPictures = [...new Set(Object.values(deckStories).flatMap(({ people, gallery }) => [...people.map(one => one.picture), ...gallery]))]
 export const storyPath = key => '/mazos/' + key + '/'
+
+deckStories.marsella = {
+  when: 'Marsella, 1760 · restauración de 2010',
+  lead: 'Esta versión sigue el modelo histórico de Nicolas Conver, restaurado por Yoav Ben-Dov. La escuela de Jodorowsky propone observar las figuras y sus relaciones.',
+  facts: [['Modelo','Nicolas Conver, 1760'],['Restauración','Dr. Yoav Ben-Dov'],['Cartas','78: 22 mayores y 56 menores'],['Imágenes','CBD Tarot de Marseille · CC BY-NC-SA 3.0']],
+  chapters: [
+    ['El modelo histórico','El tarot de Marsella conserva figuras y palos de una tradición europea de cartas de juego. La edición de Conver de 1760 es uno de sus modelos conocidos.'],
+    ['La estructura de las cartas','Los 22 triunfos acompañan a cuatro palos de 14 cartas. La Justicia es VIII y la Fuerza XI.'],
+    ['Dos lecturas contemporáneas','Jodorowsky y Marianne Costa estudiaron el conjunto como un lenguaje de imágenes. Ben-Dov restauró el modelo de Conver y desarrolló una lectura abierta que considera las relaciones entre cartas.'],
+  ],
+  people: [], gallery: [], sources: [
+    ['Yoav Ben-Dov · licencia y créditos','https://cbdtarot.com/about/share-and-use/'],
+    ['Escuela gratuita de tarot','https://laviainterior.com/escuela-gratuita-de-tarot-iniciatico/'],
+  ],
+}
