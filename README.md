@@ -2,6 +2,23 @@
 
 Mesa interactiva en español con React, Vite y Three.js. Las imágenes de los naipes, los textos y las fuentes se sirven desde el proyecto. La lectura básica funciona sin cuentas ni servicios de IA.
 
+## Autoría y desarrollo
+
+La concepción y dirección del proyecto son de **Yamid Horacio Rodríguez**
+(`@yamiddevofic`). El desarrollo del código contó con asistencia de
+**Opus 5.6**.
+
+## Licencias
+
+El código original del proyecto está bajo MIT. Las redacciones originales de
+documentación, guías e interpretaciones están bajo CC BY-NC-SA 4.0. Las
+imágenes, la identidad gráfica, los textos de cartas, los datos y otros
+materiales de terceros conservan sus propias condiciones y no quedan cubiertos
+por esas licencias. Las imágenes originales y la identidad gráfica también
+quedan fuera salvo que tengan una licencia expresa. Consulta
+[LICENCIAS.md](LICENCIAS.md) y los créditos de cada material antes de
+reutilizarlo.
+
 ## Uso
 
 1. Jess da la bienvenida (se cierra sola a los siete segundos o con **Ir a la mesa**) y deja el cofre cerrado, con un papelito delante: «Toca el cofre para abrirlo». El papelito se puede agarrar y mover por la mesa: tiene peso, roza el paño, gira según de dónde se tome y choca con el cofre. Si toca la llama de una vela, se quema. Al tocar el cofre se levanta la tapa y salen los siete mazos. Cuando los siete ya están sobre la mesa, al pasar por encima de uno sale un globo con su nombre y **Ver más**. En el móvil, el primer toque muestra el globo y el segundo abre el mazo: los demás se guardan y ese se extiende en la mesa. **Cambiar de mazo**, o el cofre, los vuelve a sacar. La biblioteca permite buscar por nombre, palo o números como `1, 2i, 3`. La letra `i` muestra la orientación invertida cuando existe.
