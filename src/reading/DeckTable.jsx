@@ -71,6 +71,10 @@ export default function DeckTable({ deck, phase, waiting, open, choose, change, 
   const reduced = useReducedMotion()
   const [width, height] = useSize(board)
   const chosen = phase === 'open' ? deck : null
+  // Fenestra is a visual edition of Rider-Waite: it shares that place in the
+  // chest, but keeps its own back and card faces once selected.
+  const chosenSlot = chosen === 'fenestra' ? 'rider-waite' : chosen
+  const restingSlot = deck === 'fenestra' ? 'rider-waite' : deck
   // The deck under the hand rises a little, with its edge lit.
   const [near, setNear] = useState(null)
   const [touch, setTouch] = useState(false)
@@ -105,7 +109,7 @@ export default function DeckTable({ deck, phase, waiting, open, choose, change, 
 
   useLayer('decks', board, (now, dt) => {
     if (!places || status === 'loading') return { items: [], moving: status === 'loading' }
-    const goals = deckOrder.map(key => ({ way: key === chosen ? 1 : 0, kept: phase === 'closed' || (chosen && key !== chosen) ? 1 : 0 }))
+    const goals = deckOrder.map(key => ({ way: key === chosenSlot ? 1 : 0, kept: phase === 'closed' || (chosenSlot && key !== chosenSlot) ? 1 : 0 }))
     // Whenever the table is laid, the decks come out of the chest.
     const state = motion.current ??= {
       lid: { value: 0, speed: 0 }, wait: 0,
@@ -135,9 +139,9 @@ export default function DeckTable({ deck, phase, waiting, open, choose, change, 
     } else if (state.lid.value !== (lidOpen ? 1 : 0)) moving = true
     state.wait = Math.max(0, state.wait - dt)
     // The chosen deck needs the cloth in front to be free.
-    const cleared = all.every((one, k) => deckOrder[k] === chosen || one.kept > 0.45)
+    const cleared = all.every((one, k) => deckOrder[k] === chosenSlot || one.kept > 0.45)
     // The one that comes back to the cloth had the last place, on top.
-    const inChest = deckOrder.filter(key => key !== (chosen || deck)).concat(chosen || deck)
+    const inChest = deckOrder.filter(key => key !== (chosenSlot || restingSlot)).concat(chosenSlot || restingSlot)
     const slots = deckOrder.map(key => inChest.indexOf(key))
     // A pile is taken apart from the top.
     const blocked = k => !goals[k].kept && all.some((one, j) => slots[j] > slots[k] && one.kept === 1 && !goals[j].kept)
@@ -145,7 +149,7 @@ export default function DeckTable({ deck, phase, waiting, open, choose, change, 
     deckOrder.forEach((key, k) => {
       const one = all[k], goal = goals[k]
       const home = places.homes[k], arc = places.arcs[key], front = arc[0]
-      const spread = key === chosen && !gathered
+      const spread = key === chosenSlot && !gathered
       if (reduced) Object.assign(one, goal, { pace: 0, open: spread ? 1 : 0 })
       else if (dt) {
         // Open cards are gathered first; nobody carries a deck like that.
@@ -184,14 +188,16 @@ export default function DeckTable({ deck, phase, waiting, open, choose, change, 
       if (one.lit !== lit) moving = true
       if (one.way !== goal.way || one.kept !== goal.kept || one.open !== (spread ? 1 : 0) || one.slip.some(axis => axis.bend || axis.speed)) moving = true
       const count = decks[key].length
-      const common = { back: backs[key], opacity: 1, still: true }
+      const visualKey = chosen === 'fenestra' && key === chosenSlot ? 'fenestra' : key
+      const visualBack = backs[visualKey]
+      const common = { back: visualBack, opacity: 1, still: true }
       if (one.open > 0) {
         const cards = swept(arc, one.open)
         laid = count
-        cards.forEach((pose, i) => items.push({ ...common, ...pose, id: 'open' + i, flip: 0, url: backs[key], z: 40 + i, order: -i, cover: one.open === 1 ? cards[i + 1] : undefined }))
+        cards.forEach((pose, i) => items.push({ ...common, ...pose, id: 'open' + i, flip: 0, url: visualBack, z: 40 + i, order: -i, cover: one.open === 1 ? cards[i + 1] : undefined }))
         return
       }
-      const print = cover(key)
+      const print = cover(visualKey)
       const drawn = { ...common, id: key, count, print, detail: Math.min(280, home.size * 1.4) }
       if (one.kept > 0) {
         // Behind the closed lid there is nothing to draw.
@@ -204,7 +210,7 @@ export default function DeckTable({ deck, phase, waiting, open, choose, change, 
       const level = Math.abs(Math.cos(Math.PI * seat.flip))
       const lift = reach(one.lit)
       items.push({
-        ...drawn, ...seat, url: seat.flip > 0.5 ? print : backs[key],
+        ...drawn, ...seat, url: seat.flip > 0.5 ? print : visualBack,
         skew: askew(k).map((slant, i) => (slant + one.slip[i].bend) * level), h: seat.air + seat.size * (thickness * count / 2 + 0.09 * lift), glow: lift, z: 200 + Math.round(10 * one.way),
       })
     })
