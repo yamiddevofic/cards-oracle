@@ -106,6 +106,6 @@
   .story-people article:not(.story-person-no-picture) figure { justify-self: center }
   .story-people figure img { width: auto; max-width: 100%; max-height: 320px; margin-inline: auto }
   .story-people.story-people-marsella { grid-template-columns: minmax(0, 1fr); gap: 30px }
-  .story-people-marsella article:not(.story-person-no-picture) figure { width: min(240px, 100%) }
-  .story-people-marsella article:not(.story-person-no-picture) figure img { max-height: 320px }
+  .story-people-marsella article:not(.story-person-no-picture) figure { width: 100%; max-width: none }
+  .story-people-marsella article:not(.story-person-no-picture) figure img { width: 100%; max-width: 100%; max-height: none; height: auto }
 }

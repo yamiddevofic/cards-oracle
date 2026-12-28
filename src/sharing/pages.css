@@ -295,6 +295,6 @@
   .story-people-list .story-one figure img { width: auto; max-width: 100%; max-height: 320px; margin-inline: auto }
   .story-people-grid { grid-template-columns: minmax(0, 1fr); gap: 30px; max-width: 720px; margin-inline: auto }
   .story-people-grid .story-one { grid-template-columns: minmax(0, 1fr); gap: 16px }
-  .story-people-grid .story-one:not(.story-person-no-picture) figure { width: min(240px, 100%) }
-  .story-people-grid .story-one:not(.story-person-no-picture) figure img { width: auto; max-width: 100%; max-height: 320px; margin-inline: auto }
+  .story-people-grid .story-one:not(.story-person-no-picture) figure { width: 100%; max-width: none }
+  .story-people-grid .story-one:not(.story-person-no-picture) figure img { width: 100%; max-width: 100%; max-height: none; height: auto; margin-inline: auto }
 }
