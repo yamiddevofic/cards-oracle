@@ -27,18 +27,37 @@ float roomLight = 1.;
     float a = float(i) * 2.39996323 + turn;
     return vec2(cos(a), sin(a)) * sqrt((float(i) + .5) / count);
   }
+  // Compare against the receiver at the *centre* of the sampled depth texel.
+  // The shadow texture uses nearest filtering, so the requested position and
+  // the position stored in it are generally different.
+  float depthDifference(sampler2D shadowMap, vec2 mapSize, vec3 at, vec2 offset, vec2 slope) {
+    ivec2 texel = clamp(ivec2(floor(at.xy * mapSize + offset)), ivec2(0), ivec2(mapSize) - 1);
+    vec2 delta = vec2(texel) + .5 - at.xy * mapSize;
+    return at.z + dot(delta, slope) - texelFetch(shadowMap, texel, 0).r;
+  }
   // "shadowRadius" is how many texels the edge widens per unit of depth.
   float getShadow(sampler2D shadowMap, vec2 shadowMapSize, float shadowIntensity, float shadowBias, float shadowRadius, vec4 shadowCoord) {
     vec3 at = shadowCoord.xyz / shadowCoord.w;
-    if (at.x < 0. || at.x > 1. || at.y < 0. || at.y > 1. || at.z > 1.) return 1.;
-    at.z += shadowBias;
+    // A moving card can be tilted or bent. Follow its own depth plane, rather
+    // than the plane of the table, when comparing neighbouring texels.
+    vec3 dx = dFdx(at), dy = dFdy(at);
+    float det = dx.x * dy.y - dx.y * dy.x;
     vec2 slope = vec2(${tableSlope().map(glsl).join(', ')}) * ${glsl(size)} / shadowRadius;
-    float turn = 6.2831853 * fract(52.9829189 * fract(dot(gl_FragCoord.xy, vec2(.06711056, .00583715))));
+    if (abs(det) > 1.e-12) {
+      vec2 gradient = vec2(dx.z * dy.y - dy.z * dx.y, dx.x * dy.z - dy.x * dx.z) / det;
+      // At a silhouette the projection can become almost singular.
+      float limit = 8. * ${glsl(size)} / shadowRadius;
+      slope = clamp(gradient / shadowMapSize, vec2(-limit), vec2(limit));
+    }
+    if (at.x < 0. || at.x > 1. || at.y < 0. || at.y > 1. || at.z > 1.) return 1.;
+    at.z += shadowBias - .35 * ${glsl(size)} / shadowRadius;
+    // A fixed kernel stays stable as the cards and camera move.
+    float turn = .37;
     // How far above this point is whatever covers the lamp?
     float gap = 0., found = 0.;
     for (int i = 0; i < 8; i++) {
       vec2 off = lampPoint(i, 8., turn) * shadowRadius * .07;
-      float above = at.z + dot(off, slope) - textureLod(shadowMap, at.xy + off / shadowMapSize, 0.).r;
+      float above = depthDifference(shadowMap, shadowMapSize, at, off, slope);
       if (above > 0.) { gap += above; found++; }
     }
     if (found < .5) return 1.;
@@ -47,7 +66,7 @@ float roomLight = 1.;
     float light = 0.;
     for (int i = 0; i < 16; i++) {
       vec2 off = lampPoint(i, 16., turn) * wide;
-      light += step(at.z + dot(off, slope), textureLod(shadowMap, at.xy + off / shadowMapSize, 0.).r);
+      light += 1. - step(0., depthDifference(shadowMap, shadowMapSize, at, off, slope));
     }
     light /= 16.;
     roomLight = 1. - (1. - light) * mix(.62, .36, min(1., gap / .07));

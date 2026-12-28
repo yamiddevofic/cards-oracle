@@ -106,8 +106,7 @@ export function createStage() {
       })
       busy ||= settling
     }
-    // Never stop on a frame that was drawn at a lower resolution.
-    if (dirty || busy || alive || engine?.soft) frame ||= requestAnimationFrame(tick)
+    if (dirty || busy || alive) frame ||= requestAnimationFrame(tick)
   }
 
   const onPointer = event => {

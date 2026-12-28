@@ -100,7 +100,7 @@ export function createEngine(canvas, { onLost, onReady, endless }) {
   const objects = new Map()
   const unrotate = new Quaternion(), turn = new Quaternion(), place = new Vector3(), euler = new Euler()
   let samples = []
-  let active = true, seam, width = 0, height = 0, distance = 1, resolution = 0, slow = 0, smooth = 0, tired = false, owed = false, quality = 1, still = 0, ready = false
+  let active = true, seam, width = 0, height = 0, distance = 1, resolution = 0, slow = 0, smooth = 0, tired = false, paperMoving = false, ready = false
   canvas.addEventListener('webglcontextlost', onLost)
 
   // One drawn pixel for each one of the screen, at the very least: anything
@@ -111,7 +111,7 @@ export function createEngine(canvas, { onLost, onReady, endless }) {
   }
 
   function resize(w, h, table) {
-    const pixels = full(w, h) * (still > 0.35 ? 1 : quality)
+    const pixels = full(w, h)
     if (w === width && h === height && pixels === resolution && table?.height === seam) return false
     seam = table?.height
     width = w
@@ -292,19 +292,15 @@ export function createEngine(canvas, { onLost, onReady, endless }) {
     return paper.bend !== 0 || paper.speed !== 0
   }
 
-  // A device that cannot keep up gets less work, never a blurred picture: the
-  // shadows follow at half the pace, and only a dense screen, where it cannot
-  // be told, gives away a few of its extra pixels while the cards are moving.
-  // One that was busy for a moment gets everything back.
+  // On a busy device, reduce ambient motion. Cards and their shadows must
+  // always be drawn at the same resolution and at the same point in time.
   function pace(dt, busy) {
-    still = busy ? 0 : still + dt
     if (!busy || !ready) return
     slow = dt > 0.026 ? slow + 1 : Math.max(0, slow - 0.35)
     smooth = dt < 0.02 ? smooth + 1 : 0
     if (slow >= 22) tired = true
     else if (smooth > 150) tired = false
     if (slow >= 22 || smooth > 150) slow = smooth = 0
-    quality = tired && window.devicePixelRatio >= 1.5 ? 0.85 : 1
   }
 
   // The panels of a page and the candles at the end of it, in screen pixels.
@@ -338,7 +334,7 @@ export function createEngine(canvas, { onLost, onReady, endless }) {
 
     let settling = false
     if (endless) decorate(frame)
-    if (frame.changed || resized || frame.focus > 0) {
+    if (frame.changed || resized || frame.focus > 0 || paperMoving) {
       for (const obj of objects.values()) obj.used = false
       for (const entry of textures.values()) entry.used = false
       if (chest) chest.root.visible = false
@@ -385,12 +381,10 @@ export function createEngine(canvas, { onLost, onReady, endless }) {
         entry.map?.dispose()
         textures.delete(url)
       }
-      // Shadows may lag behind a card, but not behind the whole canvas.
-      owed = tired && !owed && !resized && !frame.moved
-      renderer.shadowMap.needsUpdate = !owed
-    } else if (owed) {
+      // The depth map must match the geometry in this very frame, including
+      // the final oscillations of a card after it lands.
+      paperMoving = settling
       renderer.shadowMap.needsUpdate = true
-      owed = false
     }
 
     const { alive, now } = frame
@@ -456,9 +450,6 @@ export function createEngine(canvas, { onLost, onReady, endless }) {
     draw, prepare,
     loaded: urls => urls.every(url => textures.get(url)?.map),
     get slow() { return tired },
-    // The last frame still lacks some pixels or its own shadows.
-    get soft() { return !!width && (owed || resolution < full(width, height) - 0.001) },
-    sharpen() { still = 1 },
     dispose() {
       active = false
       canvas.removeEventListener('webglcontextlost', onLost)
