@@ -54,17 +54,3 @@ dialog[aria-label="Mensaje final"] section { padding-top: 10px }
   .chat-save { top: 7px; right: 47px }
   dialog[aria-label="Sobre tu tirada"] h2 { margin-inline: 80px; font-size: 25px }
 }
-@media (max-width: 410px) {
-  .oracle:has(.read) header { padding: 0 3vw }
-  .oracle:has(.read) .brand { gap: 5px; font-size: 24px }
-  .oracle:has(.read) .brand img { width: 28px }
-  .oracle:has(.read) nav { gap: 4px }
-  .oracle:has(.read) nav button { height: 35px; width: 35px }
-}
-@media (max-width: 359px) {
-  header { padding: 0 3vw }
-  .brand { font-size: 24px; gap: 4px }
-  .brand img { width: 28px }
-  nav { gap: 4px }
-  .oracle:has(.read) .brand img { display: none }
-}

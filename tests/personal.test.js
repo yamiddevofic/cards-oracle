@@ -72,15 +72,17 @@ test('Las 58 caras españolas conservan su tradición y proponen un paso propio 
     for (const card of c.reversed ? [c, { ...c, inverted: true }] : [c]) {
       const { action, note } = traditionalMeaning(card)
       assert.ok(action.length > 32)
+      // What to do is only for whoever asks for it.
+      assert.ok(localReading('Consejo del día', freeSpread(1), [card]).includes(action))
       const text = localReading('Carta del día', freeSpread(1), [card])
-      assert.ok(text.includes(action) && text.includes(note))
+      assert.ok(!text.includes(action) && text.includes(note), text)
       steps.add(action)
     }
   }
   assert.equal(steps.size, 58)
   const question = '¿Cómo repartimos las responsabilidades de casa?'
   const single = localReading(question, freeSpread(1), pick('baraja-espanola', 11))
-  assert.match(single, /As de Copas.*casa.*tarea completa/s)
+  assert.match(single, /casa.*tarea completa.*As de Copas/s)
   assert.doesNotMatch(single, /lugar que tienes en mente|cambio podrías experimentar/)
   const spanish = pick('baraja-espanola',9,28,11)
   const group = combinations(spanish,spread,question)[0]
@@ -99,7 +101,7 @@ test('El salto y el deseo forman ocho lecturas diferentes por orden y cara, y se
     outputs.add(relation.text)
   }
   assert.equal(outputs.size, 8)
-  assert.match(group.text, /salto.*ilusión/)
+  assert.match(group.text, /salta.*imaginar|saltar.*imaginar/)
   assert.match(combinations(cards, spread, question).at(-1).text, /ruptura/)
   assert.match(combinations(cards, spread, '¿Debo cambiar de trabajo?').at(-1).text, /puesto/)
   assert.match(combinations(cards, spread, '¿Me conviene abrir un negocio?').at(-1).text, /negocio/)
@@ -140,7 +142,7 @@ test('Las notas solo admiten recorridos reales y se conservan en el historial, b
 
 test('Las notas se agrupan como perspectiva del consultante en lectura, chat y memoria local', async t => {
   const basic = localReading(question,spread,cards,reading)
-  assert.match(basic, /^Tu interpretación/)
+  assert.match(basic, /^Su interpretación/)
   const user = readingMessages(reading)[1].content
   const chat = followUpMessages(reading, basic, [], {question:'¿Qué significa la última carta?', focus:2})[1].content
   for (const value of [basic,user,chat]) {

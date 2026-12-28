@@ -1,11 +1,13 @@
-const spanishBack = '/images/dorsos/fuentes-y-jimenez.jpg'
+// Light copies made by scripts/table-images.mjs, already cut to the card where
+// the scan had more than one. The originals are kept next to them.
+const spanishBack = '/images/dorsos/fuentes-y-jimenez.webp'
 
 export const backs = {
-  'rider-waite': '/images/dorsos/rider-waite.jpg',
+  'rider-waite': '/images/dorsos/rider-waite.webp',
   oraculo: spanishBack,
   egipcio: '/images/dorsos/kier.jpg',
   'baraja-espanola': spanishBack,
-  angel: '/images/dorsos/angeles.jpg',
+  angel: '/images/dorsos/angeles.webp',
   fenestra: '/images/dorsos/fenestra.jpg',
   symbolon: '/images/dorsos/symbolon.gif',
 }
@@ -13,16 +15,20 @@ export const backs = {
 const backUrls = new Set(Object.values(backs))
 export const isBack = url => backUrls.has(url)
 
-// Some originals are scans of several cards. The DOM and WebGL use the same
+// Some originals have a margin around the card. The DOM and WebGL use the same
 // rectangle from the sheet: x, y, width, height, sheet width, sheet height.
 const regions = {
   // Show the gold frame on the table. The library links to the full scan with credits.
   [backs.fenestra]: [10, 6, 163, 305, 184, 320],
-  [backs.angel]: [443, 14, 413, 768, 865, 794],
-  [spanishBack]: [805, 8, 388, 602, 1200, 618],
   [backs.symbolon]: [1, 1, 93, 146, 97, 150],
   [backs.egipcio]: [2, 2, 107, 214, 111, 218],
 }
+
+// A Spanish card is smaller and wider than a tarot one: 61.5 by 95 mm against
+// 70 by 120. These are the parts of the common size that it takes on the table.
+const spanish = [0.88, 0.8]
+const whole = [1, 1]
+export const shapeOf = url => url === spanishBack ? spanish : whole
 
 export function backRegion(url) {
   return regions[url]

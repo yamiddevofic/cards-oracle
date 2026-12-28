@@ -1,94 +1,43 @@
-import { useContext, useEffect, useRef, useState } from 'react'
-import { LoaderCircle, Sparkles } from 'lucide-react'
+import { useContext } from 'react'
 import { DECK_OPTIONS } from '../constants/decks'
 import { ReadingTools } from './readingTools'
 import { reference } from './personal'
 import { studyData, deepen } from './deepen'
-import { connectionError, providerName } from './providers'
-import { ReadingMismatch } from './checkReading'
+import { summaryData, summarize } from './summary'
+import JessAnswer from './JessAnswer'
 
-export default function Insight({ cards, group, spread, question, library }) {
-  const { deck, notes, book, config, question: original, clarifications } = useContext(ReadingTools)
+const labelOf = deck => DECK_OPTIONS.find(d => d.value === deck).label
+
+// Whatever Jess is asked about, on the table or in the library. A change of
+// face, query, note, axis or model is another question, with its own `id`.
+// The answers live in this table only and contain no credentials.
+function useSubject(library, question) {
+  const { deck, notes, book, config, question: original, clarifications, profile } = useContext(ReadingTools)
   const which = library || deck
-  const deckName = DECK_OPTIONS.find(d => d.value === which).label
-  const local = {}
-  if (library) {
-    for (const indices of [group.indices, ...group.indices.map(i => [i])]) {
-      local[indices.join('-')] = book[reference(library, cards, indices)]
-    }
+  return {
+    which, config, profile, deckName: labelOf(which),
+    question: library ? question || '' : original, clarifications: library ? [] : clarifications,
+    notesFor: (cards, keys) => library ? Object.fromEntries(keys.map(indices => [indices.join('-'), book[reference(library, cards, indices)]])) : notes,
   }
-  const data = studyData({ cards, deckName, group, spread, question: library ? question : original,
-    notes: library ? local : notes, clarifications: library ? [] : clarifications })
-  // A change of face, query, note, axis or model unmounts the old request.
-  // The cache is local to this table and contains no credentials.
-  const id = JSON.stringify([config.provider, config.model, !!library, group.key, data])
-  return <Response key={id} id={id} data={data} group={group}/>
 }
 
-function Response({ id, data, group }) {
-  const { config, settings, setConnection, insights, busy } = useContext(ReadingTools)
-  const [text, show] = useState(() => insights.get(id) || '')
-  const [error, warn] = useState('')
-  const [pending, wait] = useState(false)
-  const [hidden, hide] = useState(false)
-  const request = useRef()
-  useEffect(() => () => request.current?.abort(), [])
-  function stop() {
-    request.current?.abort()
-    request.current = null
-    show('')
-    wait(false)
-  }
-  const { provider, model } = config
-  const by = providerName[provider]
-  if (config.offline || provider === 'basic' || (provider === 'openrouter' && !config.key)) return <div className="connection-tools">
-    <button onClick={settings}><Sparkles size={15}/>{config.offline ? 'Sin internet · Elegir IA local' : provider === 'basic' ? 'Configurar IA' : 'Añadir clave de OpenRouter'}</button>
-  </div>
-  async function requestReading() {
-    if (request.current || busy) return
-    const cached = insights.get(id)
-    if (cached) { show(cached); hide(false); return }
-    const controller = new AbortController()
-    request.current = controller
-    const { signal } = controller
-    warn('')
-    wait(true)
-    try {
-      const answer = await deepen(config, data, group, signal, partial => {
-        if (!signal.aborted) show(partial)
-      })
-      if (signal.aborted) return
-      if (insights.size >= 64) insights.delete(insights.keys().next().value)
-      insights.set(id, answer)
-      show(answer)
-      setConnection({ state: 'success' })
-    } catch (e) {
-      if (signal.aborted) return
-      show('')
-      const invalid = e instanceof ReadingMismatch
-      const detail = invalid ? 'La respuesta no respetó las cartas o sus orientaciones.' : connectionError(e, provider)
-      warn(detail)
-      setConnection(invalid ? { state: 'success' } : { state: 'error', detail })
-    } finally {
-      if (request.current === controller) {
-        request.current = null
-        wait(false)
-      }
-    }
-  }
-  return <>
-    {text && !hidden && <div className="ai-response">
-      <span><Sparkles size={14}/> {by} · {model}</span><p>{text}</p>
-    </div>}
-    <div className="connection-tools">
-      {pending ? <>
-        <span role="status"><LoaderCircle className="spin" size={15}/>{by} está leyendo las cartas…</span>
-        <button onClick={stop}>Cancelar</button>
-      </> : text ? <button onClick={() => hide(!hidden)}>{hidden ? 'Ver interpretación con IA' : 'Ocultar interpretación con IA'}</button> :
-        <button onClick={requestReading} disabled={busy} title={by + ' · ' + model}>
-          <Sparkles size={15}/>{error ? 'Reintentar' : 'Profundizar con IA'} · {by}
-        </button>}
-      {error && <><button onClick={settings}>Ajustes</button><span role="alert">{error}</span></>}
-    </div>
-  </>
+// How two or three cards are related.
+export default function Insight({ cards, group, spread, question, library }) {
+  const { which, config, profile, notesFor, ...subject } = useSubject(library, question)
+  const data = studyData({ cards, group, spread, ...subject, notes: notesFor(cards, [group.indices, ...group.indices.map(i => [i])]) })
+  const id = JSON.stringify([config.provider, config.model, !!library, group.key, data])
+  return <JessAnswer key={id} id={id} label="Pedir a Jess que profundice" waiting="Leo estas cartas juntas…" need="Conectar una IA para profundizar"
+    entry={{ ref: reference(which, cards, group.indices), question: subject.question }}
+    ask={(signal, update) => deepen(config, data, group, signal, update, profile)}/>
+}
+
+// One card in a few lines: its picture, its meaning and its tradition, read
+// from the question and from the place it has in the spread.
+export function CardSummary({ cards, index = 0, spread, question, library }) {
+  const { which, config, profile, notesFor, ...subject } = useSubject(library, question)
+  const data = summaryData({ cards, index, spread, ...subject, notes: notesFor(cards, [[index]]) })
+  const id = JSON.stringify(['resumen', config.provider, config.model, !!library, data])
+  return <JessAnswer key={id} id={id} label="Resumir con Jess" waiting="Resumo esta carta…" need="Conectar una IA para resumir"
+    entry={{ ref: reference(which, cards, [index]), question: subject.question }}
+    ask={(signal, update) => summarize(config, data, signal, update, profile)}/>
 }

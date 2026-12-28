@@ -22,7 +22,7 @@ const trumps = [
   ['Una fuerza vehemente exige un esfuerzo extraordinario y estrecha el margen de elección.', 'La debilidad o la ceguera ante un hábito acentúan su dominio.'],
   ['Un contratiempo imprevisto derriba la seguridad de una estructura que parecía firme.', 'La sacudida puede ser menor y, aun así, dejar una sensación persistente de encierro.'],
   ['Waite conserva dos lecturas opuestas, la experiencia de pérdida y la esperanza de un horizonte mejor.', 'El orgullo puede ocultar la sensación de no poder cambiar las cosas.'],
-  ['Peligro de error. Con poca luz, un temor puede confundirse con una señal fiable.', 'La confusión pierde fuerza, aunque persisten silencios y cambios de ánimo.'],
+  ['Peligro de error. Con poca luz, un temor puede confundirse con una señal confiable.', 'La confusión pierde fuerza, aunque persisten silencios y cambios de ánimo.'],
   ['Bienestar tangible y alegría compartida, especialmente en una unión.', 'La alegría se mantiene, aunque con menos intensidad o alcance.'],
   ['Renovación. El resultado de una revisión permite ocupar una posición diferente.', 'Una deliberación puede prolongarse por falta de ánimo o concluir en un fallo.'],
   ['Recompensa y éxito. También se asocia al viaje o al cambio de residencia.', 'Permanencia que deriva en estancamiento. El movimiento queda suspendido.'],
@@ -68,7 +68,7 @@ const swords = [
   ['Tregua entre fuerzas armadas. El equilibrio existe, aunque la tensión continúa.', 'La concordia se debilita si las palabras y los actos van en direcciones distintas.'],
   ['Ruptura, ausencia o separación que dispersa lo que estaba unido.', 'La confusión que queda tras una separación hace difícil ordenar lo ocurrido.'],
   ['Retiro y vigilancia. Apartarse de la actividad permite conservar fuerzas.', 'Prudencia al administrar y prevenir. La cautela puede llegar a ser mezquindad.'],
-  ['Una victoria deja tras de sí pérdida de estima, de posición o de confianza.', 'El coste del enfrentamiento persiste. Hay algo perdido que requiere duelo.'],
+  ['Una victoria deja tras de sí pérdida de estima, de posición o de confianza.', 'El costo del enfrentamiento persiste. Hay algo perdido que requiere duelo.'],
   ['Un traslado, un intermediario o una salida práctica permiten cruzar una dificultad.', 'Algo reservado se declara en público. Puede tratarse de una confesión o propuesta.'],
   ['Un plan ingenioso se pone a prueba y conserva la posibilidad de fallar.', 'Consejos y advertencias circulan junto a comentarios cuya fiabilidad es dudosa.'],
   ['Una crisis o una censura restringen el poder de actuar, en principio de forma temporal.', 'Un imprevisto o una oposición aumentan la inquietud y complican la salida.'],
@@ -98,7 +98,7 @@ const wands = [
 ]
 
 const readings = [...trumps, ...coins, ...cups, ...swords, ...wands]
-const ranks = ['Ace', 'Two', 'Three', 'Four', 'Five', 'Six', 'Seven', 'Eight', 'Nine', 'Ten', 'Page', 'Knight', 'Queen', 'King']
+const ranks = ['Ace', 'Two', 'Three', 'Four', 'Five', 'Six', 'Seven', 'Eight', 'Nine', 'Tenga', 'Page', 'Knight', 'Queen', 'King']
 const suits = ['Pentacles', 'Cups', 'Swords', 'Wands']
 
 export function waiteMeaning({ number, inverted }) {

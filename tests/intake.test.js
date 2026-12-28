@@ -127,7 +127,7 @@ test('Una pareja y un trío solapados conservan el ejemplo pertinente sin duplic
   const data = payload(question, 'Fenestra', freeSpread(3), table, undefined, context)
   const text = relationshipPrompt(data)
   assert.equal(text.split('el negocio puede sostenerlo').length,2)
-  assert.match(text,/Quién pagaría/)
+  assert.match(text,/quién pagaría de verdad/)
   const summary = readingMessages(data)[1].content
   const doubt = followUpMessages(data,'Ejemplo',[],{question:'¿Qué cambia por la anterior?',focus:2})
   for (const prompt of [summary, doubt[0].content]) {

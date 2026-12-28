@@ -1,7 +1,14 @@
 const scans = '/images/rws-1909/'
 
 export const isScan = url => url.startsWith(scans)
-export const preview = url => isScan(url) ? url.replace(scans, scans + 'mini/').replace('.jpeg', '.webp') : url
+// The open card of each deck on the table, small (scripts/table-images.mjs).
+const small = {
+  '/images/arcana_egipcio_kier/2.jpg': '/images/mazos/egipcio.webp',
+  '/images/cartas_angeles/4.jpg': '/images/mazos/angeles.webp',
+  '/images/tarot_fenetra/18.webp': '/images/mazos/fenestra.webp',
+  '/images/symbolon/2.jpg': '/images/mazos/symbolon.webp',
+}
+export const preview = url => isScan(url) ? url.replace(scans, scans + 'mini/').replace('.jpeg', '.webp') : small[url] || url
 
 // Commons uses printed titles for the majors and a suit + rank for the minors.
 // Local IDs follow the catalogue, where the Fool comes after the World.

@@ -18,7 +18,7 @@ self.addEventListener('fetch', event => {
   const url = new URL(req.url)
   if (url.origin !== self.location.origin) return
   const home = url.pathname === '/' || url.pathname === '/index.html'
-  if (!home && !/^\/(?:images\/|assets\/|src\/|node_modules\/|@vite\/|@react-refresh$|favicon\.svg$|mesa-roja(?:-vertical)?\.webp$)/.test(url.pathname)) return
+  if (!home && !/^\/(?:images\/|assets\/|src\/|node_modules\/|@vite\/|@react-refresh$|favicon\.svg$|(?:favicon-96|apple-touch-icon|icon-192|icon-512)\.png$|site\.webmanifest$|mesa-roja(?:-vertical)?\.webp$)/.test(url.pathname)) return
   // Online requests always use the current server. Never record user traffic.
   event.respondWith(fetch(req).catch(async error => {
     const copy = await saved(home ? '/index.html' : url.pathname)

@@ -1,16 +1,17 @@
 import { useContext, useState } from 'react'
 import { Check, PenLine, Trash2 } from 'lucide-react'
 import { ReadingTools } from './readingTools'
+import { isCloud } from './clouds'
 import { cleanNote, noteLimit, reference } from './personal'
-import './personal.css'
 
-export default function PersonalNote({ cards, indices, library }) {
+export default function PersonalNote({ cards, indices, library, open }) {
   const { book, deck, notes, commit, config, busy } = useContext(ReadingTools)
   const id = indices.join('-')
   const ref = reference(library || deck, cards, indices)
   const saved = book[ref]
   const note = library ? saved : notes[id]
-  const [draft, edit] = useState(null)
+  // In its own tab the note is ready to be written.
+  const [draft, edit] = useState(open && !note ? { text: '', primary: false, remember: false } : null)
   const [error, warn] = useState('')
   const [confirm, ask] = useState(false)
   const single = indices.length === 1
@@ -25,7 +26,7 @@ export default function PersonalNote({ cards, indices, library }) {
       warn('')
       ask(false)
     } catch {
-      warn('No se pudo guardar en el navegador. Revisa el espacio disponible o guarda solo en esta tirada.')
+      warn('No se pudo guardar en el navegador. Revise el espacio disponible o guarde solo en esta tirada.')
     }
   }
   function start() {
@@ -35,40 +36,40 @@ export default function PersonalNote({ cards, indices, library }) {
   }
   return <div className={'personal' + (note || draft ? ' filled' : '')}>
     {!draft ? <>
-      <button className="write-note" onClick={start} aria-label={(note ? 'Editar mi significado de ' : 'Añadir significado a ') + subject}>
+      <button type="button" className="chip" onClick={start} aria-label={(note ? 'Editar mi significado de ' : 'Agregar significado a ') + subject}>
         <PenLine size={14}/>{note ? (note.primary ? 'Mi significado principal' : 'Mi interpretación') :
-          (single ? 'Añadir mi significado' : 'Anotar la combinación')}
+          (single ? 'Agregar mi significado' : 'Anotar la combinación')}
       </button>
-      {note && <><p>{note.text}</p><button className="note-scope" onClick={start}>
+      {note && <><p>{note.text}</p><button type="button" className="text-button" onClick={start}>
         {remembered ? 'Recordado para futuras tiradas' : 'En esta tirada'} · Editar
       </button></>}
     </> : <div className="note-body">
       <strong>{label}</strong>
-      <textarea autoFocus aria-label={'Mi interpretación de ' + subject} rows={3} maxLength={noteLimit}
-        value={draft.text} placeholder={single ? '¿Qué representa para ti esta carta?' : '¿Qué ves al leer estas cartas juntas?'}
+      <textarea autoFocus={!open} aria-label={'Mi interpretación de ' + subject} rows={3} maxLength={noteLimit}
+        value={draft.text} placeholder={single ? '¿Qué representa para usted esta carta?' : '¿Qué ve al leer estas cartas juntas?'}
         onChange={e => edit({ ...draft, text: e.target.value })}/>
       <div className="note-modes" role="group" aria-label="Uso de mi interpretación">
-        <button aria-pressed={!draft.primary} onClick={() => edit({ ...draft, primary: false })}>Complementar</button>
-        <button aria-pressed={draft.primary} onClick={() => edit({ ...draft, primary: true })}>Dar prioridad a la mía</button>
+        <button type="button" className="chip" aria-pressed={!draft.primary} onClick={() => edit({ ...draft, primary: false })}>Complementar</button>
+        <button type="button" className="chip" aria-pressed={draft.primary} onClick={() => edit({ ...draft, primary: true })}>Dar prioridad a la mía</button>
       </div>
-      {!library && <label>
+      {!library && <label className="toggle">
         <input type="checkbox" checked={draft.remember} onChange={e => edit({ ...draft, remember: e.target.checked })}/>
         Recordar en futuras tiradas
       </label>}
-      <p className="note-help">{draft.remember ? 'Se recuerda en este navegador con el mismo mazo, orden y orientación.' :
-        'Se conserva con esta lectura si la guardas en el historial.'}
-        {' '}Al usar IA, {config.provider === 'openrouter' ? 'la nube' : 'el modelo'} recibirá esta nota como contexto.</p>
-      {saved && draft.remember && !remembered && <p>Se actualizará el significado que ya guardaste para {subject}.</p>}
+      <p className="meta">{draft.remember ? 'Se recuerda en este navegador con el mismo mazo, orden y orientación.' :
+        'Se conserva con esta lectura si la guarda en el historial.'}
+        {' '}Al usar IA, {isCloud(config.provider) ? 'la nube' : 'el modelo'} recibirá esta nota como contexto.</p>
+      {saved && draft.remember && !remembered && <p>Se actualizará el significado que ya guardó para {subject}.</p>}
       {error && <p role="alert">{error}</p>}
-      {pending && <p>Espera a que termine la respuesta para cambiar tu interpretación.</p>}
+      {pending && <p>Espere a que termine la respuesta para cambiar su interpretación.</p>}
       {confirm ? <div className="note-buttons">
         <span>{draft.remember && saved ? '¿Borrarla también para futuras tiradas?' : '¿Quitar esta nota de la tirada?'}</span>
-        <button onClick={() => ask(false)}>Cancelar</button>
-        <button className="confirm-note" disabled={pending} onClick={() => finish(null, draft.remember && !!saved)}>Sí, quitar</button>
+        <button type="button" className="text-button" onClick={() => ask(false)}>Cancelar</button>
+        <button type="button" className="secondary" disabled={pending} onClick={() => finish(null, draft.remember && !!saved)}>Sí, quitar</button>
       </div> : <div className="note-buttons">
-        {note && <button aria-label="Quitar significado" onClick={() => ask(true)}><Trash2 size={16}/></button>}
-        <button onClick={() => edit(null)}>Cancelar</button>
-        <button className="confirm-note" disabled={pending || !draft.text.trim()} onClick={() => finish(draft, draft.remember)}><Check size={14}/>Guardar significado</button>
+        {note && <button type="button" className="icon" aria-label="Quitar significado" onClick={() => ask(true)}><Trash2 size={16}/></button>}
+        {(!open || note) && <button type="button" className="text-button" onClick={() => edit(null)}>Cancelar</button>}
+        <button type="button" className="secondary" disabled={pending || !draft.text.trim()} onClick={() => finish(draft, draft.remember)}><Check size={14}/>Guardar significado</button>
       </div>}
     </div>}
   </div>

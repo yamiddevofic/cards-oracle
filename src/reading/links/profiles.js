@@ -6,6 +6,7 @@ import { double } from './double.js'
 import { turningPoint } from './turns.js'
 import { encounter } from './encounters.js'
 import { situation } from './context.js'
+import { described } from '../intent.js'
 
 export function profile(card) {
   const id = card.inverted ? -card.number : card.number
@@ -18,7 +19,7 @@ export function profile(card) {
   if (card.suit) return spanish[id]
 }
 
-export function linkStory(cards, topic) {
+export function linkStory(cards, topic, advice) {
   const faces = cards.map(profile)
   if (faces.some(face => !face)) return null
   const steps = []
@@ -35,8 +36,12 @@ export function linkStory(cards, topic) {
   // The centre steers the application of a trio. For a pair the first
   // card modifies the second's motive.
   const tag = faces[faces.length - 2][2]
-  const test = situation(topic, tag) || (cards.length === 2 && cards[0].number === 22 && cards[0].inverted && cards[1].number === 45 && !cards[1].inverted && cards[0].tradition === 'waite'
-      ? '¿Qué dato te haría frenar aunque la ilusión siguiera intacta?' : '')
-  const scene = encounter(cards)
-  return { story: scene || steps.join(' '), test, specific: Boolean(scene || specific) }
+  const test = !advice ? '' : situation(topic, tag) || (cards.length === 2 && cards[0].number === 22 && cards[0].inverted && cards[1].number === 45 && !cards[1].inverted && cards[0].tradition === 'waite'
+      ? '¿Qué dato le haría frenar aunque la ilusión siguiera intacta?' : '')
+  const scene = encounter(cards, advice)
+  // Without a request for advice only what describes the pair is told.
+  const story = steps.join(' ')
+  const plain = !advice && !scene && !specific && cards[0].guide ? described(story) : ''
+  // A single short sentence would say too little about two cards.
+  return { story: scene || (plain.length > 45 ? plain : story), test, specific: Boolean(scene || specific) }
 }

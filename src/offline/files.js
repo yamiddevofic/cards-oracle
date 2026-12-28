@@ -1,13 +1,15 @@
 import { decks } from '../reading/decks.js'
 import { preview } from '../reading/artwork.js'
 import { backs } from '../reading/backs.js'
+import { storyPictures } from '../lore/deckStories.js'
 
 // Only static assets from this origin. No settings, questions, history,
 // voice input, credentials, provider traffic or external references.
 export function tableFiles() {
   const images = Object.values(decks).flat().flatMap(card => [card.image, preview(card.image)])
-  return [...new Set(['/index.html', '/favicon.svg', '/mesa-roja.webp', '/mesa-roja-vertical.webp',
-    ...Object.values(backs), ...images])]
+  return [...new Set(['/index.html', '/favicon.svg', '/favicon-96.png', '/apple-touch-icon.png',
+    '/icon-192.png', '/icon-512.png', '/site.webmanifest', '/mesa-roja.webp', '/mesa-roja-vertical.webp',
+    ...Object.values(backs), ...storyPictures.map(({ src }) => src), ...images])]
 }
 
 export function builtFiles(manifest) {

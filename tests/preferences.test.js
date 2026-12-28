@@ -1,6 +1,6 @@
 import { test } from 'node:test'
 import assert from 'node:assert/strict'
-import { activeConfig, loadPreferences, savePreferences, settingsKey, soundEnabled, soundKey } from '../src/reading/preferences.js'
+import { activeConfig, defaults, loadPreferences, savePreferences, sessionPreferences, settingsKey, soundEnabled, soundKey } from '../src/reading/preferences.js'
 
 function withStorage(t) {
   const previous = Object.getOwnPropertyDescriptor(globalThis, 'localStorage')
@@ -22,7 +22,7 @@ test('Los ajustes y el sonido se recuperan sin afectar al historial ni a los mod
   storage.setItem('oraculo.guardarLecturas', 'true')
   storage.setItem(soundKey, 'false')
   const input = { ...initial, provider: 'ollama', ollama: ' gemma4:e4b ', embeddingModel: ' embeddinggemma:latest ',
-    reverse: false, autoTest: false, key: 'ignorar', connection: { state: 'success' }, question: 'privada' }
+    reverse: false, autoTest: false, keys: { openrouter: 'ignorar' }, connection: { state: 'success' }, question: 'privada' }
   await savePreferences(input)
   const restored = await loadPreferences()
   assert.equal(soundEnabled(), false)
@@ -40,17 +40,17 @@ test('Los ajustes y el sonido se recuperan sin afectar al historial ni a los mod
   assert.equal(activeConfig({ ...cloud, provider: 'basic' }).embeddingModel, undefined)
 })
 
-test('Una clave de sesión solo se utiliza con OpenRouter y no se restaura al recargar', async t => {
+test('Una clave de sesión solo se utiliza con su proveedor y no se restaura al recargar', async t => {
   const storage = withStorage(t)
-  const config = { provider: 'openrouter', openrouter: 'proveedor/modelo', key: ' Bearer ejemplo-privado ' }
+  const config = { provider: 'openrouter', openrouter: 'proveedor/modelo', keys: { openrouter: ' Bearer ejemplo-privado ' } }
   const session = await savePreferences(config)
   assert.equal(activeConfig(session).key, 'ejemplo-privado')
-  for (const provider of ['basic', 'ollama']) assert.equal(activeConfig({ ...session, provider }).key, '')
+  for (const provider of ['basic', 'ollama', 'google', 'groq', 'openai']) assert.equal(activeConfig({ ...session, provider }).key, '')
   assert.doesNotMatch(storage.getItem(settingsKey), /ejemplo-privado|Bearer|credential/)
   const restored = await loadPreferences()
   assert.equal(restored.provider, 'openrouter')
   assert.equal(restored.openrouter, 'proveedor/modelo')
-  assert.equal(restored.key, '')
+  assert.deepEqual(restored.keys, {})
   assert.equal(restored.rememberKey, false)
 })
 
@@ -60,7 +60,7 @@ test('Una clave irrecuperable no pierde el modelo ni se reemplaza por una copia 
     openrouter: 'modelo-personal', reverse: false, autoTest: false }))
   const result = await loadPreferences()
   assert.match(result.warning, /recuperar la clave/)
-  assert.equal(result.key, '')
+  assert.deepEqual(result.keys, {})
   assert.equal(result.openrouter, 'modelo-personal')
   assert.equal(result.reverse, false)
   assert.equal(result.autoTest, false)
@@ -78,4 +78,18 @@ test('Los ajustes dañados o el almacenamiento bloqueado permiten continuar con 
   assert.ok(soundEnabled())
   assert.match((await loadPreferences()).warning, /ajustes/)
   await assert.rejects(savePreferences(restored), /Bloqueado/)
+})
+
+test('Cada proveedor conserva su modelo y su clave, y ninguno recibe la de otro', () => {
+  const keys = { google: 'clave-google', groq: 'clave-groq', ajeno: 'clave-ajena' }
+  const kept = sessionPreferences({ provider: 'groq', google: 'gemini-4-hydrogen', keys, rememberKey: true })
+  assert.deepEqual(kept.keys, { google: 'clave-google', groq: 'clave-groq' })
+  assert.equal(activeConfig(kept).key, 'clave-groq')
+  assert.equal(activeConfig(kept).model, defaults.groq)
+  const google = activeConfig({ ...kept, provider: 'google' })
+  assert.equal(google.key + ' ' + google.model, 'clave-google gemini-4-hydrogen')
+  assert.equal(activeConfig({ ...kept, provider: 'mistral' }).key, '')
+  // Sin recordarlas, solo queda la del proveedor elegido.
+  assert.deepEqual(sessionPreferences({ provider: 'groq', keys }).keys, { groq: 'clave-groq' })
+  assert.equal(sessionPreferences({ ...kept, provider: 'ollama' }).cloud, 'groq')
 })

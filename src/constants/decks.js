@@ -1,9 +1,9 @@
 export const DECK_OPTIONS = [
-  { value: 'oraculo', label: 'Oráculo con baraja española' },
-  { value: 'egipcio', label: 'Egipcio de Kier' },
-  { value: 'rider-waite', label: 'Rider-Waite' },
-  { value: 'baraja-espanola', label: 'Baraja Española' },
-  { value: 'angel', label: 'Ángeles' },
-  { value: 'fenestra', label: 'Fenestra' },
-  { value: 'symbolon', label: 'Symbolon' },
+  { value: 'oraculo', label: 'Oráculo con baraja española', note: 'Dos barajas unidas en un solo oráculo de tono íntimo.' },
+  { value: 'egipcio', label: 'Egipcio de Kier', note: 'Láminas de tres planos, del espíritu a lo cotidiano.' },
+  { value: 'rider-waite', label: 'Rider-Waite', note: 'Las escenas de 1909. Ideal para empezar.' },
+  { value: 'baraja-espanola', label: 'Baraja Española', note: 'Cuarenta naipes directos y prácticos.' },
+  { value: 'angel', label: 'Ángeles', note: 'Mensajes de calma y actitudes para el día.' },
+  { value: 'fenestra', label: 'Fenestra', note: 'La tradición de Rider-Waite con otra mirada.' },
+  { value: 'symbolon', label: 'Symbolon', note: 'Personajes, signos y planetas en 78 encuentros.' },
 ];

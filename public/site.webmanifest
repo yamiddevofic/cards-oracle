@@ -1,0 +1,16 @@
+{
+  "name": "La Mesa Roja · Tarot online",
+  "short_name": "La Mesa Roja",
+  "description": "Tiradas de tarot y significados de las cartas en español.",
+  "lang": "es",
+  "id": "/",
+  "start_url": "/",
+  "scope": "/",
+  "display": "standalone",
+  "background_color": "#950411",
+  "theme_color": "#650511",
+  "icons": [
+    { "src": "/icon-192.png", "sizes": "192x192", "type": "image/png" },
+    { "src": "/icon-512.png", "sizes": "512x512", "type": "image/png" }
+  ]
+}

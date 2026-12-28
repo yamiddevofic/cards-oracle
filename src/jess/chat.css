@@ -1,0 +1,109 @@
+/* Talking with Jess. Everything hangs from the same vertical axis: she is in
+   the middle, the messages take the sides and the field closes the panel. */
+.chat .dialog-head { position: relative; justify-content: center; gap: 11px; min-height: 76px; padding: 14px 64px 12px; border-bottom: 1px solid var(--line) }
+.chat .dialog-head > .icon { position: absolute; top: 16px; margin: 0 }
+.chat .dialog-head > .icon:first-child { left: 14px }
+.chat .dialog-head > .close { right: 14px }
+/* Its size is that of the words, so it cannot be the measure for them. */
+.chat .dialog-title { flex: 0 1 auto; container-type: normal }
+.chat .dialog-title h2 { font-size: 1.125rem }
+.chat .dialog-title p { margin-top: 3px; font-size: .8125rem }
+.chat .jess-seat { transition: width .42s var(--ease), height .42s var(--ease) }
+.chat .jess-button, .chat .jess-button svg { width: 100%; height: 100% }
+.chat .dialog-body { display: flex; flex-direction: column; overflow: hidden; padding: 0 }
+.chat .dialog-foot { flex-direction: column; align-items: stretch; gap: 12px; border-top: 0; padding: 12px 22px max(20px, env(safe-area-inset-bottom)) }
+.chat .dialog-foot > * { margin: 0 }
+
+.chat.fresh .dialog-head { flex-direction: column; gap: 14px; padding: 38px 64px 0; border: 0; text-align: center }
+.chat.fresh .dialog-title h2 { font-size: 1.625rem }
+.chat.fresh .dialog-title p { margin-top: 7px; font-size: .9375rem }
+.welcome { flex: 1; min-height: 0; overflow-y: auto; display: flex; flex-direction: column; padding: 24px 26px 12px; text-align: center; scrollbar-width: thin; scrollbar-color: #6a5259 transparent }
+.welcome > p { max-width: 34ch; margin: 0 auto; font-size: 1.0625rem; color: #e6d9d4; text-wrap: balance }
+.welcome ul { display: grid; gap: 10px; margin: auto 0 0; padding-top: 26px }
+.welcome button { width: 100%; min-height: 52px; padding: 10px 20px; border-radius: 26px; background: var(--raised); box-shadow: inset 0 0 0 1px var(--line); font-weight: 600; line-height: 1.3; transition: background-color .18s, transform .18s var(--ease) }
+.welcome button:hover { background: var(--high) }
+.welcome button:active { transform: scale(.98) }
+
+.talk { flex: 1; min-height: 0; overflow-y: auto; overscroll-behavior: contain; padding: 22px 22px 14px; scrollbar-width: thin; scrollbar-color: #6a5259 transparent }
+.talk:focus-visible { outline-offset: -3px }
+.exchange { display: flex; flex-direction: column; align-items: flex-start; gap: 12px }
+.exchange + .exchange { margin-top: 26px }
+.mine, .hers { max-width: 88%; padding: 12px 17px; border-radius: 20px; overflow-wrap: anywhere; animation: said .3s var(--ease) backwards }
+.mine { align-self: flex-end; background: #6b2a35; border-bottom-right-radius: 6px; white-space: pre-wrap }
+.mine span { display: block; margin-bottom: 3px; color: var(--accent); font-size: .8125rem; font-weight: 600 }
+.mine blockquote, .cited blockquote { margin: 0; padding-left: 11px; border-left: 2px solid var(--accent); color: #e6d9d4; font-size: .875rem; font-weight: 400; line-height: 1.4; display: -webkit-box; -webkit-box-orient: vertical; -webkit-line-clamp: 3; overflow: hidden }
+.mine blockquote { margin: 3px 0 9px }
+.cited { display: flex; align-items: flex-start; gap: 6px; padding: 10px 6px 10px 14px; border-radius: 16px; background: var(--raised) }
+.cited blockquote { flex: 1 }
+.cited .icon { flex: none; width: 34px; height: 34px; margin-top: -4px; color: var(--muted) }
+.hers { background: var(--raised); border-bottom-left-radius: 6px; animation-delay: .12s }
+.hers > p { white-space: pre-wrap }
+.hers > * + * { margin-top: 14px }
+.signed { margin: -5px 0 0 17px; color: var(--muted); font-size: .8125rem }
+@keyframes said { from { opacity: 0; translate: 0 8px } }
+.typing { display: flex; gap: 6px; padding: 18px }
+.typing i { width: 8px; height: 8px; margin: 0; border-radius: 50%; background: var(--muted); animation: typing 1.2s ease-in-out infinite }
+.typing i:nth-child(2) { animation-delay: .16s }
+.typing i:nth-child(3) { animation-delay: .32s }
+@keyframes typing { 0%, 60%, 100% { opacity: .35; translate: 0 0 } 30% { opacity: 1; translate: 0 -4px } }
+
+.hers .chip { background: var(--high) }
+.hers .chip:hover:not(:disabled) { background: #4c323a }
+.hers .chip.offer { background: var(--accent); color: var(--on-accent); font-weight: 700 }
+/* Inside her words a problem needs no box of its own. */
+.hers .trouble { padding: 0; background: none; box-shadow: none }
+.hers .diagram { display: block; margin-inline: auto }
+.hers li { padding: 11px 0; border-top: 1px solid var(--line); line-height: 1.45 }
+.hers li:last-child { padding-bottom: 3px }
+.hers li:has(> button) { padding: 0 }
+.hers li > button { width: 100%; min-height: 50px; padding: 9px 0; gap: 14px; justify-content: space-between; text-align: left; line-height: 1.4 }
+.hers li > button b { flex: none; color: var(--accent); font-size: .9375rem }
+.hers li > button:hover span { color: var(--accent) }
+.hers ol li { color: var(--muted); font-size: .9375rem }
+.hers ol strong { display: block; color: var(--text) }
+
+.next { display: flex; flex-wrap: wrap; justify-content: center; gap: 8px }
+.next .chip { min-height: 38px; font-size: .875rem }
+.composer { display: flex; align-items: flex-end; gap: 2px; padding: 5px; border-radius: 27px; background: var(--raised); box-shadow: inset 0 0 0 1px var(--line) }
+.composer:focus-within { box-shadow: inset 0 0 0 2px var(--accent) }
+.composer textarea { flex: 1; resize: none; field-sizing: content; min-height: 44px; max-height: 26dvh; padding: 10px 6px 10px 16px; line-height: 1.5; outline: none }
+.composer .icon:focus-visible { outline-offset: -2px }
+
+/* Stopping is as easy to find as sending. */
+.composer .stop { flex: none; display: flex; align-items: center; gap: 8px; min-height: 44px; padding: 0 17px; border-radius: 22px; background: var(--accent); color: var(--on-accent); font-weight: 700 }
+.composer .stop:hover { background: #ffe3b0 }
+.topic { max-width: 40ch; margin: 0 auto 22px; color: var(--muted); font-size: .8125rem; line-height: 1.45; text-align: center; text-wrap: balance }
+.topic q { color: #e6d9d4 }
+.chat .dialog-head > .help { right: 60px }
+.to-reading { align-self: center }
+
+/* What the next question is about: the whole reading or one of its cards. */
+.chat-about { position: relative; align-self: center; display: flex; align-items: center; gap: 9px; max-width: 100%; min-height: 40px; padding: 4px 14px 4px 8px; border-radius: 20px; font-size: .875rem; color: var(--muted) }
+.chat-about:hover { background: #ffffff0f }
+.chat-about strong { color: var(--text); overflow: hidden; text-overflow: ellipsis; white-space: nowrap }
+.chat-about span { display: flex; flex: none }
+.chat-about img { height: 32px; border-radius: 3px; box-shadow: 0 2px 6px #0007 }
+.chat-about img + img { margin-left: -12px }
+.chat-about select { position: absolute; inset: 0; width: 100%; height: 100%; opacity: 0 }
+.chat-about:has(select:focus-visible) { outline: 2px solid var(--accent) }
+
+@media (max-width: 760px) {
+  .chat .dialog-foot { padding: 10px 16px max(16px, env(safe-area-inset-bottom)) }
+  .chat.fresh .dialog-head { padding-top: 24px }
+  .welcome { padding: 18px 20px 10px }
+  .talk { padding: 18px 16px 12px }
+}
+@media (max-height: 700px) {
+  .chat.fresh .dialog-head { gap: 10px; padding-top: 24px }
+  .chat.fresh .jess-seat { width: 84px !important; height: 84px !important }
+  .welcome { padding-top: 18px }
+  .welcome ul { padding-top: 20px }
+  .welcome button { min-height: 48px }
+}
+/* With little height she sits beside her name and leaves the room to the text. */
+@media (max-height: 560px) {
+  .chat.fresh .dialog-head { flex-direction: row; justify-content: center; padding: 12px 64px 4px; text-align: left }
+  .chat.fresh .jess-seat { width: 52px !important; height: 52px !important }
+  .welcome { padding-top: 12px }
+  .welcome ul { padding-top: 16px }
+}

@@ -1,0 +1,108 @@
+/* Jess. The drawing never changes: moods only show, hide and move its parts.
+   Lengths are in the units of the 120 x 120 drawing. */
+.jess-svg { display: block; overflow: visible }
+.jess-svg * { transform-box: view-box }
+.jess-svg .frame { stroke: #f0cd8f; stroke-width: 2; transition: stroke .4s }
+.jess-svg .sky path { animation: twinkle 3.2s ease-in-out infinite; transform-box: fill-box; transform-origin: center }
+.jess-svg .sky path:last-child { animation-delay: 1.4s }
+.jess-svg .figure { transform-origin: 60px 118px; animation: sway 5.2s ease-in-out infinite }
+.jess-svg .torso { transform-origin: 60px 122px; animation: breathe 3.6s ease-in-out infinite }
+.jess-svg .head { transform-origin: 60px 96px; transition: transform .7s var(--ease); transform: translate(calc(var(--look-x, 0) * 1px), calc(var(--look-y, 0) * .7px)) rotate(calc(var(--look-x, 0) * 1.6deg)) }
+.jess-svg .gaze { transition: transform .22s ease-out; transform: translate(calc(var(--look-x, 0) * 2.2px), calc(var(--look-y, 0) * 1.6px)) }
+.jess-svg .eyes { transform-origin: 60px 68px; animation: blink 4.4s infinite }
+.jess-svg .brows path { transition: transform .35s var(--ease) }
+.jess-svg .tails { transform-origin: 87px 52px; animation: flutter 3s ease-in-out infinite }
+.jess-svg .coins circle { animation: twinkle 2.6s ease-in-out infinite }
+.jess-svg .coins circle:nth-child(even) { animation-delay: 1.3s }
+.jess-svg .hoops circle:first-child { transform-origin: 31.5px 77px; animation: swing 2.6s ease-in-out infinite }
+.jess-svg .hoops circle:last-child { transform-origin: 88.5px 77px; animation: swing 2.6s ease-in-out infinite }
+.jess-svg .cheeks { opacity: .55; transition: opacity .3s }
+.jess-svg :is(.lids, .glad, .laugh, .hush, .bubble, .hand, .cards, .snores, .rays) { opacity: 0 }
+.jess-svg :is(.cards, .snores, .rays) { transition: opacity .3s }
+.jess-svg .hand { transform-origin: 20px 122px; transform: translateY(34px) }
+.jess-svg .bubble { fill: #d8f1ffb0; stroke: #fff; stroke-width: .8; transform-origin: 62.500px 79px }
+.jess-svg .idea { opacity: 0; transform-origin: 60px 24px; transform: translateY(16px) scale(.3); transition: transform .5s cubic-bezier(.3,1.7,.5,1), opacity .2s }
+.jess-svg .glass { fill: #7a6259; stroke: #f0dcc0; stroke-width: 1.7; transition: fill .3s, stroke .3s }
+.jess-svg .base { fill: none; stroke: #f0dcc0; stroke-width: 2.4; stroke-linecap: round }
+.jess-svg .rays { fill: none; stroke: #ffdf7d; stroke-width: 2.6; stroke-linecap: round }
+.jess-svg .cards rect { fill: #c02a4c; stroke: #ffd56e; stroke-width: 1.5 }
+.jess-svg .snores { fill: none; stroke: #ffe9cf; stroke-width: 2.6; stroke-linecap: round; stroke-linejoin: round }
+
+/* Fast asleep: the head falls to one side, with a bubble that comes and goes. */
+.jess-svg.is-asleep .head { transform: translateY(5px) rotate(11deg) }
+.jess-svg.is-asleep .gaze { transform: none }
+.jess-svg.is-asleep .eyes, .jess-svg.is-asleep .smile { opacity: 0; animation: none }
+.jess-svg.is-asleep :is(.lids, .hush, .snores) { opacity: 1 }
+.jess-svg.is-asleep .brows path { transform: translateY(1.5px) }
+.jess-svg.is-asleep .torso { animation-duration: 5s }
+.jess-svg.is-asleep .bubble { animation: bubble 4s ease-in-out infinite }
+.jess-svg.is-asleep .frame { stroke: #a48a66 }
+.jess-svg.is-asleep .snores path { animation: snore 3.6s ease-in-out infinite }
+.jess-svg.is-asleep .snores path:last-child { animation-delay: .9s }
+
+/* Thinking: she looks up while the cards turn around her. */
+.jess-svg.is-thinking .head { animation: ponder 3.4s ease-in-out infinite }
+.jess-svg.is-thinking .gaze { transform: translate(1.8px, -3px) }
+.jess-svg.is-thinking .smile { opacity: 0 }
+.jess-svg.is-thinking .hush { opacity: 1 }
+.jess-svg.is-thinking .brows path:first-child { transform: translateY(-2.5px) }
+.jess-svg.is-thinking .idea { opacity: 1; transform: none }
+.jess-svg.is-thinking .glass { animation: flicker 1.5s ease-in-out infinite }
+.jess-svg.is-thinking .cards { opacity: 1 }
+.jess-svg.is-thinking .cards rect { animation: orbit 2.7s linear infinite }
+.jess-svg.is-thinking .cards rect:nth-child(2) { animation-delay: -.9s }
+.jess-svg.is-thinking .cards rect:nth-child(3) { animation-delay: -1.8s }
+
+/* An answer: a little jump, a laugh and the bulb lights up. */
+.jess-svg.is-bright .figure { animation: rejoice .8s var(--ease) 2 }
+.jess-svg.is-bright .smile { opacity: 0 }
+.jess-svg.is-bright .laugh { opacity: 1 }
+.jess-svg.is-bright .eyes { animation: hide 2.2s }
+.jess-svg.is-bright .glad { animation: show 2.2s }
+.jess-svg.is-bright .brows path { transform: translateY(-2px) }
+.jess-svg.is-bright .cheeks { opacity: .9 }
+.jess-svg.is-bright .idea { opacity: 1; transform: none }
+.jess-svg.is-bright .glass { fill: #ffdf5e; stroke: #fff6d2; filter: drop-shadow(0 0 6px #ffcf4a) }
+.jess-svg.is-bright .rays { opacity: 1; animation: shine 1.6s ease-in-out infinite }
+
+/* Hello! */
+.jess-corner .is-awake .hand { animation: wave 1.8s 1.6s var(--ease) 2 }
+:is(.jess-button:hover, .jess-button:focus-visible) .is-awake .hand { animation: wave 1.7s var(--ease) }
+.jess-button:hover .is-awake .cheeks { opacity: .9 }
+
+@keyframes sway { 0%, 100% { transform: rotate(-1.6deg) } 50% { transform: rotate(1.6deg) } }
+@keyframes breathe { 50% { transform: scaleY(1.035) } }
+@keyframes blink { 0%, 91%, 95%, 99%, 100% { transform: none } 93%, 97% { transform: scaleY(.06) } }
+@keyframes flutter { 0%, 100% { transform: rotate(-6deg) } 50% { transform: rotate(9deg) scaleX(1.04) } }
+@keyframes twinkle { 50% { opacity: .45 } }
+@keyframes swing { 0%, 100% { transform: rotate(-9deg) } 50% { transform: rotate(9deg) } }
+@keyframes bubble { 0%, 12% { opacity: 0; transform: scale(.1) } 25% { opacity: 1 } 78% { opacity: 1; transform: scale(1.35) } 84%, 100% { opacity: 0; transform: scale(1.6) } }
+@keyframes snore { 0% { opacity: 0; transform: translate(-4px, 7px) scale(.96) } 40% { opacity: 1 } 100% { opacity: 0; transform: translate(5px, -8px) } }
+@keyframes ponder { 0%, 100% { transform: rotate(-5deg) } 50% { transform: rotate(4deg) translateY(-1px) } }
+@keyframes flicker { 50% { fill: #c79a4b } }
+@keyframes orbit { from { transform: translate(60px, 72px) rotate(0) translateY(-54px) } to { transform: translate(60px, 72px) rotate(360deg) translateY(-54px) } }
+@keyframes rejoice { 0%, 100% { transform: none } 30% { transform: translateY(-7px) rotate(-4deg) } 65% { transform: translateY(0) rotate(4deg) } }
+@keyframes hide { 0%, 85% { opacity: 0 } }
+@keyframes show { 0%, 85% { opacity: 1 } 100% { opacity: 0 } }
+@keyframes shine { 50% { opacity: .5; transform: translateY(-1px) } }
+@keyframes wave { 0% { opacity: 1; transform: translateY(34px) } 22% { opacity: 1; transform: translateY(0) rotate(-6deg) } 36% { transform: rotate(16deg) } 50% { transform: rotate(-8deg) } 64% { transform: rotate(16deg) } 80% { opacity: 1; transform: rotate(0) } 100% { opacity: 1; transform: translateY(34px) } }
+
+.jess-button { position: relative; border-radius: 50%; flex: none; transition: transform .25s var(--ease) }
+.jess-button:hover { transform: translateY(-2px) scale(1.05) }
+.jess-button:active { transform: scale(.95) }
+[data-jess-away] .jess-corner { visibility: hidden }
+.jess-seat { flex: none; display: grid; place-items: center }
+.jess-travel { position: fixed; inset: auto; margin: 0; padding: 0; border: 0; background: none; overflow: visible; pointer-events: none }
+.jess-travel svg { width: 100%; height: 100% }
+/* What has been said about the reading on the table, one touch away. */
+.replies { position: absolute; top: 2%; right: 0; min-width: 24px; height: 24px; padding: 0 7px; border-radius: 12px; display: grid; place-items: center; background: var(--accent); color: var(--on-accent); font-size: .8125rem; font-weight: 800; line-height: 1; box-shadow: 0 2px 8px #0007 }
+dialog .replies { display: none }
+.jess-corner .to-talk { position: absolute; right: 0; bottom: calc(100% + 6px); white-space: nowrap; box-shadow: 0 6px 22px #0006 }
+.jess-corner { position: fixed; z-index: 5; right: clamp(14px, 2.4vw, 30px); bottom: max(16px, env(safe-area-inset-bottom)); display: flex; align-items: center; gap: 14px }
+
+@media (max-width: 760px) {
+  .jess-corner { bottom: calc(max(14px, env(safe-area-inset-bottom)) + var(--lift, 0px)); right: 10px }
+  .jess-corner { zoom: .82 }
+  .oracle:not(.at-setup) .jess-corner { --lift: 12px }
+}
+@media (max-height: 520px) { .jess-corner { zoom: .68 } }

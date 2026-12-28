@@ -63,7 +63,7 @@ function requested(groups, question, main, named) {
     return specific.length ? specific : diagonals
   }
   if (text.includes('eje vertical')) return lines.filter(g => g.axis === 'Eje del tiempo')
-  if (text.includes('eje horizontal')) return lines.filter(g => g.axis === 'El otro y tú')
+  if (text.includes('eje horizontal')) return lines.filter(g => g.axis === 'El otro y usted')
   if (/\b(fila|columna|eje|base|cima)\b/.test(text)) return lines.filter(g => text.includes(cardTerms(g.axis)))
   if (named.length >= 2) return groups.filter(g => g.indices.length === named.length && named.every(i => g.indices.includes(i)))
   return []

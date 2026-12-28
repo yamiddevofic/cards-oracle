@@ -15,8 +15,11 @@ function check(cards, symbols) {
   }
 }
 
+// Name some decks to check only those, so that several can run at once.
+const chosen = process.argv.slice(2)
 let pairs = 0, triples = 0
 for (const [id, originals] of Object.entries(decks)) {
+  if (chosen.length && !chosen.includes(id)) continue
   const faces = originals.flatMap(c => c.reversed ? [c, { ...c, inverted: true }] : [c])
     .map(card => ({ card, symbol: association(card, '') }))
   let duos = 0, trios = 0

@@ -1,21 +1,27 @@
-import { connectionError, embedLocal, sameConnection, testConnection, verifyOpenRouterKey } from './providers.js'
+import { attend } from './attend.js'
+import { canAsk, isCloud } from './clouds.js'
+import { embedLocal, sameConnection, testConnection, verifyKey } from './providers.js'
+import { trouble, waitText } from './trouble.js'
 
 async function checkChat(config, signal, update, mode) {
-  const cloud = config.provider === 'openrouter'
+  const cloud = isCloud(config.provider)
   let verified = false
   try {
     if (cloud) {
       update({ state: 'checking', stage: 'key' })
-      await verifyOpenRouterKey(config, signal)
+      await verifyKey(config, signal)
       signal.throwIfAborted()
       verified = true
       if (mode === 'key') return { state: 'verified', detail: 'Falta comprobar si el modelo responde.' }
     }
     update({ state: 'checking', stage: 'model', verified })
-    const seconds = await testConnection(config, signal)
+    const seconds = await attend(config, watched => testConnection(config, watched), {
+      signal, brief: true, probe: true, tell: stage => update({ state: 'checking', stage: 'model', verified, detail: waitText(stage) }),
+    })
     return { state: 'success', verified, seconds }
   } catch (error) {
-    return { state: 'error', verified, detail: connectionError(error, config.provider) }
+    const { kind, title, text } = trouble(error, config.provider)
+    return { state: 'error', verified, kind, title, detail: title + '. ' + text }
   }
 }
 
@@ -24,8 +30,8 @@ async function checkMemory(config, signal) {
     const [vector] = await embedLocal(config.embeddingModel, ['Prueba de memoria local'], signal)
     return { state: 'success', detail: 'Memoria lista · ' + vector.length + ' dimensiones' }
   } catch (error) {
-    if (error.name === 'TimeoutError') return { state: 'error', detail: 'Ollama tardó en cargar la memoria. Puedes volver a probarla.' }
-    return { state: 'error', detail: 'Memoria no disponible. Revisa el modelo en Ollama. Puedes seguir usando el hilo reciente.' }
+    if (error.name === 'TimeoutError') return { state: 'error', detail: 'Ollama tardó en cargar la memoria. Puede volver a probarla.' }
+    return { state: 'error', detail: 'Memoria no disponible. Revise el modelo en Ollama. Puede seguir usando el hilo reciente.' }
   }
 }
 
@@ -91,7 +97,7 @@ function probe(test, matches, ready, notify) {
 
 export function chatProbe(notify) {
   return probe(checkChat, sameConnection,
-    c => c.provider !== 'basic' && c.model && (c.provider !== 'openrouter' || c.key), notify)
+    c => canAsk({ ...c, offline: false }) && c.model, notify)
 }
 
 export function memoryProbe(notify) {

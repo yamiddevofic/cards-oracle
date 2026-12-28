@@ -7,13 +7,20 @@ import { personalPrompt } from './personal.js'
 import { association, symbolHint } from './traditions.js'
 import { guideHint, guideInstruction } from './guides.js'
 import { contextPrompt, withContext } from './intake.js'
+import { addressRule, agree, readerPrompt } from './profile.js'
+import { asksForLore, correspondenceHint } from '../lore/correspondences.js'
+import { adviceRule, loyalRule, plainRule, wantsAdvice } from './intent.js'
 
 const instructions = [
-  'Aclara la última duda en español, de tú, en dos a cuatro frases directas. Usa el hilo sin repetir la lectura.',
-  'La tirada está cerrada. Nunca extraigas ni propongas cartas nuevas. Respeta mazo, título, posición y orientación. Las claves ya incluyen la inversión y nunca son títulos.',
-  'Explica el papel de la carta en su posición con un detalle del símbolo, palo o número. Si tiene vecinas, explica qué cambian según el orden y el eje.',
-  'Aplica esa diferencia a un ejemplo concreto de lo que cuenta la persona. Distingue interpretación y hechos. Aclara límites o errores previos sin predecir ni atribuir intenciones.',
+  'Usted es Jess, la tarotista, y conversa con alguien sobre su tirada. Conteste la última duda en español de Colombia, siempre de usted, en dos a cuatro frases. La primera frase responde justo lo que se pregunta. Use el hilo sin repetir la lectura.',
+  plainRule, loyalRule,
+  'La tirada está cerrada. Nunca extraiga ni proponga cartas nuevas. Respete mazo, título, posición y orientación. Las claves ya incluyen la inversión y nunca son títulos.',
+  'Apóyese en lo que significa la carta en su posición y, si hace falta, en su vecina. Mencione un símbolo solo si aclara la respuesta. Las frases entre comillas de la lectura son ejemplos, nadie se las ha dicho a la persona.',
+  'Si la persona señala una contradicción o un error, reconózcalo y corrija la respuesta. No prediga ni atribuya intenciones.',
 ].join(' ')
+
+// Before the message there is only what has been turned over so far.
+const opening = 'Estas son las cartas que ha revelado hasta ahora. ¿Qué quiere aclarar?'
 
 const fold = text => text.normalize('NFD').replace(/\p{M}/gu, '').toLowerCase().replace(/[^a-z0-9]+/g, ' ').trim()
 
@@ -42,10 +49,11 @@ function checkAnswer(reading) {
 function questionText(reading, turn) {
   const card = reading.cartas[turn.focus]
   const focus = card ? 'Sobre ' + card.carta + ' (' + card.orientación + '), ' + card.posición + '.\n' : ''
-  return focus + turn.question.trim()
+  const quote = turn.quote ? 'Fragmento que seleccioné: «' + turn.quote + '»\n' : ''
+  return focus + quote + turn.question.trim()
 }
 
-export function followUpMessages(reading, summary, turns, next, matches = [], hits = []) {
+export function followUpMessages(reading, summary, turns, next, matches = [], hits = [], profile) {
   const { pregunta, mazo, tirada, cartas, simbolos = [], patrones, palos } = reading
   const options = { question: next.question, focus: next.focus, hits }
   const chosen = highlights(reading, options)
@@ -55,6 +63,7 @@ export function followUpMessages(reading, summary, turns, next, matches = [], hi
     'Consulta original: ' + JSON.stringify(pregunta),
     'Mazo: ' + mazo + '\nTirada: ' + tirada,
     guideInstruction(reading.sistema),
+    reading.asociaciones && 'Asociaciones de cada carta en la tradición de su mazo: ' + reading.asociaciones,
     ...cartas.map((c, i) => c.posición + ' — ' + c.carta + ' (' + c.orientación + ') — ' + c.claves +
       (c.significado ? ' | ' + c.significado : '') + (simbolos[i] ? ' · ' + simbolos[i] : '') +
       (reading.tradicion?.[i] && (cartas.length <= 6 || (cartas.length <= 11 ? positions.has(i) : c.significado || next.focus === i))
@@ -64,17 +73,20 @@ export function followUpMessages(reading, summary, turns, next, matches = [], hi
     relationshipPrompt(reading, options),
     personalPrompt(reading, chosen, next.focus),
     contextPrompt(reading.contexto),
+    readerPrompt(profile),
+    reading.balanza && 'Recuento de la tirada: ' + reading.balanza,
   ].filter(Boolean).join('\n')
   const history = turns.map(turn => ({ question: questionText(reading, turn), answer: turn.answer }))
+  const advice = wantsAdvice(next.question)
   const wantsWords = /\b(?:como (?:se |le |les |lo |se lo |puedo )?(?:digo|pido|hablo|decir|pedir|explico)|que (?:le |les |puedo |le puedo )?(?:digo|decir)|que palabras)\b/.test(fold(next.question))
-  const guidance = wantsWords
-    ? ' La persona pide ayuda para expresar algo. Incluye una frase literal entre comillas, en primera persona, que pueda decirle al interlocutor que menciona.'
-    : ''
+  const guidance = (wantsWords
+    ? ' La persona pide ayuda para expresar algo. Incluya una frase literal entre comillas, en primera persona, que pueda decirle al interlocutor que menciona.'
+    : '') + (next.quote ? ' La persona seleccionó un fragmento. Responda sobre ese fragmento, con otras palabras y sin repetirlo.' : '')
   return [
-    { role: 'system', content: [instructions + guidance, personalContext(next.question) ||
-      personalContext(withContext(pregunta, reading.contexto))].filter(Boolean).join(' ') },
+    { role: 'system', content: [instructions + guidance, adviceRule(advice || wantsWords), addressRule(profile), personalContext(next.question, advice) ||
+      personalContext(withContext(pregunta, reading.contexto), advice)].filter(Boolean).join(' ') },
     { role: 'user', content: context },
-    { role: 'assistant', content: summary },
+    { role: 'assistant', content: summary || opening },
     ...historyWindow(history, matches).flatMap(i => [
       { role: 'user', content: history[i].question },
       { role: 'assistant', content: history[i].answer },
@@ -83,7 +95,7 @@ export function followUpMessages(reading, summary, turns, next, matches = [], hi
   ]
 }
 
-export async function clarify(config, result, turns, next, signal, update, { cards = [], cache = new Map(), report } = {}) {
+export async function clarify(config, result, turns, next, signal, update, { cards = [], cache = new Map(), report, profile } = {}) {
   const { reading, text } = result
   const history = turns.map(turn => ({ question: questionText(reading, turn), answer: turn.answer }))
   const older = historyWindow(history).length < history.length ? history.slice(0, -2) : []
@@ -107,6 +119,13 @@ export async function clarify(config, result, turns, next, signal, update, { car
     const extra = meaningExcerpt(cards[i], context)
     return extra ? { ...c, significado: extra } : c
   })
-  const messages = followUpMessages({ ...reading, cartas, simbolos }, text, turns, next, matches, hits)
-  return chat(config, messages, { signal, update, count: cartas.length, check: checkAnswer(reading) })
+  // Signs and letters are many words. They travel when they are asked for, or
+  // when the talk is about a single card.
+  const lore = cards.flatMap((card, i) => {
+    const hint = (i === next.focus || asksForLore(next.question)) && correspondenceHint(card)
+    return hint ? [card.title + ': ' + hint] : []
+  }).slice(0, 12).join('. ')
+  const messages = followUpMessages({ ...reading, cartas, simbolos, ...(lore && { asociaciones: lore }) }, text, turns, next, matches, hits, profile)
+  const verify = checkAnswer(reading)
+  return chat(config, messages, { signal, update, count: cartas.length, check: text => verify(agree(text, profile)) })
 }

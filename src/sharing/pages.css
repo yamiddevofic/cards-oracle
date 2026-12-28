@@ -1,0 +1,251 @@
+/* The front page below the table and the static guides. Both are readable
+   without scripts; .guide-live means that the 3D scene is drawing the cards. */
+#root:has(.oracle:not(.at-setup, .loading-table)) ~ .guide-index { display: none }
+
+.guide-index { position: relative; isolation: isolate; overflow: clip; background: linear-gradient(#5b0812, #1d070c 640px, #14080b); --wide: min(100% - 40px, 1180px) }
+.guide-track { position: absolute; z-index: -1; left: 0; pointer-events: none }
+.guide-canvas { display: block; position: sticky; opacity: 0; transition: opacity .7s }
+.guide-live .guide-canvas { opacity: 1 }
+.guide-index h2 { font-size: clamp(1.875rem, 1.2rem + 2.4vw, 3rem); letter-spacing: -.035em; line-height: 1.08 }
+.guide-index h3 { font-size: 1.1875rem }
+.guide-index h3 + p { margin-top: 12px }
+.guide-index p { color: #dccbc6; line-height: 1.6 }
+.guide-index :is(.opening, .finds, .spread-index, .deck-index, .about, .closing) { width: var(--wide); margin-inline: auto }
+.guide-route { display: inline-flex; align-items: center; gap: 8px; min-height: 44px; font-weight: 600; text-decoration: none }
+.guide-route span { transition: translate .25s var(--ease) }
+.guide-route:hover span { translate: 5px }
+
+/* Opening line. */
+.opening { padding: clamp(90px, 17svh, 180px) 0 clamp(40px, 8svh, 90px); text-align: center }
+.guide-index .opening h2 { max-width: 15ch; margin-inline: auto; font-size: clamp(2.625rem, 1.3rem + 5.8vw, 6.25rem); line-height: 1.04; letter-spacing: -.04em; padding-bottom: .16em }
+.guide-index .opening p { max-width: 44ch; margin: 24px auto 0; font-size: clamp(1.0625rem, 1rem + .4vw, 1.3125rem); color: #f0ddd6 }
+
+/* Three steps over the same deck. */
+.how-pin { width: var(--wide); margin-inline: auto; display: grid; grid-template-columns: minmax(0, 4fr) minmax(0, 6fr); gap: clamp(24px, 5vw, 80px); align-items: center; padding: 30px 0 60px }
+.guide-live .how { height: 290svh }
+.guide-live .how-pin { position: sticky; top: 0; height: 100svh; padding: 0 }
+.how-steps { display: grid; gap: 10px }
+.how-steps li { padding: 14px 0 14px 21px; border-left: 3px solid #ffffff1f; transition: border-color .35s }
+.how-steps h3 { font-size: clamp(1.5rem, 1.1rem + 1.4vw, 2.25rem); letter-spacing: -.03em; color: var(--muted); transition: color .35s }
+.how-steps p { max-width: 36ch; margin-top: 14px }
+.how-steps [data-now] { border-color: var(--accent) }
+.how-steps [data-now] h3, .guide-index:not(.guide-live) .how-steps h3 { color: var(--text) }
+.how-stage { position: relative; height: min(74svh, 640px) }
+.how-cards { position: absolute; inset: 0; display: grid; grid-template-columns: repeat(3, 1fr); place-items: center }
+.how-cards img { width: 76%; height: auto; border-radius: 6px }
+.guide-index .how-question { position: absolute; left: 50%; top: 2%; translate: -50%; rotate: -1.6deg; width: max-content; max-width: 88%; padding: 13px 22px; background: linear-gradient(97deg, #0000 62%, #fff6 80%, #0000 95%), #f3e6cb; color: #37211b; font-weight: 600; box-shadow: 0 9px 22px #0009; transition: opacity .4s, translate .5s var(--ease) }
+.how:not([data-step="0"]) .how-question { opacity: 0; translate: -50% -26px }
+.how-labels { position: absolute; inset: auto 0 1%; display: grid; grid-template-columns: repeat(3, 1fr); text-align: center; font-weight: 600; font-size: .9375rem; transition: opacity .4s .25s }
+.how:not([data-step="2"]) .how-labels { opacity: 0; transition-delay: 0s }
+
+/* Panels pressed into the cloth, with their name underneath. */
+.finds { padding: clamp(70px, 13svh, 140px) 0 }
+.finds > h2, .spread-index > h2 { text-align: center; margin-bottom: clamp(32px, 5vw, 60px) }
+.finds ul { display: grid; grid-template-columns: 1fr 1fr; gap: clamp(36px, 4.4vw, 60px) clamp(18px, 2.6vw, 34px); max-width: 1040px; margin-inline: auto }
+.finds li { text-align: center }
+.finds h3 { margin-top: 26px }
+.finds li > p { max-width: 38ch; margin: 12px auto 0; color: var(--muted) }
+.tray { position: relative; display: grid; place-items: center; aspect-ratio: 16 / 10; border-radius: 28px; background: #211217; overflow: hidden }
+.guide-live .tray { background: none; overflow: visible }
+.tray-cards { display: flex; justify-content: center; gap: 12px }
+.tray-cards img { height: clamp(110px, 14vw, 190px); width: auto; border-radius: 6px }
+.guide-live :is(.tray-cards, .how-cards, .tray-diagram) { visibility: hidden }
+.guide-index .tray-tag { position: absolute; left: 20px; right: 20px; bottom: 18px; width: fit-content; margin-inline: auto; padding: 9px 16px; border-radius: 14px; background: #14080bd9; color: var(--text); font-size: .875rem; line-height: 1.35 }
+.tray-tag b { color: var(--accent); margin-right: 5px }
+.tray-chat { display: flex; flex-direction: column; justify-content: center; gap: 16px; padding: clamp(14px, 2.6vw, 34px); font-size: .9375rem; line-height: 1.45 }
+.said, .told-by { padding: 11px 17px; border-radius: 20px; max-width: 84% }
+.said { align-self: flex-end; border-bottom-right-radius: 6px; background: var(--high) }
+.told-by { align-self: flex-start; margin-left: 74px; border-bottom-left-radius: 6px; background: #f6ead2; color: #37211b; text-align: left }
+.jess-spot { position: absolute; left: clamp(8px, 1.6vw, 22px); bottom: clamp(16px, 3.4vw, 42px); width: 76px; height: 76px }
+.guide-index .note-slip { position: absolute; left: 50%; top: 27%; width: 41%; padding: 18px 18px 22px; rotate: 2.4deg; text-align: left; background: linear-gradient(97deg, #0000 62%, #fff6 80%, #0000 95%), #f3e6cb; color: #37211b; font-weight: 500; font-size: clamp(.8125rem, .6rem + .6vw, 1rem); line-height: 1.45; box-shadow: 0 9px 20px #0009 }
+
+/* The spreads. The table at the left lays the one that is being read. */
+.spread-index { padding: clamp(50px, 9svh, 100px) 0 }
+.spread-columns { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: clamp(28px, 5vw, 76px) }
+.spread-stage > div { position: sticky; top: 14svh; height: 72svh; border-radius: 28px; background: #211217 }
+.guide-live .spread-stage > div { background: none }
+.guide-index:not(.guide-live) .spread-stage { display: none }
+.guide-index:not(.guide-live) .spread-columns { grid-template-columns: 1fr }
+.spread-list a { display: grid; grid-template-columns: 72px 1fr auto; align-items: center; gap: 4px 18px; padding: 17px 4px; border-top: 1px solid var(--line); color: var(--text); text-decoration: none; transition: padding .3s var(--ease) }
+.spread-list strong { display: block; font-size: clamp(1.1875rem, 1rem + .6vw, 1.5rem); line-height: 1.2; letter-spacing: -.02em }
+.spread-list small { display: block; margin-top: 8px; font-size: .9375rem; line-height: 1.45; color: var(--muted) }
+.spread-list em { font-style: normal; font-size: .875rem; color: var(--muted); white-space: nowrap }
+.spread-list .diagram { width: 72px; height: 47px }
+.guide-live .spread-list [data-now] { padding-left: 16px }
+.guide-live .spread-list [data-now] :is(strong, em) { color: var(--accent) }
+.spread-index > .guide-route, .deck-index > .guide-route { display: flex; justify-content: center; margin-top: 30px }
+.deck-index > .guide-route + .guide-route { margin-top: 4px }
+
+/* Seven decks, as objects that can be picked up. */
+.deck-index { padding: clamp(60px, 11svh, 120px) 0; text-align: center }
+.deck-index > p { max-width: 56ch; margin: 18px auto 0 }
+.deck-links { display: grid; grid-template-columns: repeat(7, 1fr); gap: 30px clamp(10px, 1.6vw, 24px); margin: clamp(34px, 5vw, 56px) 0 0; text-align: center }
+.deck-links a { display: block; color: var(--text); text-decoration: none }
+.slot { display: block; aspect-ratio: 1 / 1.75 }
+.slot img { width: 100%; height: 100%; object-fit: contain; border-radius: 6px }
+.guide-live .slot img { visibility: hidden }
+.deck-links strong { display: block; margin-top: 16px; font-size: 1rem; line-height: 1.3 }
+.deck-links small { display: block; margin-top: 3px; color: var(--muted); font-size: .875rem }
+.deck-links a:hover strong { color: var(--accent) }
+
+/* Picture at one side, words at the other. */
+.about { display: grid; grid-template-columns: minmax(0, 5fr) minmax(0, 6fr); gap: clamp(30px, 6vw, 96px); align-items: center; padding: clamp(70px, 13svh, 140px) 0 }
+.about .tray { aspect-ratio: 1 / 1.08 }
+.about .tray-cards img { height: min(38vw, 400px) }
+.about figcaption { margin-top: 16px; text-align: center; font-size: .875rem; color: var(--muted) }
+.about figcaption a { color: inherit }
+.about p { margin-top: 18px; max-width: 48ch; color: var(--muted) }
+.guide-index .about .large { font-size: clamp(1.1875rem, 1rem + .7vw, 1.5rem); line-height: 1.4; color: var(--text) }
+.about .guide-route { margin-top: 18px; text-decoration: underline; text-underline-offset: .3em; text-decoration-thickness: 1px }
+
+.closing { min-height: 92svh; display: flex; flex-direction: column; align-items: center; justify-content: center; text-align: center; padding: 60px 0 120px }
+.guide-index .closing h2 { max-width: 13ch; font-size: clamp(2.375rem, 1.3rem + 4.4vw, 4.75rem); line-height: 1.02; letter-spacing: -.045em }
+.closing .primary { display: inline-flex; align-items: center; min-height: 56px; margin-top: 34px; padding: 0 32px; border-radius: 28px; font-size: 1.0625rem }
+.closing .guide-remark { max-width: 44ch; margin-top: 26px; font-size: .9375rem }
+
+@media (prefers-reduced-motion: reduce) {
+  .guide-live .how { height: auto }
+  .guide-live .how-pin { position: static; height: auto; padding: 30px 0 60px }
+  .how-steps h3 { color: var(--text) }
+}
+
+/* Static guides: cards, decks, spreads and shared links. */
+.public-page { min-height: 100svh; background: radial-gradient(ellipse 90% 46rem at 50% 0, #4d0812, #0000), var(--ink) }
+.public-page > header { display: flex; align-items: center; justify-content: space-between; gap: 16px; padding: 14px clamp(14px, 2.4vw, 32px) }
+.public-page > header .primary { display: inline-flex; align-items: center; min-height: 44px; padding: 0 20px }
+.public-page main { width: min(100% - 40px, 1060px); margin-inline: auto; padding: clamp(18px, 3vw, 36px) 0 120px; text-align: center }
+.public-page nav { display: flex; flex-wrap: wrap; gap: 4px 10px; margin-bottom: clamp(30px, 5vw, 56px); font-size: .9375rem; color: var(--muted) }
+.public-page nav a { color: var(--muted); text-decoration: none }
+.public-page nav a:hover { color: var(--text) }
+.public-page article > small, .shared-block > small { color: var(--accent); font-size: .9375rem; font-weight: 600 }
+.public-page h1 { margin: 10px auto 22px; max-width: 18ch; font-size: clamp(2.25rem, 1.4rem + 3.7vw, 4.25rem); line-height: 1.04; letter-spacing: -.04em; overflow-wrap: anywhere }
+.public-page h2 { margin: 1.9em 0 .6em; font-size: clamp(1.5rem, 1.2rem + 1.1vw, 2.125rem) }
+.public-page h3 { margin: 1.5em 0 .4em; font-size: 1.1875rem }
+.public-page h3 a { color: inherit }
+.public-page p { max-width: 64ch; margin: 1em auto; color: #dccbc6; line-height: 1.7 }
+#page-actions:not(:empty), .public-page:not(:has(.missing-text)) #page-actions { min-height: 44px; margin-bottom: 28px; display: flex; justify-content: center; align-items: center; flex-wrap: wrap; gap: 12px }
+
+.card-article { display: grid; grid-template-columns: minmax(180px, 4fr) minmax(0, 7fr); gap: clamp(28px, 6vw, 84px); margin-top: 44px; text-align: left }
+.card-print { align-self: start; position: sticky; top: 32px; display: grid; place-items: center; padding: clamp(20px, 3vw, 40px); border-radius: 28px; background: var(--surface) }
+.card-print img { max-width: 100%; max-height: min(520px, 70svh); border-radius: 4%; box-shadow: 0 16px 36px #0009; transition: transform .5s var(--ease) }
+.card-article p { margin-inline: 0 }
+.card-article section:first-child h2 { margin-top: 0 }
+.card-article .face-meaning { font-size: 1.1875rem; line-height: 1.6; color: var(--text) }
+.card-article .page-keys { color: var(--accent); font-weight: 600 }
+.card-article section:target { scroll-margin-top: 40px; box-shadow: inset 3px 0 0 var(--accent); padding-left: 22px }
+.card-article:has(#invertida:target) img, .public-page:has(.shared-block[data-inverted]) .card-print img { transform: rotate(180deg) }
+.page-sources, .page-neighbors { display: flex; flex-wrap: wrap; align-items: center; gap: 10px 24px; margin-block: 24px; font-size: .9375rem }
+.page-sources { justify-content: center }
+.card-article .page-sources { justify-content: flex-start }
+.page-neighbors { justify-content: space-between; margin-top: 60px; padding-top: 24px; border-top: 1px solid var(--line) }
+.page-neighbors a { max-width: 45%; padding: 10px 0; text-align: left; text-decoration: none; overflow-wrap: anywhere }
+.page-neighbors a:last-child { text-align: right }
+
+.public-page .deck-links { grid-template-columns: repeat(auto-fit, minmax(150px, 1fr)) }
+.public-page .slot { display: grid; place-items: center; aspect-ratio: 1; padding: 14px; border-radius: 22px; background: var(--surface); transition: background-color .2s }
+.public-page .deck-links a:hover .slot { background: var(--raised) }
+.public-page .slot img { min-height: 0 }
+.card-list { display: grid; grid-template-columns: repeat(auto-fill, minmax(136px, 1fr)); gap: 30px 20px; margin-top: 40px }
+.card-list a { display: flex; flex-direction: column; align-items: center; gap: 12px; color: var(--text); text-decoration: none; line-height: 1.35; font-size: .9375rem; font-weight: 600; overflow-wrap: anywhere }
+.card-list a:hover { color: var(--accent) }
+.card-list img { width: 100%; height: 214px; object-fit: contain; filter: drop-shadow(0 6px 10px #0009); transition: translate .3s var(--ease) }
+.card-list a:hover img { translate: 0 -6px }
+.card-list em { font-style: normal; color: var(--accent); font-size: .875rem }
+
+.layout-tiles { display: grid; grid-template-columns: repeat(auto-fill, minmax(228px, 1fr)); gap: 32px 20px; margin-top: 40px }
+.layout-tiles a { display: block; color: var(--text); text-decoration: none }
+.layout-art, .layout-figure { display: grid; place-items: center; border-radius: 22px; background: var(--surface); transition: background-color .2s }
+.layout-art { height: 158px; margin-bottom: 14px }
+.layout-tiles a:hover .layout-art { background: var(--raised) }
+.layout-art .diagram { width: 160px; height: 104px }
+.layout-figure { max-width: 620px; height: 300px; margin: 36px auto 0 }
+.layout-figure .diagram { width: 400px; height: 260px }
+.layout-tiles strong { display: block; line-height: 1.3 }
+.layout-tiles small { display: block; max-width: 30ch; margin: 4px auto 0; color: var(--muted); font-size: .9375rem; line-height: 1.45 }
+.layout-steps { counter-reset: place; max-width: 700px; margin: 24px auto; text-align: left }
+.layout-steps li { counter-increment: place; position: relative; padding: 18px 0 18px 52px; border-top: 1px solid var(--line) }
+.layout-steps li::before { content: counter(place); position: absolute; left: 4px; top: 16px; font-size: 1.25rem; font-weight: 700; color: var(--accent) }
+.public-page .layout-steps p { margin: 4px 0; line-height: 1.55 }
+.layout-steps em { font-style: normal; color: var(--accent); font-size: .9375rem }
+
+.guide-end { margin-top: 70px; padding-top: 34px; border-top: 1px solid var(--line) }
+.guide-end .primary { display: inline-flex; align-items: center }
+.shared-block { margin: 34px auto; padding: 32px clamp(18px, 4vw, 48px); border-radius: 28px; background: var(--surface) }
+.shared-block h2 { margin-top: 0 }
+.shared-block blockquote { max-width: 32em; margin: 20px auto; line-height: 1.45; white-space: pre-wrap; font-size: clamp(1.25rem, 1rem + 1vw, 1.75rem); overflow-wrap: anywhere }
+.shared-block .card-list { display: flex; flex-wrap: wrap; justify-content: center }
+.shared-block li { width: min(155px, 37vw) }
+#shared-content:not(:empty) + div .missing-text { display: none }
+
+@media (max-width: 1000px) {
+  .deck-links { grid-template-columns: repeat(auto-fit, minmax(132px, 1fr)) }
+  .spread-stage { display: none }
+  .spread-columns { grid-template-columns: 1fr; max-width: 720px; margin-inline: auto }
+  .guide-live .spread-list [data-now] { padding-left: 4px }
+  .guide-live .spread-list [data-now] :is(strong, em) { color: inherit }
+}
+@media (max-width: 760px) {
+  .how-pin { grid-template-columns: 1fr }
+  .guide-live .how-pin { grid-template-rows: minmax(0, 1fr) auto; gap: 8px; padding: 64px 0 100px }
+  .how-stage { order: -1; height: 100%; min-height: 300px }
+  .how-steps { gap: 2px }
+  .how-steps li { padding-block: 7px }
+  .how-steps h3 { font-size: 1.25rem }
+  .how-steps p { margin-top: 9px; font-size: .9375rem; line-height: 1.45 }
+  .guide-live .how-steps li:not([data-now]) p { display: none }
+  .finds ul { grid-template-columns: 1fr; max-width: 460px }
+  .about { grid-template-columns: 1fr }
+  .spread-list a { grid-template-columns: 58px 1fr }
+  .spread-list .diagram { width: 58px; height: 38px }
+  .spread-list em { grid-column: 2 }
+  .deck-links { grid-template-columns: repeat(2, 1fr) }
+  .slot { width: 78%; margin-inline: auto }
+  .public-page .slot { width: auto }
+  .card-article { grid-template-columns: 1fr; margin-top: 20px }
+  .card-print { position: static }
+  .card-print img { max-height: 340px }
+  .card-list { grid-template-columns: repeat(auto-fill, minmax(120px, 1fr)) }
+  .card-list img { height: 184px }
+  .layout-tiles { grid-template-columns: 1fr 1fr; gap: 24px 14px }
+  .layout-art { height: 120px }
+  .layout-art .diagram { width: 128px; height: 84px }
+  .layout-figure { height: 220px }
+  .layout-figure .diagram { width: 290px; height: 188px }
+  .public-page .brand small { display: none }
+}
+@media (prefers-reduced-motion: reduce) and (max-width: 760px) {
+  .guide-live .how-steps li:not([data-now]) p { display: block }
+}
+
+/* The history of a deck. */
+.story-list { display: grid; grid-template-columns: repeat(auto-fill, minmax(300px, 1fr)); gap: 14px }
+.story-list a { display: flex; align-items: center; gap: 18px; height: 100%; padding: 16px 18px; border-radius: var(--radius); background: var(--raised); color: var(--muted); text-decoration: none; line-height: 1.45 }
+.story-list a:hover { background: var(--high) }
+.story-list img { flex: none; object-fit: contain }
+.story-list strong { display: block; margin: 3px 0 4px; color: var(--text); font-size: 1.1875rem }
+.story-list small, .story-one small { color: var(--accent) }
+.story-page dl { display: grid; grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)); gap: 0 28px }
+.story-page dl > div { padding: 12px 0; border-top: 1px solid var(--line) }
+.story-page dt { color: var(--muted); font-size: .875rem }
+.story-page dd { margin: 2px 0 0; font-weight: 600 }
+.story-page figure { margin: 0 }
+.story-page figure img { display: block; width: 100%; height: auto; border-radius: 10px }
+.story-page figcaption { margin-top: 9px; font-size: .9375rem; line-height: 1.4 }
+.story-page figcaption a { display: block; margin-top: 3px; color: var(--muted); font-size: .8125rem }
+.story-one { display: grid; grid-template-columns: minmax(130px, 220px) minmax(0, 1fr); gap: 26px; align-items: start; margin-top: 34px }
+.story-one h2 { margin-top: 0 }
+.story-page .story-points { margin-top: 22px }
+.story-page .story-points dt { color: var(--accent); font-weight: 700 }
+.story-page .story-points dd { font-weight: 400; line-height: 1.55 }
+.story-page :is(.story-groups, .story-example ol) { margin: 18px 0 0; padding: 0; list-style: none; text-align: left }
+.story-groups { display: grid; grid-template-columns: repeat(auto-fit, minmax(280px, 1fr)); gap: 24px 28px }
+.story-groups li { display: flex; align-items: center; gap: 16px }
+.story-groups img { flex: none; width: 62px; height: 108px; object-fit: contain }
+.story-groups small { margin-left: 9px; color: var(--muted) }
+.story-page .story-groups p { margin: 3px 0 0; text-align: left; font-size: .9375rem }
+.story-example { display: flex; flex-wrap: wrap; align-items: center; justify-content: center; gap: 34px; margin-top: 18px }
+.story-example > div { display: flex; gap: 12px }
+.story-example img { width: 150px; height: auto; border-radius: 9px }
+.story-example ol { display: grid; gap: 14px; flex: 1 1 300px; max-width: 560px }
+.story-page .story-example li p { margin: 2px 0 0; text-align: left }
+.story-figures { display: grid; grid-template-columns: repeat(auto-fill, minmax(210px, 1fr)); gap: 26px; align-items: start; margin-top: 34px }

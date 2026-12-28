@@ -1,57 +1,96 @@
-import { useEffect, useState } from 'react'
+import { useEffect, useRef, useState } from 'react'
 import { CheckCircle2, ChevronDown, CircleAlert, Eye, EyeOff, KeyRound, LoaderCircle, Plug, RotateCw } from 'lucide-react'
 import { decks } from './decks'
-import { Dialog } from './Dialogs'
+import { Dialog, Tabs } from '../shell/Dialog'
 import OfflineCopy from '../offline/OfflineCopy'
-import { listModels } from './providers'
+import { cloudIds, clouds, isCloud } from './clouds'
+import { isFree, listModels } from './providers'
 import { defaultEmbedding } from './memory'
 import { activeConfig, defaults, savePreferences, sessionPreferences } from './preferences'
 
-function ModelField({ provider, model, change, catalog, refresh }) {
-  const models = catalog?.models || []
+// One field and its own list below it. Any identifier can be written, also one
+// that is not in the list.
+function ModelField({ provider, model, change, catalog, refresh, waiting }) {
+  const [open, show] = useState(false)
+  const [typed, type] = useState(false)
+  const list = useRef(null)
+  useEffect(() => { if (open) list.current?.scrollIntoView({ block: 'nearest' }) }, [open])
   const local = provider === 'ollama'
-  const listed = models.some(m => m.id === model)
-  const hint = !catalog ? 'Buscando…' : catalog.error ? 'Reintentar' :
-    models.length + (local ? (models.length === 1 ? ' instalado' : ' instalados') : ' en catálogo')
-  return <div className="model-group">
+  const suggested = (clouds[provider]?.suggested || []).map(id => ({ id }))
+  const models = catalog?.models.length ? catalog.models : suggested
+  const search = typed ? model.trim().toLowerCase() : ''
+  const found = models.filter(m => m.id.toLowerCase().includes(search))
+  const hint = waiting ? '' : !catalog ? 'Buscando…' : catalog.error ? 'Reintentar' :
+    catalog.models.length + (local ? (catalog.models.length === 1 ? ' instalado' : ' instalados') : ' en catálogo')
+  function choose(id) {
+    change(id)
+    type(false)
+    show(false)
+  }
+  return <div className="model-group" onBlur={e => { if (!e.currentTarget.contains(e.relatedTarget)) { show(false); type(false) } }}
+    onKeyDown={e => { if (e.key === 'Escape' && open) { e.preventDefault(); e.stopPropagation(); show(false) } }}>
     <div className="model-heading">
       <label htmlFor="ai-model">Modelo</label>
-      <button type="button" onClick={refresh} disabled={!catalog} aria-label="Actualizar modelos">
+      {hint && <button type="button" onClick={refresh} disabled={!catalog} aria-label="Actualizar modelos">
         {hint}<RotateCw size={14} className={catalog ? '' : 'spin'}/>
-      </button>
+      </button>}
     </div>
     <div className="model-field">
-      <input id="ai-model" required pattern=".*\S.*" value={model} onChange={e => change(e.target.value)}
-        list="model-suggestions" autoComplete="off" autoCapitalize="none" spellCheck={false} placeholder={defaults[provider]}/>
-      <datalist id="model-suggestions">
-        {models.map(m => <option key={m.id} value={m.id}/>)}
-      </datalist>
-      {models.length > 0 && <span className="model-menu">
-        <ChevronDown size={20}/>
-        <select aria-label="Elegir modelo de la lista" value={listed ? model : ''} onChange={e => change(e.target.value)}>
-          <option value="" disabled>Selecciona un modelo</option>
-          {models.map(m => <option key={m.id} value={m.id}>{m.id}</option>)}
-        </select>
-      </span>}
+      <input id="ai-model" required pattern=".*\S.*" value={model} onChange={e => { change(e.target.value); type(true); show(true) }}
+        autoComplete="off" autoCapitalize="none" spellCheck={false} placeholder={defaults[provider]}/>
+      {isFree(provider, model.trim()) && <span className="free-tag">Gratis</span>}
+      {models.length > 0 && <button type="button" aria-label="Ver la lista de modelos" aria-expanded={open} aria-controls="model-list"
+        onClick={() => { type(false); show(!open) }}><ChevronDown size={20}/></button>}
     </div>
-    {catalog?.error && <p className="catalog-notice">No se pudo cargar la lista. Puedes escribir el identificador y probar la conexión.</p>}
+    {open && found.length > 0 && <ul id="model-list" ref={list} className="model-list">
+      {found.map(({ id }) => <li key={id}><button type="button" aria-current={id === model.trim() || undefined} onClick={() => choose(id)}>
+        <span>{id}</span>{isFree(provider, id) && <span className="free-tag">Gratis</span>}
+      </button></li>)}
+    </ul>}
+    {catalog?.error && <p className="catalog-notice">No se pudo cargar la lista. Puede escribir el identificador y probar la conexión.</p>}
     {local && catalog && !catalog.error && !models.length && <p className="catalog-notice">No se encontraron modelos de chat en Ollama.</p>}
   </div>
 }
 
-function RouterCredential({ value, change, verified, pending, missingKey, chatTest, remembered, offline }) {
-  const [visible, showKey] = useState(false)
+function CloudChoice({ provider, choose }) {
+  const option = id => <label key={id}>
+    <input type="radio" name="cloud" value={id} checked={provider === id} onChange={() => choose(id)}/>
+    <strong>{clouds[id].name}</strong>{clouds[id].free && <span>{clouds[id].free}</span>}
+  </label>
+  const { terms, note, limits, keys } = clouds[provider]
   return <>
+    <fieldset className="providers clouds">
+      <legend>Con uso gratis</legend>
+      {cloudIds.filter(id => clouds[id].free).map(option)}
+    </fieldset>
+    <fieldset className="providers clouds paid">
+      <legend>De pago</legend>
+      {cloudIds.filter(id => !clouds[id].free).map(option)}
+    </fieldset>
+    <div className="cloud-terms">
+      <p>{terms || note || 'Se paga por uso, con el saldo de su cuenta en ' + clouds[provider].name + '.'}</p>
+      <p className="cloud-links">
+        <a href={keys} target="_blank" rel="noreferrer">Crear una clave</a>
+        {limits && <a href={limits} target="_blank" rel="noreferrer">Ver los límites vigentes</a>}
+      </p>
+    </div>
+  </>
+}
+
+function CloudCredential({ provider, value, change, verified, pending, missingKey, chatTest, remembered, offline }) {
+  const [visible, showKey] = useState(false)
+  const { name, sample } = clouds[provider]
+  return <div>
     <div className="model-heading">
-      <label htmlFor="router-key">Clave de OpenRouter</label>
+      <label htmlFor="cloud-key">Clave de {name}</label>
       {offline ? null : verified ? <span className="key-verified"><CheckCircle2 size={14}/>Clave válida</span> :
         <button type="button" disabled={pending || missingKey} onClick={() => chatTest.run('key')}>
-          Validar clave<KeyRound size={14}/>
+          Validar<KeyRound size={14}/>
         </button>}
     </div>
     <div className="model-field">
-      <input id="router-key" type={visible ? 'text' : 'password'} required={value.rememberKey} pattern=".*\S.*" autoComplete="off" autoCapitalize="none"
-        spellCheck={false} placeholder="sk-or-…" value={value.key} onChange={e => change({ key: e.target.value })}/>
+      <input id="cloud-key" type={visible ? 'text' : 'password'} autoComplete="off" autoCapitalize="none"
+        spellCheck={false} placeholder={sample} value={value.keys[provider] || ''} onChange={e => change({ keys: { ...value.keys, [provider]: e.target.value } })}/>
       <button type="button" aria-label={visible ? 'Ocultar clave' : 'Mostrar clave'} onClick={() => showKey(!visible)}>
         {visible ? <EyeOff size={18}/> : <Eye size={18}/>}
       </button>
@@ -59,13 +98,13 @@ function RouterCredential({ value, change, verified, pending, missingKey, chatTe
     <label className="toggle">
       <input type="checkbox" checked={value.rememberKey}
         onChange={e => change({ rememberKey: e.target.checked })}/>
-      Recordar la clave en este navegador
+      Recordar mis claves en este navegador
     </label>
-    <p className="key-note">{value.rememberKey
-      ? 'Quien use este perfil podrá ver y usar la clave. Para borrarla, desmarca esta opción y guarda.'
-      : remembered ? 'Al guardar se borrará la copia de la clave en este navegador.'
+    <p className="meta">{value.rememberKey
+      ? 'Quien use este perfil podrá ver y usar las claves. Para borrarlas, desmarque esta opción y guarde.'
+      : remembered ? 'Al guardar se borrarán las claves de este navegador.'
         : 'La clave se olvida al recargar. El proveedor y el modelo se conservan.'}</p>
-  </>
+  </div>
 }
 
 function Connection({ status, pending, run, cancel, missingKey }) {
@@ -94,7 +133,7 @@ function MemoryField({ model, change, status, test }) {
       Recordar temas con embeddings locales
     </label>
     {enabled && <div className="memory-field">
-      <p>Ollama busca las combinaciones más relacionadas con tu pregunta y recupera dudas anteriores de esta tirada. La memoria se vacía al iniciar otra.</p>
+      <p>Ollama busca las combinaciones más relacionadas con su pregunta y recupera dudas anteriores de esta tirada. La memoria se vacía al iniciar otra.</p>
       <div className="model-heading">
         <label htmlFor="embedding-model">Modelo local de embeddings</label>
         <button type="button" disabled={!model.trim()} onClick={pending ? test.cancel : () => test.run()}>
@@ -108,8 +147,10 @@ function MemoryField({ model, change, status, test }) {
   </>
 }
 
-export default function Settings({ preferences, value, set, checks, save, setup, close, deck }) {
+export default function Settings({ preferences, value, set, checks, save, setup, close, deck, sound, toggleSound, soundError }) {
+  const [audible, hear] = useState(sound)
   const { connection: status, offline, chatTest, memory, memoryTest } = checks
+  const [tab, go] = useState('reading')
   const [saving, setSaving] = useState(false)
   const [failure, setFailure] = useState('')
   const [catalog, setCatalog] = useState(null)
@@ -118,13 +159,18 @@ export default function Settings({ preferences, value, set, checks, save, setup,
   const reversible = decks[deck].filter(card => card.reversed).length
   const settings = activeConfig(value)
   const pending = status?.state === 'checking'
-  const missingKey = provider === 'openrouter' && !settings.key
+  const cloud = isCloud(provider)
+  const { key } = settings
+  const missingKey = cloud && !key
+  // Only OpenRouter shows its models without a key.
+  const waiting = missingKey && !clouds[provider].open
   const verified = status?.verified || status?.state === 'verified' || status?.state === 'success'
 
   useEffect(() => {
-    if (provider === 'basic' || (offline && provider === 'openrouter')) return
+    if (provider === 'basic' || waiting || (offline && cloud)) return
     const controller = new AbortController()
-    listModels(provider, controller.signal).then(models => {
+    // A key is usually pasted, but it may also be typed.
+    const timer = setTimeout(() => listModels(provider, controller.signal, key).then(models => {
       if (controller.signal.aborted) return
       setCatalog({ models })
       if (provider === 'openrouter') set(old => {
@@ -133,13 +179,16 @@ export default function Settings({ preferences, value, set, checks, save, setup,
       })
     }).catch(() => {
       if (!controller.signal.aborted) setCatalog({ models: [], error: true })
-    })
-    return () => controller.abort()
-  }, [provider, version, set, offline])
+    }), cloud && !clouds[provider].open ? 700 : 0)
+    return () => {
+      clearTimeout(timer)
+      controller.abort()
+    }
+  }, [provider, version, set, offline, cloud, key, waiting])
 
   function change(patch) {
     setFailure('')
-    if (patch.provider) setCatalog(null)
+    if (patch.provider || patch.keys) setCatalog(null)
     set(old => ({ ...old, ...patch }))
   }
 
@@ -150,73 +199,87 @@ export default function Settings({ preferences, value, set, checks, save, setup,
     try {
       const saved = await savePreferences(value)
       save(saved)
+      if (audible !== sound) toggleSound()
       close()
     } catch (error) {
       setSaving(false)
       setFailure(error?.name === 'QuotaExceededError' ? 'No hay espacio para guardar los ajustes en este navegador.'
-        : value.rememberKey ? 'No se pudieron guardar los ajustes con la clave. Desmarca «Recordar la clave» o revisa los permisos de almacenamiento.'
-          : 'No se pudieron guardar los ajustes. Revisa los permisos de almacenamiento de este sitio.')
+        : value.rememberKey ? 'No se pudieron guardar los ajustes con las claves. Desmarque «Recordar mis claves» o revise los permisos de almacenamiento.'
+          : 'No se pudieron guardar los ajustes. Revise los permisos de almacenamiento de este sitio.')
     }
   }
 
-  return <Dialog title="Ajustes" close={() => { if (!saving) close() }}>
-    <h2>Ajustes de lectura</h2>
-    <form className="settings" onSubmit={submit}>
-      <div className="settings-fields" inert={saving}>
-        {preferences.warning && <p role="alert">{preferences.warning}</p>}
-        <div className="provider-fields">
-          <label>Mensaje final
-            <select value={provider} onChange={e => change({ provider: e.target.value })}>
-              <option value="basic">Sin IA · En el navegador</option>
-              <option value="ollama">Ollama · IA local</option>
-              <option value="openrouter">OpenRouter · Nube</option>
-            </select>
-          </label>
-          {provider !== 'basic' && !(offline && provider === 'openrouter') && <ModelField {...{ provider, catalog }} model={value[provider]}
-            change={name => change({ [provider]: name, reasoning: provider === 'openrouter'
-              ? catalog?.models.find(m => m.id === name.trim())?.reasoning : value.reasoning })}
-            refresh={() => { setCatalog(null); reload(n => n + 1) }}/>}
-        </div>
-        <div className={provider === 'openrouter' ? 'cloud-fields' : undefined}>
-          <div>
-            {provider === 'openrouter' && <RouterCredential
-              {...{ value, change, verified, pending, missingKey, chatTest, offline }} remembered={preferences.rememberKey}/>}
-            {offline ? <p role="status">Sin internet. Puedes elegir un modelo de Ollama instalado en tu equipo o continuar con la lectura sin IA.</p> :
-              provider === 'basic' ? <p>Combina las claves de las cartas con temas de tu pregunta. El texto se procesa en este dispositivo.</p> :
-              <Connection {...{ status, pending, missingKey }} run={chatTest.run} cancel={chatTest.cancel}/>}
-          </div>
-          <div>
-            {provider !== 'basic' && <>
-              <label className="toggle">
-                <input type="checkbox" checked={value.autoTest} onChange={e => change({ autoTest: e.target.checked })}/>
-                Probar conexión y memoria automáticamente
-              </label>
-              <p className="provider-note">{provider === 'openrouter'
-                ? 'La prueba pide «OK» y puede consumir saldo. Al consultar, OpenRouter y el proveedor reciben la tirada y tus preguntas.'
-                : 'La prueba pide «OK» a Ollama en localhost:11434. Al consultar, el modelo recibe la tirada y tus preguntas.'}</p>
-              <MemoryField model={value.embeddingModel} change={embeddingModel => change({ embeddingModel })}
-                status={memory} test={memoryTest}/>
-            </>}
-            {reversible > 0 && <>
-              <label className="toggle">
-                <input type="checkbox" checked={value.reverse} disabled={!setup} onChange={e => change({ reverse: e.target.checked })}/>
-                Incluir cartas invertidas
-              </label>
-              {!setup && <p>Para cambiar las orientaciones, inicia otra tirada.</p>}
-              {setup && value.reverse && reversible < decks[deck].length && <p>Pueden girar {reversible} de las {decks[deck].length} cartas de este mazo.</p>}
-            </>}
-            <p>El navegador puede procesar el dictado de voz en línea.</p>
-            <OfflineCopy/>
-          </div>
-        </div>
+  const ai = provider !== 'basic'
+  return <Dialog title="Ajustes" name="settings" close={() => { if (!saving) close() }} footer={<>
+    <button type="button" className="text-button" disabled={saving} onClick={close}>Cancelar</button>
+    <button className="primary" form="settings-form" disabled={saving}>{saving ? 'Guardando…' : 'Guardar'}</button>
+  </>}>
+    <Tabs label="Ajustes" value={tab} change={go} options={[['reading', 'Interpretación'], ['table', 'Tirada'], ['device', 'Sin conexión']]}/>
+    <form id="settings-form" className="settings" onSubmit={submit} onInvalidCapture={e => go(e.target.closest('[data-tab]').dataset.tab)}>
+      {preferences.warning && <p role="alert">{preferences.warning}</p>}
+      <div data-tab="reading" hidden={tab !== 'reading'} inert={saving}>
+        <fieldset className="providers">
+          <legend>¿Con qué escribe Jess su mensaje?</legend>
+          {[['basic', 'Sin IA', 'En su navegador'], ['ollama', 'Ollama', 'IA en su computador'], ['cloud', 'En la nube', 'Gratis o de pago']].map(([id, name, place]) =>
+            <label key={id}><input type="radio" name="provider" value={id} checked={(cloud ? 'cloud' : provider) === id} onChange={() => change({ provider: id === 'cloud' ? value.cloud : id })}/>
+              <strong>{name}</strong><span>{place}</span></label>)}
+        </fieldset>
+        {!ai && <p>Combina las claves de las cartas con los temas de su pregunta. El texto se procesa en este dispositivo.</p>}
+        {cloud && <CloudChoice provider={provider} choose={id => change({ provider: id, cloud: id })}/>}
+        {cloud && <CloudCredential key={provider}
+          {...{ provider, value, change, verified, pending, missingKey, chatTest, offline }} remembered={preferences.rememberKey}/>}
+        {ai && !(offline && cloud) && <ModelField key={provider + ' modelo'} {...{ provider, catalog, waiting }} model={value[provider]}
+          change={name => change({ [provider]: name, reasoning: provider === 'openrouter'
+            ? catalog?.models.find(m => m.id === name.trim())?.reasoning : value.reasoning })}
+          refresh={() => { setCatalog(null); reload(n => n + 1) }}/>}
+        {offline && <p role="status">Sin internet. Puede elegir un modelo de Ollama instalado en su computador o continuar con la lectura sin IA.</p>}
+        {ai && !offline && <Connection {...{ status, pending, missingKey }} run={chatTest.run} cancel={chatTest.cancel}/>}
+        {ai && <>
+          <p className="meta">{cloud
+            ? 'La prueba pide «OK» y gasta una solicitud. Al consultar, ' + clouds[provider].name + (provider === 'openrouter' ? ' y el proveedor del modelo reciben' : ' recibe') + ' la tirada, sus preguntas y el resumen del perfil de la persona.'
+            : 'La prueba pide «OK» a Ollama en localhost:11434. Al consultar, el modelo recibe la tirada, sus preguntas y el resumen del perfil de la persona.'}</p>
+          <details open={value.embeddingModel != null || undefined}><summary>Conexión y memoria</summary>
+            <label className="toggle">
+              <input type="checkbox" checked={value.autoTest} onChange={e => change({ autoTest: e.target.checked })}/>
+              Probar conexión y memoria automáticamente
+            </label>
+            <MemoryField model={value.embeddingModel} change={embeddingModel => change({ embeddingModel })}
+              status={memory} test={memoryTest}/>
+          </details>
+        </>}
       </div>
-      {failure && <div className="settings-error" role="alert">{failure} Los ajustes guardados antes se conservan.
-        <button type="button" className="subtle" onClick={() => {
+      <div data-tab="table" hidden={tab !== 'table'} inert={saving}>
+        {reversible > 0 ? <>
+          <label className="toggle">
+            <input type="checkbox" checked={value.reverse} disabled={!setup} onChange={e => change({ reverse: e.target.checked })}/>
+            Incluir cartas invertidas
+          </label>
+          <p className="meta">{!setup ? 'Para cambiar las orientaciones, inicia otra tirada.' :
+            reversible < decks[deck].length ? 'Pueden girar ' + reversible + ' de las ' + decks[deck].length + ' cartas de este mazo.' :
+              'Una carta invertida sale cabeza abajo y matiza su significado. «Sí o no» las necesita para el recuento.'}</p>
+        </> : <p>Las cartas de este mazo se leen siempre al derecho.</p>}
+        <label className="toggle">
+          <input type="checkbox" checked={value.clarify} onChange={e => change({ clarify: e.target.checked })}/>
+          Preguntarme si falta contexto
+        </label>
+        <p className="meta">Jess solo pide una aclaración cuando su pregunta se puede entender de varias formas.</p>
+        <label className="toggle">
+          <input type="checkbox" checked={audible} onChange={e => hear(e.target.checked)}/>
+          Sonido de las cartas
+        </label>
+        {soundError && <p className="meta" role="status">El navegador no pudo recordar el sonido. El cambio durará hasta recargar.</p>}
+      </div>
+      <div data-tab="device" hidden={tab !== 'device'} inert={saving}>
+        <OfflineCopy/>
+        <p className="meta">El dictado por voz depende del navegador, que puede procesarlo en línea.</p>
+      </div>
+      {failure && <div className="note" role="alert">{failure} Los ajustes guardados antes se conservan.
+        <div className="note-actions"><button type="button" className="text-button" onClick={() => {
           save({ ...sessionPreferences(value), warning: 'Estos cambios solo duran hasta recargar la página.' })
+          if (audible !== sound) toggleSound()
           close()
-        }}>Usar solo esta vez</button>
+        }}>Usar solo esta vez</button></div>
       </div>}
-      <button className="primary" disabled={saving}>{saving ? 'Guardando…' : 'Guardar ajustes'}</button>
     </form>
   </Dialog>
 }

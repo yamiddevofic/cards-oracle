@@ -1,0 +1,78 @@
+import { useContext, useRef } from 'react'
+import { Expand, X } from 'lucide-react'
+import { face } from './decks'
+import { backs } from './backs'
+import { originalScan } from './artwork'
+import { association } from './traditions'
+import { traditionalMeaning } from './heritage'
+import { ReadingTools } from './readingTools'
+import { agree } from './profile'
+
+const references = {
+  waite: ['A. E. Waite', 'https://www.globalgreyebooks.com/online-ebooks/arthur-edward-waite_pictorial-key-to-the-tarot_complete-text.html'],
+  order: ['Book T · Golden Dawn', 'https://www.mr-kaplan.com/Library/Mathers/Book-T.html'],
+  bunning: ['Joan Bunning', 'https://www.learntarot.com/less3.htm'],
+  emperor: ['Joan Bunning · El Emperador', 'https://www.learntarot.com/maj04.htm'],
+  spanish: ['Antonio Peralta Gil · Los palos', 'https://elreydecopas.com/wp-content/uploads/2021/11/La-baraja-espanola-su-interpretacion.pdf#page=22'],
+  course: ['Curso de cartomancia', 'https://elreydecopas.com/wp-content/uploads/2021/07/curso_iniciatico_de_cartomancia_con_baraja_espanola_VF.pdf#page=70'],
+}
+
+// Over the table the card itself can be brought closer; `expand` is for the
+// places where there is only a picture.
+export function CardTitle({ card, children, expand = true }) {
+  const zoom = useRef(null)
+  return <div className="card-title">
+    <div><h3>{card.title}</h3>{card.reversed && <span>{card.inverted ? 'Invertida' : 'Al derecho'}</span>}</div>
+    {children}
+    {expand && <button type="button" className="icon" aria-label="Ampliar imagen" title="Ampliar imagen" onClick={() => zoom.current.showModal()}><Expand size={17}/></button>}
+    <dialog ref={zoom} className="print-zoom" aria-label={'Ampliación de ' + card.title}
+      onClick={e => { if (e.target === e.currentTarget) zoom.current.close() }}>
+      <button type="button" className="icon close" aria-label="Cerrar ampliación" onClick={() => zoom.current.close()}><X size={19}/></button>
+      <button type="button" className="zoom-card" aria-label="Reducir imagen" onClick={() => zoom.current.close()}>
+        <img src={card.image} alt={card.title} className={card.inverted ? 'inverse' : ''} loading="lazy"/>
+      </button>
+    </dialog>
+  </div>
+}
+
+export default function Meaning({ card, question = '', library }) {
+  const { profile } = useContext(ReadingTools)
+  const info = face(card)
+  const symbol = association(card, question)
+  const tradition = traditionalMeaning(card)
+  const meaning = agree(info.meaning, profile)
+  if (card.guide) return <p>{meaning}</p>
+  const original = <>
+    {info.keys && !info.meaning.startsWith(info.keys) && <p className="keywords">{info.keys}</p>}
+    <p>{meaning}</p>
+  </>
+  if (!symbol) return original
+  const spanish = symbol.kind === 'spanish'
+  const sources = spanish ? ['spanish', 'course'] : symbol.rank ? ['waite', 'order', 'bunning'] : ['waite']
+  if (symbol.numeral === 'IV') sources.push('emperor')
+  return <>
+    {spanish ? <>{tradition?.action && <p>{tradition.action}</p>}{original}</> : <>
+      <p className="symbol-caption">{[symbol.label, symbol.rank && symbol.rank + ' · ' + symbol.theme].filter(Boolean).join(' · ')}</p>
+      <p>{symbol.image || symbol.idea[0].toUpperCase() + symbol.idea.slice(1) + '.'} {symbol.step}</p>
+    </>}
+    {tradition && <div className="tradition">
+      <a href={tradition.href} target="_blank" rel="noreferrer">Lectura tradicional · {tradition.author} ↗</a>
+      <p>{tradition.note}</p>
+    </div>}
+    <details className="symbol-notes">
+      <summary>{spanish ? 'El palo de ' + symbol.name : 'Símbolos y fuentes'}</summary>
+      {symbol.image && <p>Una lectura actual pone el acento en {symbol.idea}.</p>}
+      {symbol.rank && <p>El palo de {symbol.name} se asocia con {symbol.field}. {symbol.note}</p>}
+      {symbol.numeral === 'IV' && <p>El padre puede representar a quien protege y pone límites. También puede hablar de su manera de ejercer la autoridad.</p>}
+      {symbol.numeral === 'III' && <p>La madre simboliza la capacidad de cuidar, nutrir y dar forma a lo que está creciendo.</p>}
+      {spanish ? <p>{symbol.note}</p> : original}
+      <div className="sources">{sources.map(key => {
+        const [text, link] = references[key]
+        return <a key={key} href={link} target="_blank" rel="noreferrer">{text}</a>
+      })}
+        {symbol.image && <a href={originalScan(card)} target="_blank" rel="noreferrer">Original de 1909</a>}
+        {library === 'fenestra' && <a href={backs.fenestra} target="_blank" rel="noreferrer">Dorso original de Fenestra · Chatriya Hemharnvibul</a>}
+      </div>
+    </details>
+  </>
+}

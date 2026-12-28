@@ -22,8 +22,8 @@ function orderedWaite(note, rank) {
 const pairs = {
   'El Loco': ['00', {
     'El Hierofante': 'El deseo de probar un camino propio pone en cuestión una costumbre aprendida.',
-    'Cuatro de Oros': 'Antes de dar el salto, distingue lo que de verdad necesitas conservar de lo que sujetas por miedo.',
-    Juicio: 'Una revisión sincera de lo vivido puede dejarte en libertad de empezar de otra manera.',
+    'Cuatro de Oros': 'Antes de dar el salto, distinga lo que de verdad necesita conservar de lo que sujeta por miedo.',
+    Juicio: 'Una revisión sincera de lo vivido puede dejarle en libertad de empezar de otra manera.',
     'Tres de Bastos': 'La curiosidad y la mirada a largo plazo invitan a explorar un terreno desconocido.',
   }],
   'La Sacerdotisa': ['02', {
@@ -32,8 +32,8 @@ const pairs = {
     'Ocho de Bastos': 'La prisa por poner un plan en marcha compite con la necesidad de escuchar primero.',
   }],
   'El Hierofante': ['05', {
-    'Los Amantes': 'Una elección personal puede poner a prueba los valores que heredaste de tu entorno.',
-    'Tres de Oros': 'Aprender dentro de un grupo permite reconocer qué puedes aportar y qué necesitas practicar.',
+    'Los Amantes': 'Una elección personal puede poner a prueba los valores que heredó de su entorno.',
+    'Tres de Oros': 'Aprender dentro de un grupo permite reconocer qué puede aportar y qué necesita practicar.',
     'Ocho de Oros': 'Una enseñanza compartida se convierte en destreza al practicarla una y otra vez.',
   }],
   'Los Amantes': ['06', {
@@ -50,76 +50,76 @@ const pairs = {
   Fuerza: ['08', {
     'Ocho de Copas': 'Sostener un esfuerzo y reconocer cuándo retirarse pueden exigir el mismo valor.',
     'El Colgado': 'La paciencia se expresa al permitir que una situación madure sin forzar una respuesta.',
-    'Nueve de Bastos': 'La resistencia se refuerza. Decide qué parte del esfuerzo merece todavía tu energía.',
+    'Nueve de Bastos': 'La resistencia se refuerza. Decida qué parte del esfuerzo merece todavía su energía.',
   }],
   'El Ermitaño': ['09', {
-    'Dos de Copas': 'Un tiempo a solas puede ayudarte a saber qué quieres ofrecer en un encuentro.',
+    'Dos de Copas': 'Un tiempo a solas puede ayudarle a saber qué quiere ofrecer en un encuentro.',
     'Tres de Copas': 'El deseo de retirarse contrasta con el alivio que puede dar la compañía.',
-    'Ocho de Copas': 'La búsqueda de sentido invita a dejar atrás algo que ya no te satisface.',
+    'Ocho de Copas': 'La búsqueda de sentido invita a dejar atrás algo que ya no le satisface.',
   }],
   'La Rueda de la Fortuna': ['10', {
     'Dos de Espadas': 'Aunque se aplace una decisión, las circunstancias pueden seguir cambiando.',
-    'Cuatro de Oros': 'El afán de conservar lo conocido puede restarte margen para adaptarte a un cambio.',
-    'Ocho de Bastos': 'El ritmo se acelera. Distingue qué pide una respuesta pronta y qué puede esperar.',
+    'Cuatro de Oros': 'El afán de conservar lo conocido puede restarle margen para adaptarse a un cambio.',
+    'Ocho de Bastos': 'El ritmo se acelera. Distinga qué pide una respuesta pronta y qué puede esperar.',
   }],
   Justicia: ['11', {
-    'Siete de Espadas': 'Revisa si el atajo que parece conveniente deja una responsabilidad sin atender.',
+    'Siete de Espadas': 'Revise si el atajo que parece conveniente deja una responsabilidad sin atender.',
     Juicio: 'Reconocer el propio papel en una decisión permite revisar sus consecuencias y reparar lo necesario.',
-    'Diez de Bastos': 'La responsabilidad se cruza con la sobrecarga. Aclara qué parte del peso te corresponde.',
-    'Siete de Oros': 'Antes de decidir si continuar, compara el esfuerzo invertido con los resultados observables.',
+    'Diez de Bastos': 'La responsabilidad se cruza con la sobrecarga. Aclare qué parte del peso le corresponde.',
+    'Siete de Oros': 'Antes de decidir si continuar, compare el esfuerzo invertido con los resultados observables.',
   }],
   'El Colgado': ['12', {
-    'Cuatro de Oros': 'Soltar un poco de control puede mostrar una alternativa que antes no veías.',
-    'Diez de Bastos': 'Detenerte permite distinguir entre una renuncia elegida y una carga asumida por costumbre.',
-    'Cuatro de Espadas': 'La pausa gana importancia. Deja descansar el asunto antes de intentar mirarlo desde otro ángulo.',
+    'Cuatro de Oros': 'Soltar un poco de control puede mostrar una alternativa que antes no veía.',
+    'Diez de Bastos': 'Detenerse permite distinguir entre una renuncia elegida y una carga asumida por costumbre.',
+    'Cuatro de Espadas': 'La pausa gana importancia. Deje descansar el asunto antes de intentar mirarlo desde otro ángulo.',
   }],
   Muerte: ['13', {
     Juicio: 'La posibilidad de empezar de nuevo invita a reconocer qué etapa necesita terminar.',
     'Cinco de Copas': 'El cierre de una etapa pide dar tiempo a la tristeza por lo que se deja atrás.',
-    'Ocho de Copas': 'La decisión de alejarte cobra sentido al admitir que algo ya cumplió su propósito.',
+    'Ocho de Copas': 'La decisión de alejarse cobra sentido al admitir que algo ya cumplió su propósito.',
   }],
   'El Diablo': ['15', {
-    'Cuatro de Bastos': 'La posibilidad de disfrutar con libertad invita a identificar qué compromiso te ata en exceso.',
+    'Cuatro de Bastos': 'La posibilidad de disfrutar con libertad invita a identificar qué compromiso le ata en exceso.',
     'Siete de Copas': 'Una fantasía atractiva puede ocultar el precio de mantener un hábito.',
-    'Ocho de Espadas': 'La sensación de estar atrapado se intensifica. Examina qué límite podrías cuestionar sin ponerte en riesgo.',
+    'Ocho de Espadas': 'La sensación de no tener salida se intensifica. Examine qué límite podría cuestionar sin ponerse en riesgo.',
   }],
   'La Luna': ['18', {
     'El Sol': 'Lo que parecía confuso se puede contrastar con un hecho que esté a plena vista.',
-    'Siete de Copas': 'La imaginación se amplifica. Comprueba qué parte de una posibilidad nace de un deseo o un temor.',
-    'Dos de Espadas': 'La duda puede crecer cuando evitas mirar una parte incómoda de la decisión.',
+    'Siete de Copas': 'La imaginación se amplifica. Compruebe qué parte de una posibilidad nace de un deseo o un temor.',
+    'Dos de Espadas': 'La duda puede crecer cuando evita mirar una parte incómoda de la decisión.',
   }],
   'El Sol': ['19', {
-    'El Mundo': 'El logro se entiende mejor cuando puedes nombrar qué has aprendido al completar el proceso.',
+    'El Mundo': 'El logro se entiende mejor cuando puede nombrar qué ha aprendido al completar el proceso.',
     'Seis de Bastos': 'El reconocimiento externo se une al disfrute de ver el propio avance.',
     'Ocho de Copas': 'Recuperar la ilusión puede requerir apartarse de una experiencia que agota.',
   }],
   Juicio: ['20', {
     'Cinco de Copas': 'Revisar lo ocurrido puede convertir el arrepentimiento en una oportunidad de reparar algo.',
-    'Nueve de Espadas': 'La culpa puede dificultar una evaluación serena de tus actos.',
-    'Siete de Oros': 'Mirar los frutos de un esfuerzo permite decidir si quieres seguir por el mismo camino.',
+    'Nueve de Espadas': 'La culpa puede dificultar una evaluación serena de sus actos.',
+    'Siete de Oros': 'Mirar los frutos de un esfuerzo permite decidir si quiere seguir por el mismo camino.',
   }],
   'El Mundo': ['21', {
     'Cinco de Bastos': 'Un objetivo compartido pide reconciliar esfuerzos que tiran en distintas direcciones.',
-    'Diez de Copas': 'La sensación de haber completado algo se amplía al compartirla con quienes te importan.',
-    'Diez de Oros': 'Al cerrar una etapa, mira qué recursos o aprendizajes pueden seguir sirviendo a otras personas.',
+    'Diez de Copas': 'La sensación de haber completado algo se amplía al compartirla con quienes le importan.',
+    'Diez de Oros': 'Al cerrar una etapa, mire qué recursos o aprendizajes pueden seguir sirviendo a otras personas.',
   }],
   'El Emperador': ['04', {
-    'La Emperatriz': 'La disciplina y el cuidado piden equilibrio. Demasiada estructura puede ahogar lo que quieres ver crecer.',
+    'La Emperatriz': 'La disciplina y el cuidado piden equilibrio. Demasiada estructura puede ahogar lo que quiere ver crecer.',
     'Siete de Copas': 'Un límite claro ayuda a elegir entre posibilidades que dispersan la atención.',
     'Cinco de Espadas': 'La voluntad de ganar a toda costa pone a prueba el respeto por las reglas.',
     'El Hierofante': 'Las normas compartidas dan fuerza a la autoridad. Conviene revisar a quién sirven.',
     Justicia: 'La autoridad gana legitimidad cuando aplica un criterio justo.',
     'Dos de Bastos': 'La iniciativa personal cobra peso al asumir la responsabilidad de decidir.',
     'Tres de Bastos': 'Ambas cartas piden hacerse cargo del rumbo que se elige.',
-    'Cuatro de Oros': 'La necesidad de control se refuerza. Revisa cuánto necesitas sujetar para sentirte a salvo.',
+    'Cuatro de Oros': 'La necesidad de control se refuerza. Revise cuánto necesita sujetar para sentirse a salvo.',
   }],
   'La Emperatriz': ['03', {
     Muerte: 'Para dar espacio a algo que nace puede hacer falta dejar terminar otra etapa.',
     'Cuatro de Oros': 'El impulso de compartir encuentra resistencia en el miedo a perder lo que se tiene.',
     'Los Amantes': 'El placer compartido puede ser una forma de cuidar el vínculo.',
     'La Estrella': 'La generosidad de ambas cartas favorece dar y recibir afecto.',
-    'Nueve de Copas': 'El disfrute cobra importancia. También cuenta saber recibir lo que te hace bien.',
-    'Siete de Oros': 'Lo que has cuidado pide una pausa para observar sus frutos.',
+    'Nueve de Copas': 'El disfrute cobra importancia. También cuenta saber recibir lo que le hace bien.',
+    'Siete de Oros': 'Lo que ha cuidado pide una pausa para observar sus frutos.',
     'Diez de Oros': 'El cuidado toma forma en algo tangible que se puede compartir.',
   }],
   'El Mago': ['01', {
@@ -127,25 +127,25 @@ const pairs = {
     'El Colgado': 'El impulso de actuar encuentra una pausa que permite cambiar de perspectiva.',
     'Siete de Copas': 'La concentración se dispersa cuando todas las opciones siguen abiertas.',
     'Cuatro de Espadas': 'La necesidad de actuar compite con la de recuperar fuerzas.',
-    'Ocho de Espadas': 'La sensación de estar sin salida contrasta con las herramientas que ya tienes.',
-    'El Carro': 'La voluntad gana dirección cuando eliges una sola meta.',
-    'Dos de Bastos': 'Tomar la iniciativa pone a prueba la confianza en tus propios medios.',
+    'Ocho de Espadas': 'La sensación de estar sin salida contrasta con las herramientas que ya tiene.',
+    'El Carro': 'La voluntad gana dirección cuando elige una sola meta.',
+    'Dos de Bastos': 'Tomar la iniciativa pone a prueba la confianza en sus propios medios.',
     'Ocho de Bastos': 'Una idea puede ponerse en marcha con rapidez si el siguiente paso está claro.',
     'Ocho de Oros': 'La habilidad se vuelve útil con la práctica sostenida y atenta.',
   }],
   'La Torre': ['16', {
-    'El Carro': 'Un cambio brusco cuestiona cuánto puedes controlar del rumbo elegido.',
+    'El Carro': 'Un cambio brusco cuestiona cuánto puede controlar del rumbo elegido.',
     Templanza: 'El contraste entre ruptura y moderación invita a recuperar el equilibrio por etapas.',
-    'La Estrella': 'La sacudida y la calma se iluminan mutuamente. Mira qué puede devolverte confianza.',
+    'La Estrella': 'La sacudida y la calma se iluminan mutuamente. Mire qué puede devolverle confianza.',
     'Seis de Bastos': 'La necesidad de reconocimiento queda expuesta cuando cambia el escenario.',
     'Diez de Copas': 'La imagen de armonía se pone a prueba ante una ruptura de expectativas.',
-    Muerte: 'Las dos imágenes de cambio señalan qué estructura ha dejado de sostenerte.',
+    Muerte: 'Las dos imágenes de cambio señalan qué estructura ha dejado de sostenerse.',
     'El Sol': 'Algo que descoloca también puede hacer visible lo que antes costaba entender.',
     'Cinco de Oros': 'La inestabilidad acentúa la necesidad de buscar un apoyo concreto.',
   }],
   'La Estrella': ['17', {
     'El Diablo': 'La esperanza permite cuestionar una dependencia que parecía inamovible.',
-    'La Luna': 'La confianza convive con la incertidumbre. Separa una intuición de un temor.',
+    'La Luna': 'La confianza convive con la incertidumbre. Separe una intuición de un temor.',
     'Dos de Espadas': 'La apertura emocional se cruza con el impulso de protegerse y callar.',
     'Nueve de Espadas': 'La esperanza ofrece otra perspectiva sobre una preocupación insistente.',
     'El Loco': 'La confianza compartida por ambas cartas deja sitio para empezar de nuevo.',
@@ -184,13 +184,13 @@ export function documented(cards) {
     if (cards.length !== 2) return
     const seven = cards.find(c => c.title === 'Siete de Copas')
     if (seven?.inverted && cards.some(c => c.title === 'Tres de Copas' && !c.inverted)) {
-      return rule('Pareja documentada', 'Waite asocia esta pareja con la posibilidad de lograr algo. Aclarar qué quieres permite compartir un resultado concreto.', 'A. E. Waite · III, § 4', waite)
+      return rule('Pareja documentada', 'Waite asocia esta pareja con la posibilidad de lograr algo. Aclarar qué quiere permite compartir un resultado concreto.', 'A. E. Waite · III, § 4', waite)
     }
     if (a.inverted || b.inverted) return
     // Here Waite specifies which card follows. The reverse order is not
     // the same rule, unlike Bunning's reinforcing or opposing pairs.
     if (a.title === 'Diez de Bastos' && b.title === 'Nueve de Espadas') {
-      return orderedWaite('Para Waite, el éxito pierde su fruto cuando a la carga del Diez de Bastos le sigue la inquietud del Nueve de Espadas. Puedes haber cumplido la meta a costa de seguir pensando en el trabajo al acostarte.', 'Ten')
+      return orderedWaite('Para Waite, el éxito pierde su fruto cuando a la carga del Diez de Bastos le sigue la inquietud del Nueve de Espadas. Puede haber cumplido la meta a costa de seguir pensando en el trabajo al acostarse.', 'Tenga')
     }
     if (a.title === 'Sota de Bastos' && b.title === 'Sota de Copas') {
       return orderedWaite('Waite ve un matiz de rivalidad cuando la Sota de Copas sigue a la de Bastos. Es posible que el interés por una noticia y las ganas de ser quien la trae estén compitiendo. Conviene distinguir ambos motivos.', 'Page')
@@ -213,15 +213,15 @@ const waiteRanks = {
   As: ['comprobar una apariencia engañosa', 'reconocer un primer logro', 'examinar una rivalidad', 'revisar los excesos'],
   Dos: ['buscar un acuerdo', 'afianzar la seguridad', 'aclarar una desconfianza', 'atender un temor'],
   Tres: ['dar tiempo a las cosas', 'unir esfuerzos', 'recuperar seguridad', 'recobrar la calma'],
-  Cuatro: ['observar qué te quita el sueño', 'reservar tiempo para reflexionar', 'aclarar una disputa', 'atender la inquietud'],
+  Cuatro: ['observar qué le quita el sueño', 'reservar tiempo para reflexionar', 'aclarar una disputa', 'atender la inquietud'],
   Cinco: ['mantener la atención', 'sostener una decisión', 'reconsiderar un revés', 'examinar una vacilación'],
   Seis: ['reconocer una irritación', 'valorar lo conseguido', 'revisar un tropiezo', 'disfrutar de lo recibido'],
   Siete: ['prestar atención a una noticia', null, null, 'dar espacio al gozo'],
   Ocho: ['aprender algo nuevo', 'examinar un compromiso compartido', 'hacer frente a un contratiempo', 'examinar qué se muestra en público'],
-  Nueve: ['atender a lo que recibes', 'reconocer un logro', 'valorar una pequeña ganancia', 'evitar una imprudencia'],
+  Nueve: ['atender a lo que recibe', 'reconocer un logro', 'valorar una pequeña ganancia', 'evitar una imprudencia'],
   Diez: ['preparar un cambio', 'adaptarse a una situación nueva', 'contrastar una expectativa con los hechos', 'asimilar una decepción'],
   Sota: ['atender una inquietud', 'reconocer una disputa', 'revisar el entorno social', 'detectar la falta de iniciativa'],
-  Caballero: ['explorar la cercanía', 'abrir un debate', 'observar qué te hace reaccionar', 'afrontar un encuentro difícil'],
+  Caballero: ['explorar la cercanía', 'abrir un debate', 'observar qué le hace reaccionar', 'afrontar un encuentro difícil'],
   Reina: ['valorar una amistad sincera', null, 'revisar una tarea compartida', 'examinar los excesos'],
   Rey: ['escuchar un consejo', 'consultar otras perspectivas', 'revisar los proyectos', 'aclarar un intercambio comercial'],
 }
@@ -237,7 +237,7 @@ const spanishRanks = {
   Siete: [114, 'examinar un negocio', 'revisar la confianza', 'observar a quién se presta un servicio', 'dar espacio al disfrute'],
   Sota: [132, 'medir las palabras', 'revisar una actitud despreocupada', 'observar el comportamiento en grupo', 'revisar la falta de compromiso'],
   Caballero: [140, 'contemplar un cambio de casa', 'considerar un desplazamiento corto', 'cuidar el amor propio', 'prever imprevistos'],
-  Rey: [147, 'escuchar un consejo', 'identificar con qué apoyo cuentas', 'revisar la viabilidad de un plan', 'aclarar intereses comerciales'],
+  Rey: [147, 'escuchar un consejo', 'identificar con qué apoyo cuenta', 'revisar la viabilidad de un plan', 'aclarar intereses comerciales'],
 }
 
 function commonRank(cards) {
@@ -312,7 +312,7 @@ export function trioTradition(cards) {
 const surroundings = {
   oros: {
     copas: 'la estabilidad que aporta un vínculo',
-    espadas: 'el obstáculo que limita tus recursos',
+    espadas: 'el obstáculo que limita sus recursos',
     bastos: 'el esfuerzo necesario para conseguir estabilidad',
   },
   copas: {
@@ -327,7 +327,7 @@ const surroundings = {
   },
   bastos: {
     oros: 'el fruto material del trabajo',
-    copas: 'el apoyo afectivo en lo que emprendes',
+    copas: 'el apoyo afectivo en lo que emprende',
     espadas: 'la dificultad que frena un proyecto',
   },
 }
@@ -338,7 +338,7 @@ function spanishSuits(cards) {
   if (!sides.length) return
   const [first, second] = sides.map(s => surroundings[center][s])
   const name = center[0].toUpperCase() + center.slice(1)
-  const note = 'Al leer ' + name + ' junto a ' + sides.join(' y ') + ', observa ' + first + (second ? ' y ' + second : '') + '.'
+  const note = 'Al leer ' + name + ' junto a ' + sides.join(' y ') + ', observe ' + first + (second ? ' y ' + second : '') + '.'
   return fromPeralta(note, center === 'oros' || center === 'copas' ? 22 : center === 'bastos' ? 23 : 24, 'Influencia de los palos')
 }
 
@@ -374,27 +374,27 @@ function dignities([left, middle, right]) {
 // Dawn's three-card dignities. Direction is our application to the spread.
 const suitPairs = {
   bastos: {
-    bastos: 'Dos impulsos se suman. Elige dónde concentrar esa energía antes de empezar otra cosa.',
-    copas: 'La acción deja paso a una pregunta sobre cómo se siente lo que estás haciendo.',
+    bastos: 'Dos impulsos se suman. Elija dónde concentrar esa energía antes de empezar otra cosa.',
+    copas: 'La acción deja paso a una pregunta sobre cómo se siente lo que está haciendo.',
     espadas: 'La idea inicial necesita pasar por una revisión crítica antes de avanzar.',
     oros: 'El entusiasmo encuentra una medida concreta en el tiempo y los recursos disponibles.',
   },
   copas: {
-    copas: 'La segunda carta amplía la dimensión emocional de la primera. Distingue lo que deseas de lo que recibes.',
-    bastos: 'Lo que sientes busca una forma de expresarse en un gesto.',
+    copas: 'La segunda carta amplía la dimensión emocional de la primera. Distinga lo que desea de lo que recibe.',
+    bastos: 'Lo que siente busca una forma de expresarse en un gesto.',
     espadas: 'Poner en palabras una emoción puede aclarar qué parte de ella corresponde a los hechos.',
     oros: 'Un deseo de cercanía pide una forma práctica de sostenerlo.',
   },
   espadas: {
     espadas: 'Se intensifica el análisis. Una pregunta precisa puede ser más útil que seguir multiplicando hipótesis.',
-    bastos: 'Una decisión se pone a prueba al actuar. Ensaya primero un paso que puedas revisar.',
-    copas: 'La emoción matiza el juicio. Importa tanto lo que dices como el efecto que puede tener en quien escucha.',
+    bastos: 'Una decisión se pone a prueba al actuar. Ensaye primero un paso que pueda revisar.',
+    copas: 'La emoción matiza el juicio. Importa tanto lo que dice como el efecto que puede tener en quien escucha.',
     oros: 'La experiencia concreta permite contrastar una idea con lo que sucede en la práctica.',
   },
   oros: {
-    oros: 'Se acentúa la parte tangible de la consulta. Revisa qué recurso tienes y cuál necesitas todavía.',
+    oros: 'Se acentúa la parte tangible de la consulta. Revise qué recurso tiene y cuál necesita todavía.',
     bastos: 'Aparece una tensión entre proteger lo conseguido y asumir el riesgo de probar algo nuevo.',
-    copas: 'Junto a lo que resulta práctico, también cuenta cómo te hace sentir.',
+    copas: 'Junto a lo que resulta práctico, también cuenta cómo le hace sentir.',
     espadas: 'Lo que parecía funcionar por costumbre merece una pregunta que ponga a prueba sus razones.',
   },
 }
@@ -404,7 +404,7 @@ export function suitRule(cards) {
   if (cards[0].tradition !== 'waite') return spanishSuits(cards)
   if (cards.length === 3) return dignities(cards)
   if (cards.every(c => /^(Sota|Caballero) de /.test(c.title)) && cards[0].title.split(' ')[0] !== cards[1].title.split(' ')[0]) {
-    return rule('Figuras de la corte', 'La Sota tantea una posibilidad y el Caballero la lleva más lejos. Compara la intensidad de ambas actitudes.', 'Joan Bunning · Sota y Caballero', bunning + 'chrkpk.htm')
+    return rule('Figuras de la corte', 'La Sota tantea una posibilidad y el Caballero la lleva más lejos. Compare la intensidad de ambas actitudes.', 'Joan Bunning · Sota y Caballero', bunning + 'chrkpk.htm')
   }
   const [left, right] = cards.map(c => c.suit)
   const part = left === right || ([left, right].includes('oros') && ![left, right].includes('espadas')) ? 2 : 1

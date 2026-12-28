@@ -1,19 +1,20 @@
 <!doctype html>
-<html lang="es" class="dark">
+<html lang="es" class="dark" prefix="og: https://ogp.me/ns#">
   <head>
     <meta charset="UTF-8" />
-    <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-    <meta name="theme-color" content="#950411" />
-    <meta
-      name="description"
-      content="Consulta el tarot en una mesa interactiva con tarot egipcio, Rider-Waite, baraja española, ángeles, Fenestra y Symbolon."
-    />
-    <title>La Mesa Roja</title>
+    <meta name="theme-color" content="#650511" />
+    <meta name="application-name" content="La Mesa Roja" />
+    <link rel="icon" type="image/png" sizes="96x96" href="/favicon-96.png" />
+    <link rel="icon" type="image/svg+xml" sizes="any" href="/favicon.svg" />
+    <link rel="apple-touch-icon" sizes="180x180" href="/apple-touch-icon.png" />
+    <link rel="manifest" href="/site.webmanifest" />
+    <title>Tarot online gratis y tiradas de cartas | La Mesa Roja</title>
     <script>performance.setResourceTimingBufferSize?.(1400)</script>
   </head>
-  <body class="min-h-screen bg-[#950411]">
-    <div id="root" class="min-h-screen"></div>
+  <body>
+    <div id="root"></div>
+    <div id="sharing"></div>
     <script type="module" src="/src/main.jsx"></script>
   </body>
 </html>

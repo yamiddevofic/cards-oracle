@@ -1,6 +1,6 @@
 import test from 'node:test'
 import assert from 'node:assert/strict'
-import { chat, connectionError, listModels, normalizeConfig, ProviderError, sameConnection, testConnection, verifyOpenRouterKey } from '../src/reading/providers.js'
+import { chat, connectionError, listModels, normalizeConfig, ProviderError, sameConnection, testConnection, verifyKey } from '../src/reading/providers.js'
 
 const local = { provider: 'ollama', model: 'gemma4:e4b', key: 'ignored' }
 const cloud = { provider: 'openrouter', model: 'openrouter/free', key: '  Bearer prueba-ficticia  ' }
@@ -59,9 +59,9 @@ test('Verificar la clave consulta solo la cuenta y no envía una generación ni 
     assert.equal(options.headers.Authorization, 'Bearer prueba-ficticia')
     return Response.json({ data: { label: 'privado', usage: 30 } })
   })
-  assert.equal(await verifyOpenRouterKey(cloud), undefined)
-  await assert.rejects(verifyOpenRouterKey(local), /Selecciona OpenRouter/)
-  await assert.rejects(verifyOpenRouterKey({ ...cloud, key: '  ' }), /Introduce la clave/)
+  assert.equal(await verifyKey(cloud), undefined)
+  await assert.rejects(verifyKey(local), /Seleccione un proveedor/)
+  await assert.rejects(verifyKey({ ...cloud, key: '  ' }), /Escriba la clave/)
   await assert.rejects(testConnection({ ...cloud, key: 'clave con espacios' }), /caracteres no válidos/)
   await assert.rejects(testConnection({ ...cloud, model: '   ' }), /modelo/)
   assert.equal(get.mock.callCount(), 1)
@@ -144,7 +144,7 @@ test('Cada error da una indicación útil sin mostrar la clave, la consulta ni e
   assert.equal(call.mock.callCount(), cases.length)
   assert.match(connectionError(new TypeError(), 'ollama'), /localhost:11434/)
   assert.match(connectionError(new TypeError(), 'openrouter'), /permisos de red/)
-  assert.match(connectionError(new DOMException('', 'TimeoutError'), 'ollama'), /demasiado/)
+  assert.match(connectionError(new DOMException('', 'TimeoutError'), 'ollama'), /no alcanzó a llegar/)
 })
 
 test('Los errores dentro de HTTP 200 no se confunden con una conexión verificada', async t => {
@@ -158,7 +158,7 @@ test('Los errores dentro de HTTP 200 no se confunden con una conexión verificad
     new Response('{"error":"model not found"}\n'),
   ]
   t.mock.method(globalThis, 'fetch', async () => responses.shift())
-  await assert.rejects(verifyOpenRouterKey(cloud), /401/)
+  await assert.rejects(verifyKey(cloud), /401/)
   await assert.rejects(testConnection(cloud), /402/)
   await assert.rejects(testConnection(cloud), /429/)
   await assert.rejects(testConnection(cloud), /interrumpió/)

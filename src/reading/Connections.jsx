@@ -6,7 +6,6 @@ import Insight from './Insight'
 import PersonalNote from './PersonalNote'
 import { traditionalMeaning } from './heritage'
 import { kierSources, symbolonSources } from './guides'
-import './connections.css'
 
 function Sources({ group, cards }) {
   const originals = group.indices.map(i => [cards[i], traditionalMeaning(cards[i])]).filter(([, entry]) => entry)
@@ -14,7 +13,7 @@ function Sources({ group, cards }) {
   if (!group.rules.length && !originals.length && !guide) return null
   const text = combinedText(group)
   const compare = group.rules.some(r => r.kind === 'Trío de un mismo rango') && group.rules[0].kind === 'Rango repetido'
-  return <details className="connection-sources" key={group.key}>
+  return <details className="connection-sources" data-quote="" key={group.key}>
     <summary>Método y fuentes</summary>
     {guide && <div>
       <span>{guide.planes ? 'Tarot Egipcio de Kier' : 'El juego del recuerdo'}</span>
@@ -44,14 +43,16 @@ function label(group) {
   return group.axis === 'Orden de lectura' || group.indices.length === 2 ? numbers : group.axis + ' · ' + numbers
 }
 
-export default function Connections({ groups, cards, focus, inspect, spread, library, question }) {
+// `brief` is for the moment in which a card is turned over: how it reads with
+// the others, without the notes, the method and the sources.
+export default function Connections({ groups, cards, focus, inspect, spread, library, question, brief }) {
   const [key, select] = useState('')
   const group = groups.find(g => g.key === key) || groups[0]
   if (!group) return cards.length > 1
-    ? <p className="connection-hint">Cuando reveles una carta vecina, podrás leerlas juntas aquí.</p> : null
-  return <div className="connections">
+    ? <p className="connection-hint">{brief ? 'Al revelar otra carta verá aquí cómo se relacionan.' : 'Cuando revele otra carta relacionada, podrá leerlas juntas aquí.'}</p> : null
+  return <div className={'connections' + (brief ? ' brief' : '')}>
     <div className="connection-heading">
-      <h3>{library ? 'Lectura conjunta' : focus == null ? 'En conjunto' : 'Con sus vecinas'}</h3>
+      <h3>{library ? 'Lectura conjunta' : focus == null ? 'En conjunto' : brief ? 'Con las otras cartas' : 'Con sus vecinas'}</h3>
       {groups.length > 1 && <label>
         <span>{label(group)}</span><ChevronDown size={14}/>
         <select aria-label="Combinación de cartas" value={group.key} onChange={e => select(e.target.value)}>
@@ -68,14 +69,14 @@ export default function Connections({ groups, cards, focus, inspect, spread, lib
             onClick={Tag === 'button' ? () => inspect(i) : undefined}>
             <img src={preview(c.image)} alt="" className={c.inverted ? 'inverse' : ''} loading="eager"/>
             <span>{c.title}{c.inverted && <em>Invertida</em>}</span>
-            {spread?.source && <span className="connection-position">{spread.positions[i]}</span>}
+            {!brief && spread?.source && <span className="connection-position">{spread.positions[i]}</span>}
           </Tag>
         })}
       </div>
-      <p className="connection-text">{combinedText(group)}</p>
+      <p className="connection-text" data-quote="">{combinedText(group)}</p>
     </div>
-    <PersonalNote key={group.key} cards={cards} indices={group.indices} library={library}/>
+    {!brief && <PersonalNote key={group.key} cards={cards} indices={group.indices} library={library}/>}
     <Insight {...{ cards, group, spread, library, question }}/>
-    <Sources group={group} cards={cards}/>
+    {!brief && <Sources group={group} cards={cards}/>}
   </div>
 }

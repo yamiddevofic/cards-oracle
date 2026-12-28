@@ -92,7 +92,7 @@ test('Symbolon cubre doce personajes y sus 66 reuniones, con escenas y lecturas 
       assert.ok(people.includes(actor))
       assert.ok(guideHint(c).includes(actor.planet))
     }
-    for (const text of views) assert.ok(text && guideHint(c,true).includes(text))
+    for (const text of views) assert.ok(text && guideHint(c,true,'¿Qué me aconseja?').includes(text))
     if (actors.length===2) {
       assert.notEqual(actors[0],actors[1])
       pairs.add(actors.map(a=>a.sign).sort().join('/'))
@@ -102,8 +102,8 @@ test('Symbolon cubre doce personajes y sus 66 reuniones, con escenas y lecturas 
   assert.equal(pairs.size,66)
   assert.ok(!shuffle(symbolon,true).cards.some(c=>c.inverted))
   assert.equal(symbolon[70].guide.title,'El Fénix')
-  assert.match(trio(symbolon,1,4,13).text,/Rabieta.*enfado/)
-  assert.match(trio(symbolon,5,11,32).text,/Caída.*autoridad/)
+  assert.match(trio(symbolon,1,4,13).text,/Rabieta.*mal genio/)
+  assert.match(trio(symbolon,5,11,32).text,/Caída.*perder su puesto/)
   assert.notEqual(trio(symbolon,13,4,1).text,trio(symbolon,1,4,13).text)
   assert.match(guideHint(symbolon[12],false,'¿Cuál es el camino?'),/Camino —/)
   assert.doesNotMatch(guideHint(symbolon[12],false,'¿Cuál es el camino?'),/Resultado —/)

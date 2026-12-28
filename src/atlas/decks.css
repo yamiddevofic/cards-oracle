@@ -1,0 +1,95 @@
+/* The history of the decks: a shelf with the seven, and a page for each one. */
+.story-shelf { display: grid; grid-template-columns: repeat(auto-fill, minmax(330px, 1fr)); gap: 14px }
+.story-shelf button { justify-content: flex-start; align-items: center; gap: 18px; padding: 16px 18px; border-radius: var(--radius); background: var(--raised); text-align: left; font-weight: 400; line-height: 1.45; transition: translate .22s var(--ease), background .22s }
+.story-shelf button:hover { translate: 0 -3px; background: var(--high) }
+.story-shelf img { flex: none; width: 82px; height: 142px; object-fit: contain; filter: drop-shadow(0 8px 14px #0007) }
+.story-shelf button > span { display: grid; gap: 4px }
+.story-shelf strong { font-size: 1.1875rem; line-height: 1.2 }
+.story-shelf small, .story-hero small { color: var(--accent); font-size: .875rem; font-weight: 600 }
+.story-shelf span span { color: var(--muted); font-size: .9375rem }
+
+.deck-story { margin-top: 20px }
+.deck-story > * + * { margin-top: 32px }
+.deck-story h3 { font-size: 1.3125rem; letter-spacing: -.02em; line-height: 1.25 }
+.deck-story :is(ol, ul) { margin: 0; padding: 0; list-style: none }
+.story-hero { display: grid; grid-template-columns: 270px minmax(0, 1fr); align-items: center; gap: 34px; padding: 20px 34px 22px 26px; border-radius: var(--radius); background: radial-gradient(60% 130% at 18% 45%, #6b1320, #1a0a10) }
+.story-lead { margin-top: 6px; max-width: 46ch; font-size: 1.25rem; line-height: 1.5 }
+.story-hero .chips { margin-top: 18px }
+.story-hero .chip { margin: 0 }
+.story-fan { position: relative; height: 214px }
+.story-fan span { position: absolute; left: 50%; top: 50%; width: 108px; translate: -50% -50%; filter: drop-shadow(0 12px 18px #0009) }
+.story-fan span:first-child { rotate: -11deg; translate: calc(-50% - 66px) calc(-50% + 8px) }
+.story-fan span:nth-child(2) { z-index: 1 }
+.story-fan span:last-child { rotate: 11deg; translate: calc(-50% + 66px) calc(-50% + 8px) }
+/* Some scans have a dark line around the card. */
+.story-fan img { display: block; width: 100%; height: auto; clip-path: inset(1.4% 2% round 6px) }
+
+.story-points { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 30px; margin-bottom: 0 }
+.story-points dt { color: var(--accent); font-weight: 700 }
+.story-points dd { margin: 5px 0 0; line-height: 1.55 }
+
+.story-groups { display: grid; grid-template-columns: repeat(auto-fit, minmax(270px, 1fr)); gap: 24px 28px; margin-top: 16px !important }
+.story-groups li { display: flex; align-items: flex-start; gap: 16px }
+.story-groups img { flex: none; width: 62px; height: auto; clip-path: inset(1.4% 2% round 3px) }
+.story-groups strong { font-size: 1.0625rem }
+.story-groups small { margin-left: 9px; color: var(--muted); font-size: .875rem; white-space: nowrap }
+.story-groups p { margin-top: 3px; color: #d9cbc6; font-size: .9375rem; line-height: 1.5 }
+.story-tip { display: flex; align-items: flex-start; gap: 10px; margin-top: 20px; line-height: 1.5 }
+.story-tip svg { flex: none; margin-top: 3px; color: var(--accent) }
+
+.story-example { display: grid; grid-template-columns: auto minmax(0, 1fr); align-items: center; gap: 40px; padding: 30px 36px; border-radius: var(--radius); background: var(--raised) }
+.story-cards { display: flex; gap: 12px; filter: drop-shadow(0 14px 22px #0008) }
+.story-example .story-steps { display: block }
+.story-cards img { display: block; width: 196px; height: auto; clip-path: inset(1.4% 2% round 8px) }
+.story-cards img:not(:only-child) { width: 142px }
+.story-example small { display: block; margin-top: 3px; color: var(--accent); font-size: .9375rem; font-weight: 600 }
+.story-example ol { counter-reset: step; display: grid; gap: 16px; margin-top: 18px }
+.story-example li, .story-path li { counter-increment: step; position: relative; padding-left: 44px }
+.story-example li::before, .story-path li::before { content: counter(step); position: absolute; left: 0; top: 0; display: grid; place-items: center; width: 28px; height: 28px; border-radius: 50%; background: var(--accent); color: #2b1420; font-size: .875rem; font-weight: 700 }
+.story-example li p { margin-top: 2px; max-width: 56ch; line-height: 1.55; color: #e6dad6 }
+
+.story-facts { display: grid; grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)); gap: 4px 28px; margin-bottom: 0 }
+.story-facts > div { padding: 12px 0; border-top: 1px solid var(--line) }
+.story-facts dt { color: var(--muted); font-size: .875rem }
+.story-facts dd { margin: 2px 0 0; font-weight: 600; line-height: 1.4 }
+
+/* The chapters follow a line, so that the order of the story is seen. */
+.story-path { counter-reset: step }
+.story-path li { padding-bottom: 38px }
+.story-path li:last-child { padding-bottom: 0 }
+.story-path li:not(:last-child)::after { content: ''; position: absolute; left: 13px; top: 36px; bottom: 8px; width: 2px; background: var(--line) }
+.story-path li[data-pictures='1'] { display: grid; grid-template-columns: minmax(0, 1fr) minmax(180px, 270px); align-items: start; gap: 44px }
+.story-path p { max-width: 62ch; margin-top: 9px; font-size: 1.0625rem; line-height: 1.65; color: #e6dad6 }
+.story-pictures { display: flex; flex-wrap: wrap; gap: 26px }
+.story-path li:not([data-pictures='1']) .story-pictures { margin-top: 22px }
+.deck-story figure { margin: 0 }
+.story-pictures figure { flex: 0 1 auto; width: min-content; min-width: 170px }
+.story-pictures figure img { display: block; width: auto; max-width: none; height: 250px; border-radius: 10px }
+.story-path li[data-pictures='1'] figure { width: 100% }
+.story-path li[data-pictures='1'] figure img { height: auto; max-width: 100%; max-height: 250px }
+.deck-story figcaption { margin-top: 9px; font-size: .9375rem; line-height: 1.4 }
+.deck-story figcaption a { display: block; margin-top: 3px; color: var(--muted); font-size: .8125rem }
+
+.story-people { display: grid; gap: 40px }
+.story-people article { display: grid; grid-template-columns: 230px minmax(0, 1fr); align-items: center; gap: 36px }
+.story-people figure img { display: block; width: 100%; height: auto; border-radius: 12px }
+.story-people small { display: block; margin-top: 3px; color: var(--accent); font-size: .9375rem; font-weight: 600 }
+.story-people p { max-width: 56ch; margin-top: 12px; font-size: 1.0625rem; line-height: 1.65 }
+
+@media (max-width: 760px) {
+  .story-shelf { grid-template-columns: minmax(0, 1fr) }
+  .story-hero { grid-template-columns: minmax(0, 1fr); gap: 8px; padding: 14px 18px 22px; text-align: center }
+  .story-hero .chips { justify-content: center }
+  .story-lead { font-size: 1.125rem }
+  .story-fan { height: 188px }
+  .story-fan span { width: 96px }
+  .story-points { grid-template-columns: minmax(0, 1fr); gap: 18px }
+  .story-example { grid-template-columns: minmax(0, 1fr); gap: 24px; padding: 24px 20px }
+  .story-cards { justify-content: center }
+  .story-cards img { width: 168px }
+  .story-cards img:not(:only-child) { width: min(142px, 44%) }
+  .story-path li[data-pictures='1'] { display: block }
+  .story-path li .story-pictures { margin-top: 20px }
+  .story-people article { grid-template-columns: minmax(0, 1fr); gap: 18px }
+  .story-people figure img { width: auto; max-width: 100%; max-height: 320px }
+}

@@ -38,14 +38,14 @@ const uprightAfter = /^ (?:sale |esta )?al derecho\b/i
 // Require an actual claim about how this draw came out.
 const describesUpright = /^(?:la carta |el arcano )?al derecho\b|\b(?:sale|salio|esta|aparece) al derecho\b/i
 const describesReversed = /^(?:invertida|al reves)\b|\b(?:carta|posicion|sale|salio|esta|aparece) (?:invertida|al reves)\b/i
-const attribution = /^ (?:te |nos |indica\b|representa\b|invita\b|sugiere\b|simboliza\b|aconseja\b|recuerda\b|habla de\b)/i
+const attribution = /^ (?:te |le |nos |indica\b|representa\b|invita\b|sugiere\b|simboliza\b|aconseja\b|recuerda\b|habla de\b)/i
 
 function unknownTitle(text) {
   // A recognized card has already been replaced by #. Look for a new
   // name attributed to a card, including a keyword turned into a title.
   return /\b(?:[Cc]arta|[Aa]rcano|[Ii]nversion) (?:del? )?(?:[Ll]as? |[Ll]os? |[Ee]l )?[A-Z0-9]/.test(text)
-    || /\b(?:la inversion|el arcano|la carta) del? (?:la |el )?(?!#)\w+ te (?:recuerda|invita|aconseja)\b/i.test(text)
-    || /\b(?:[Ll]a|[Ee]l) [A-Z][a-z]+ (?:te (?:recuerda|invita|aconseja)|invertid[ao])\b/.test(text)
+    || /\b(?:la inversion|el arcano|la carta) del? (?:la |el )?(?!#)\w+ (?:te|le) (?:recuerda|invita|aconseja)\b/i.test(text)
+    || /\b(?:[Ll]a|[Ee]l) [A-Z][a-z]+ (?:(?:te|le) (?:recuerda|invita|aconseja)|invertid[ao])\b/.test(text)
     || /\b\d+ de (?:oros|copas|espadas|bastos)\b/i.test(text)
 }
 

@@ -102,7 +102,8 @@ test('El padre como arquetipo y el Diez de Bastos invertido llegan al mensaje y 
     assert.doesNotMatch(content, /Tenacidad|Presión intensa|https:|\.jpeg/)
   }
   assert.match(summary, /Diez de Bastos invertido/)
-  assert.match(summary, /tarea concreta/)
+  assert.match(summary, /repartir una carga/)
+  assert.match(localReading('Consejo del día', spread, [ten]), /tarea concreta/)
 })
 
 test('Solo se señalan patrones reales, sin contar la corte ni confundir el número de catálogo con el rango', () => {

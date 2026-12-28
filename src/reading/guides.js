@@ -1,3 +1,5 @@
+import { wantsAdvice } from './intent.js'
+
 // Provenance and compact extracts shared by the illustrated sheets and chat.
 // Plates are written for this application. A reference to a book indicates
 // the framework used, never a verbatim translation of a card interpretation.
@@ -55,11 +57,12 @@ export const variation = {
   21: 'En esta lámina están impresos Acuario y Urano. En la lección XII del texto de Iglesias Janeiro consultado se nombra a Neptuno.',
   28: 'Esta lámina lleva el signo de Marte. El texto de Iglesias Janeiro consultado menciona a Plutón para este número.',
   55: 'Aquí se ve el signo de Marte. La correspondencia planetaria en la lección XII consultada es Plutón.',
-  71: 'La letra que ves al pie es Ñ. La transcripción consultada de la lección XII recoge S.',
+  71: 'La letra que ve al pie es Ñ. La transcripción consultada de la lección XII recoge S.',
 }
 
 const normalized = value => value.normalize('NFD').replace(/\p{M}/gu, '').toLowerCase()
 export function guideHint(card, full = false, question = '') {
+  const advice = wantsAdvice(question)
   const g = card.guide
   if (!g) return ''
   const q = normalized(question)
@@ -76,7 +79,8 @@ export function guideHint(card, full = false, question = '') {
     const parts = [g.actors.map(p => p.role + ' (' + p.sign + ' · ' + p.planet + ')').join(' y '), g.scene]
     if (full || /simbol|imagen|escena|dibujo/.test(q)) parts.push(g.symbol)
     g.views.forEach((v, i) => {
-      if (full || q.includes(normalized(aspects[i]))) parts.push(aspects[i] + ' — ' + v)
+      // «Camino» is what the plate advises.
+      if ((full && (i !== 1 || advice)) || q.includes(normalized(aspects[i]))) parts.push(aspects[i] + ' — ' + v)
     })
     return parts.join(' | ')
   }
@@ -84,7 +88,7 @@ export function guideHint(card, full = false, question = '') {
 }
 
 export function guideInstruction(tradition) {
-  if (tradition === 'kier') return 'Egipcio de Kier. Usa los signos de esta lámina y su sentido en la orientación indicada. Arriba se encuentra el plano espiritual, en medio el mental y abajo el físico. Una inversión cambia la lectura, no el dibujo ni el nombre de los planos. No uses palos ni equivalencias de otros tarots.'
-  if (tradition === 'symbolon') return 'Symbolon explora personajes interiores. Los personajes de una escena no son cartas adicionales. Conecta el dibujo y sus signos con el problema, el camino o la posible integración. Son puntos de vista, no sucesos futuros ni diagnósticos. Evita palos, inversiones y arcanos de tarot.'
+  if (tradition === 'kier') return 'Egipcio de Kier. Use los signos de esta lámina y su sentido en la orientación indicada. Arriba se encuentra el plano espiritual, en medio el mental y abajo el físico. Una inversión cambia la lectura, no el dibujo ni el nombre de los planos. No uses palos ni equivalencias de otros tarots.'
+  if (tradition === 'symbolon') return 'Symbolon explora personajes interiores. Los personajes de una escena no son cartas adicionales. Conecte el dibujo y sus signos con el problema, el camino o la posible integración. Son puntos de vista, no sucesos futuros ni diagnósticos. Evite palos, inversiones y arcanos de tarot.'
   return ''
 }

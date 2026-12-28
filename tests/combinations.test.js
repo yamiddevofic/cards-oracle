@@ -91,7 +91,7 @@ test('Al cambiar el orden de una pareja se distingue su recorrido y se conserva 
 })
 
 test('Las parejas que Waite condiciona al orden solo aplican en ese orden y al derecho', () => {
-  for (const [x, y, theme] of [[74, 59, /al acostarte/], [75, 47, /rivalidad/]]) {
+  for (const [x, y, theme] of [[74, 59, /al acostarse/], [75, 47, /rivalidad/]]) {
     const rule = documented(tarot(x, y))
     assert.ok(rule.ordered)
     assert.match(rule.source, /Waite/)

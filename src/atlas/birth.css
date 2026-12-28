@@ -1,0 +1,47 @@
+/* A date of birth and what comes out of it. The same pieces are used in the
+   profile, in the numerology and in the astrology. */
+.birth-date { width: min(100%, 440px); margin-inline: auto }
+.birth-parts { display: grid; grid-template-columns: 1fr 1.7fr 1.2fr; gap: 12px }
+.birth-parts label { display: grid; gap: 7px; min-width: 0 }
+.birth-parts span { color: var(--muted); font-size: .875rem; font-weight: 600; text-align: center }
+.dialog-body .birth-parts :is(input, select) { appearance: none; width: 100%; min-height: 58px; padding: 0 10px; border-radius: 16px; background: var(--raised); box-shadow: inset 0 0 0 1px #ffffff2e; font-size: 1.1875rem; font-weight: 600; text-align: center; text-align-last: center; transition: background-color .18s, box-shadow .18s }
+.dialog-body .birth-parts :is(input, select):hover { background: var(--high) }
+.dialog-body .birth-parts :is(input, select):focus-visible { outline: 2px solid var(--accent); outline-offset: 1px }
+.birth-parts [data-empty] { color: #a8958f }
+.birth-said { min-height: 1.6em; margin-top: 12px; text-align: center; color: var(--accent); font-weight: 600 }
+.birth-said[data-warn] { color: var(--warn) }
+
+.birth-sheet { display: grid; gap: 26px }
+.birth-sheet h3 { margin-bottom: 12px; font-size: 1.0625rem }
+.birth-sheet > section > .meta { margin-top: 10px }
+.birth-top { display: grid; grid-template-columns: 1fr 1.6fr; gap: 12px }
+.birth-box { display: flex; align-items: center; gap: 14px; min-width: 0; min-height: 78px; padding: 12px 16px; border-radius: var(--radius); background: var(--raised); text-align: left }
+.birth-box > span:last-of-type { min-width: 0; line-height: 1.3 }
+.birth-box strong { display: block; font-size: 1.125rem; line-height: 1.25 }
+.birth-box small { display: block; color: var(--muted); font-size: .875rem }
+button.birth-box { justify-content: flex-start; width: 100% }
+button.birth-box:hover { background: var(--high) }
+button.birth-box > svg { margin-left: auto; color: var(--muted) }
+.birth-cards { display: grid; grid-template-columns: repeat(auto-fit, minmax(210px, 1fr)); gap: 12px }
+.birth-card { display: flex; gap: 14px; padding: 14px; border-radius: var(--radius); background: var(--raised) }
+.birth-card img { width: 58px; height: 100px; object-fit: cover; border-radius: 6px; box-shadow: 0 4px 12px #0007 }
+.birth-card small { color: var(--accent); font-size: .8125rem; font-weight: 600 }
+.birth-card strong { display: block; margin: 2px 0 6px; line-height: 1.25 }
+.birth-card p { font-size: .9375rem; line-height: 1.45 }
+
+/* The five numbers, in the order of the date. */
+.five { display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); gap: 10px }
+.five button { flex-direction: column; gap: 6px; padding: 14px 4px 12px; border-radius: var(--radius); background: var(--raised); transition: background-color .18s, box-shadow .18s }
+.five button:hover { background: var(--high) }
+.five button[aria-pressed=true] { background: var(--high); box-shadow: inset 0 0 0 2px var(--accent) }
+.five b { font-size: 1.75rem; line-height: 1; color: var(--accent); font-variant-numeric: tabular-nums }
+.five span { font-size: .875rem; font-weight: 600 }
+@media (max-width: 520px) {
+  .birth-parts { gap: 8px }
+  .birth-top { grid-template-columns: minmax(0, 1fr) }
+  .birth-box { min-height: 66px }
+  .five { gap: 6px }
+  .five button { padding-inline: 2px }
+  .five b { font-size: 1.5rem }
+  .five span { font-size: .75rem }
+}

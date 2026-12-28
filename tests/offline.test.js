@@ -1,20 +1,21 @@
 import test from 'node:test'
 import assert from 'node:assert/strict'
 import { existsSync } from 'node:fs'
+import { storyPictures } from '../src/lore/deckStories.js'
 import { tableFiles, builtFiles } from '../src/offline/files.js'
 import { backs } from '../src/reading/backs.js'
-import { needsInternet, chat, listModels, verifyOpenRouterKey, embedLocal } from '../src/reading/providers.js'
+import { needsInternet, chat, listModels, verifyKey, embedLocal } from '../src/reading/providers.js'
 import { howMany } from '../src/reading/spreads.js'
 
 test('La copia incluye las imágenes y reversos de todos los mazos, sin rutas externas ni de usuario', () => {
   const files = tableFiles()
-  assert.equal(files.length, 596)
+  assert.equal(files.length, 605 + storyPictures.length)
   assert.equal(new Set(files).size, files.length)
-  assert.equal(files.filter(f => f.startsWith('/images/')).length, 592)
+  assert.equal(files.filter(f => f.startsWith('/images/')).length, 596 + storyPictures.length)
   assert.equal(files.filter(f => f === backs.oraculo).length, 1)
   assert.ok(Object.values(backs).every(url => files.includes(url)))
   for (const file of files) {
-    assert.match(file, /^\/(?:images\/|favicon\.svg$|mesa-roja(?:-vertical)?\.webp$|index\.html$)/)
+    assert.match(file, /^\/(?:images\/|favicon\.svg$|(?:favicon-96|apple-touch-icon|icon-192|icon-512)\.png$|site\.webmanifest$|mesa-roja(?:-vertical)?\.webp$|index\.html$)/)
     assert.ok(existsSync(new URL('..' + (file === '/index.html' ? file : '/public' + file), import.meta.url)), file)
   }
 })
@@ -48,7 +49,7 @@ test('Sin red se bloquean el chat, el catálogo y las pruebas de nube. Se permit
   const cloud = { ...local, model:'qwen:cloud' }
   assert.ok(needsInternet(router) && needsInternet(cloud))
   assert.ok(!needsInternet(local))
-  for (const request of [chat(router, []), listModels('openrouter'), verifyOpenRouterKey(router), chat(cloud, [])])
+  for (const request of [chat(router, []), listModels('openrouter'), verifyKey(router), chat(cloud, [])])
     await assert.rejects(request, /internet/)
   assert.deepEqual(calls, [])
   assert.equal(await chat(local, []), 'respuesta')

@@ -19,18 +19,16 @@ async function read(path, signal) {
 async function applicationFiles(signal) {
   if (!import.meta.env.DEV) return builtFiles(await (await read('/oraculo-assets.json', signal)).json())
   // Vite dev has no manifest. Include its actual versioned modules, including
-  // the lazy WebGL renderer and fonts that might not be visible yet.
-  await import('../reading/renderer')
-  await Promise.all(['500 20px "Cormorant Garamond"', '600 20px "Cormorant Garamond"',
-    '400 14px Inter', '500 14px Inter', '600 14px Inter'].map(font => document.fonts.load(font)))
+  // the lazy WebGL scenes and the font, that might not be visible yet.
+  await Promise.all([import('../scene/engine'), import('../landing/landing'), document.fonts.load('400 16px "Plus Jakarta Sans Variable"')])
   const files = new Map()
   for (const entry of performance.getEntriesByType('resource')) {
     const { origin, pathname, search } = new URL(entry.name)
-    if (origin !== location.origin || !/^\/(?:src\/|node_modules\/(?:\.vite\/|@fontsource\/|vite\/dist\/client\/env\.mjs$)|@vite\/client$|@react-refresh$)/.test(pathname)) continue
+    if (origin !== location.origin || !/^\/(?:src\/|node_modules\/(?:\.vite\/|@fontsource-variable\/|vite\/dist\/client\/env\.mjs$)|@vite\/client$|@react-refresh$)/.test(pathname)) continue
     if (!['script','link','css'].includes(entry.initiatorType) || !/^(?:\?import(?:&t=\d+)?|\?(?:v|t)=[a-z0-9.-]+)?$/i.test(search)) continue
     files.set(pathname, pathname + search)
   }
-  if (!files.has('/src/main.jsx') || !files.has('/src/reading/renderer.js')) throw new Error('Faltan módulos')
+  if (!files.has('/src/main.jsx') || !files.has('/src/scene/engine.js')) throw new Error('Faltan módulos')
   return [...files.values()]
 }
 

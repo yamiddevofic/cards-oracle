@@ -3,7 +3,9 @@ import { Expand, RotateCw, X } from 'lucide-react'
 import { aspects, correspondence, domains, kierSources, levels, symbolonSources, variation } from './guides'
 import { face } from './decks'
 import PersonalNote from './PersonalNote'
-import './deckGuide.css'
+import { planetNamed } from '../lore/planets'
+import Correspondences from '../atlas/Correspondences'
+import { Tabs } from '../shell/Dialog'
 
 function Corners({ card, choose, level }) {
   const { actors } = card.guide
@@ -38,16 +40,16 @@ function Illustration({ card, level, choose, flip }) {
         </>}
     </div>
     <div className="guide-controls">
-      <button type="button" onClick={() => zoom.current.showModal()} aria-label="Ampliar imagen"><Expand size={15}/>Ampliar</button>
-      {flip && <button onClick={flip}><RotateCw size={15}/>Ver {inverted ? 'al derecho' : 'invertida'}</button>}
+      <button type="button" className="chip" onClick={() => zoom.current.showModal()} aria-label="Ampliar imagen"><Expand size={15}/>Ampliar</button>
+      {flip && <button type="button" className="chip" onClick={flip}><RotateCw size={15}/>Ver {inverted ? 'al derecho' : 'invertida'}</button>}
     </div>
     <dialog ref={zoom} className="print-zoom" aria-label={'Ampliación de ' + guide.title}
       onClick={e => { if (e.target === e.currentTarget) zoom.current.close() }}>
-      <button className="icon close" aria-label="Cerrar ampliación" onClick={() => zoom.current.close()}><X/></button>
+      <button type="button" className="icon close" aria-label="Cerrar ampliación" onClick={() => zoom.current.close()}><X size={19}/></button>
       <button className="zoom-card" aria-label="Reducir imagen" onClick={() => zoom.current.close()}>
         <img src={image} alt={guide.title} className={inverted && !straight ? 'inverse' : ''}/>
       </button>
-      {inverted && <button className="upright-print" onClick={() => straighten(!straight)}>
+      {inverted && <button className="chip upright-print" onClick={() => straighten(!straight)}>
         <RotateCw size={15}/>{straight ? 'Mostrar como salió' : 'Enderezar solo la imagen'}
       </button>}
     </dialog>
@@ -57,7 +59,7 @@ function Illustration({ card, level, choose, flip }) {
 function Planes({ guide, inverted, level, choose }) {
   const id = useId()
   return <div className="planes">
-    {inverted && <p className="guide-aside">La lámina está invertida. Su plano superior se ve abajo.</p>}
+    {inverted && <p className="meta">La lámina está invertida. Su plano superior se ve abajo.</p>}
     {guide.planes.map(({ sign, reading }, i) => <div key={sign} className="plane">
       <button type="button" aria-expanded={level === i} aria-controls={id + i} onClick={() => choose(i)}>
         <svg aria-hidden="true" viewBox="0 0 20 32" width="19" height="30">
@@ -81,9 +83,10 @@ function Scene({ guide, level, choose }) {
           <b>{actor.role}</b><span>{actor.sign} · {actor.planet}</span>
         </button>
         <p>{actor.value}</p>
+        {level === i && <p className="actor-planet"><strong>{actor.planet}. </strong>{planetNamed(actor.planet)?.about}</p>}
       </div>)}
     </div>
-    <p className="guide-aside">Toca un personaje para localizar su signo y su planeta en la carta.</p>
+    <p className="meta">Toque un personaje para ver en la carta dónde están su signo y su planeta, y qué significa ese planeta.</p>
     <p>{guide.scene}</p>
     <p>{guide.symbol}</p>
   </>
@@ -118,7 +121,8 @@ function GuideSources({ card }) {
   </div>
 }
 
-export default function DeckGuide({ card, cards, index, library, context, flip }) {
+// `titled` is for a panel that already has the name of the card at the top.
+export default function DeckGuide({ titled, card, cards, index, library, context, summary, flip }) {
   const [tab, select] = useState('image')
   const { guide, number, inverted } = card
   const kier = card.tradition === 'kier'
@@ -139,13 +143,12 @@ export default function DeckGuide({ card, cards, index, library, context, flip }
       <div className="guide-heading">
         <small>{kier ? 'Kier · ' + (number <= 22 ? 'Mayor' : 'Menor') : 'Symbolon'} {number}
           {kier && (inverted ? ' · Invertida' : ' · Al derecho')}</small>
-        <h2>{guide.title}</h2>
+        {!titled && <h3>{guide.title}</h3>}
         <span>{kier ? guide.principle : guide.actors.map(a => a.sign).join(' · ')}</span>
       </div>
-      <p className="guide-lead">{kier ? face(card).meaning : guide.theme}</p>
-      <div className="guide-tabs" role="group" aria-label="Detalle de la carta">
-        {options.map(([id, name]) => <button key={id} aria-pressed={tab === id} onClick={() => select(id)}>{name}</button>)}
-      </div>
+      <p className="lead">{kier ? face(card).meaning : guide.theme}</p>
+      {summary}
+      <Tabs label="Detalle de la carta" options={options} value={tab} change={select}/>
       {tab === 'image' && (kier ? <Planes {...{ guide, level, inverted, choose }}/> : <Scene {...{ guide, level, choose }}/>)}
       {tab === 'meaning' && <div className="guide-views">
         {(kier ? [guide.upright, guide.reversed] : guide.views).map((view, i) =>
@@ -155,6 +158,7 @@ export default function DeckGuide({ card, cards, index, library, context, flip }
       </div>}
       {tab === 'sources' && <GuideSources card={card}/>}
       {context && <div hidden={tab !== 'group'}>{context}</div>}
+      <Correspondences card={card}/>
       <PersonalNote key={Boolean(inverted)} cards={cards} indices={[index]} library={library}/>
     </div>
   </div>

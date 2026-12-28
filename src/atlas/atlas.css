@@ -1,0 +1,138 @@
+/* Astrology, numerology and the Hebrew letters. One hue for each element. */
+[data-element=fuego] { --hue: #ff9a6b; --deep: #54201a }
+[data-element=tierra] { --hue: #b9d28a; --deep: #2c3420 }
+[data-element=aire] { --hue: #f3dc8c; --deep: #433522 }
+[data-element=agua] { --hue: #8fc7e8; --deep: #1c3142 }
+.glyph-disc { flex: none; display: grid; place-items: center; width: var(--size); height: var(--size); border-radius: 50%; background: var(--deep); box-shadow: inset 0 0 0 1.5px var(--hue); color: var(--hue); font: 400 calc(var(--size) * .56)/1 "Noto Sans Symbols 2", "Segoe UI Symbol", "Apple Symbols", "DejaVu Sans", sans-serif }
+.constellation { display: block; width: 100%; height: auto }
+.constellation polyline { fill: none; stroke: var(--hue); stroke-width: 1; stroke-opacity: .42; stroke-linejoin: round }
+.constellation circle { fill: #fffaf0 }
+.constellation .halo { fill: var(--hue); opacity: .2; animation: twinkle 4.5s ease-in-out calc(var(--turn) * -.9s) infinite }
+@keyframes twinkle { 50% { opacity: .42 } }
+
+.zodiac { display: grid; grid-template-columns: repeat(auto-fill, minmax(196px, 1fr)); gap: 14px }
+.zodiac > button { flex-direction: column; align-items: stretch; gap: 8px; padding: 12px 14px 15px; border-radius: var(--radius); background: radial-gradient(120% 90% at 50% 0, var(--deep), var(--raised) 78%); text-align: left; line-height: 1.3; transition: translate .22s var(--ease), box-shadow .22s }
+.zodiac > button:hover { translate: 0 -3px; box-shadow: inset 0 0 0 1.5px var(--hue) }
+.zodiac-name { display: flex; align-items: center; gap: 11px }
+.zodiac-name strong { display: block; font-size: 1.125rem; line-height: 1.2 }
+.zodiac small { font-size: .8125rem }
+
+.zodiac.planets { grid-template-columns: repeat(auto-fill, minmax(250px, 1fr)); margin-bottom: 18px }
+.zodiac.planets > button { gap: 11px; padding-block: 16px; font-size: .9375rem; font-weight: 400; line-height: 1.45 }
+.planet-hero { display: flex; align-items: center; gap: 24px; padding: 24px 28px; border-radius: var(--radius); background: radial-gradient(70% 150% at 14% 50%, var(--deep), #140a12) }
+.planet-hero h3 { font-size: 1.875rem !important }
+.planet-hero p { margin-top: 6px; font-size: 1.0625rem }
+.lore-page .facts .chips { margin-top: 10px }
+.lore-page .facts .chip { margin-top: 0; padding-left: 7px; background: var(--high) }
+
+.lore-page > * + * { margin-top: 28px }
+.lore-page h3, .letter-group h3, .atlas h3 { font-size: 1.125rem }
+.lore-page section > h3 + *, .lore-page .lore-columns h3 + * { margin-top: 10px }
+.sign-hero { display: grid; grid-template-columns: minmax(0, 1.25fr) minmax(0, 1fr); align-items: center; gap: 20px; padding: 14px 26px; border-radius: var(--radius); background: radial-gradient(90% 130% at 24% 40%, var(--deep), #140a12 90%) }
+.sign-hero .constellation { max-height: 230px }
+.sign-hero > div > * + * { margin-top: 8px }
+.sign-hero h3, .letter-hero h3, .number-hero h3 { font-size: 1.875rem }
+.sign-hero p, .letter-hero p { font-size: 1.0625rem }
+.sign-hero span:not(.glyph-disc), .letter-hero span { display: block; color: var(--muted); font-size: .9375rem }
+.lore-columns { display: grid; grid-template-columns: minmax(0, 1.55fr) minmax(0, 1fr); gap: 32px; align-items: start }
+.lore-columns.even { grid-template-columns: repeat(2, minmax(0, 1fr)) }
+.lore-columns > div:not(.facts) > * + * { margin-top: 18px }
+.lore-columns .chip { margin-top: 18px }
+.traits { margin: 0 }
+.traits > div { padding: 13px 0; border-top: 1px solid var(--line) }
+.traits > div:first-child { padding-top: 0; border-top: 0 }
+.traits dt { color: var(--hue, var(--accent)); font-size: .9375rem; font-weight: 700 }
+.traits dd { margin: 3px 0 0; line-height: 1.55 }
+.facts { display: grid; gap: 10px }
+.facts > div { padding: 14px 16px; border-radius: var(--small); background: var(--raised) }
+.facts b { font-size: 1.0625rem }
+.facts bdi { font-size: 1.25em }
+.facts small { display: block }
+.facts p { margin-top: 5px; font-size: .9375rem; line-height: 1.45 }
+.facts .text-button { min-height: 40px; margin: 4px 0 -8px -10px; color: var(--accent) }
+.lore-cards { display: flex; flex-wrap: wrap; gap: 18px; margin-top: 16px }
+.lore-cards figure { width: 112px; text-align: center }
+.lore-cards img { width: 100%; height: 190px; object-fit: contain }
+.lore-cards figcaption { margin-top: 8px; font-size: .9375rem; line-height: 1.25 }
+.lore-cards small { display: block; margin-top: 3px }
+.lore-cards + .meta { margin-top: 14px }
+
+.my-sign { display: grid; gap: 24px; justify-items: center; padding: 10px 0 }
+.my-sign > .lead { max-width: 46ch; text-align: center }
+.my-sign-result { width: min(100%, 520px); display: grid; justify-items: center; gap: 12px; padding: 18px 24px 26px; border-radius: 24px; text-align: center; background: radial-gradient(100% 80% at 50% 12%, var(--deep), #140a12); animation: step .45s var(--ease) }
+.my-sign-result .constellation { max-width: 330px }
+.my-sign-result h3 { font-size: 1.875rem }
+.my-sign-result .note { text-align: left }
+.my-sign-result .chips { justify-content: center; margin-top: 6px }
+
+.numerology { display: grid; gap: 22px; max-width: 700px; margin-inline: auto }
+.numerology-date { display: grid; gap: 18px; justify-items: center; padding-top: 6px }
+.numerology-date .lead { max-width: 42ch; text-align: center }
+.numerology > .chip { justify-self: start }
+.in-place { margin-top: 14px; padding: 18px 20px; border-radius: var(--radius); background: var(--raised) }
+.numerology .in-place { margin-top: 0 }
+.in-place > * + * { margin-top: 10px }
+.in-place-title { display: flex; flex-wrap: wrap; align-items: baseline; justify-content: space-between; gap: 2px 14px }
+.in-place-title strong { font-size: 1.25rem; color: var(--accent) }
+.in-place-title span, .sum { color: var(--muted); font-size: .875rem }
+.in-place-text { font-size: 1.125rem; line-height: 1.5 !important }
+.sum { font-variant-numeric: tabular-nums; overflow-wrap: anywhere }
+.in-place .text-button { margin: 6px 0 -8px -10px; color: var(--accent) }
+.save-birth { display: flex; flex-wrap: wrap; align-items: end; gap: 10px }
+.save-birth label { flex: 1 1 220px; display: grid; gap: 7px }
+.save-birth label span { color: var(--muted); font-size: .875rem; font-weight: 600 }
+.dialog-body .save-birth > * { margin-top: 0 }
+.number-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(280px, 1fr)); gap: 12px }
+.number-grid button { justify-content: flex-start; gap: 18px; min-height: 96px; padding: 14px 18px; border-radius: var(--radius); background: var(--raised); text-align: left; line-height: 1.35 }
+.number-grid button:hover { background: var(--high) }
+.number-grid b, .number-hero > b { flex: none; width: 1.3em; color: var(--accent); font-size: 2.25rem; line-height: 1; text-align: center; font-variant-numeric: tabular-nums }
+.number-grid strong { display: block }
+.number-hero { display: flex; align-items: center; gap: 22px; padding: 22px 26px; border-radius: var(--radius); background: var(--raised) }
+.number-hero > b { font-size: 4.5rem }
+.number-hero p { margin-top: 8px }
+
+.alphabet { display: grid; grid-template-columns: repeat(auto-fill, minmax(132px, 1fr)); gap: 12px; margin-top: 14px }
+.alphabet button { flex-direction: column; gap: 3px; min-height: 142px; padding: 12px 8px 14px; border-radius: var(--radius); background: var(--raised); line-height: 1.3 }
+.alphabet button:hover { background: var(--high) }
+.alphabet bdi, .letter-hero > bdi { font-family: "Noto Serif Hebrew", "SBL Hebrew", "Times New Roman", serif; line-height: 1.25; color: var(--accent) }
+.alphabet bdi { font-size: 2.75rem }
+.alphabet small { text-align: center }
+.dialog-body .letter-group { margin-top: 30px }
+.letter-group .meta { margin-top: 6px; max-width: 76ch }
+.letter-hero { display: flex; align-items: center; gap: 28px; padding: 10px 30px 18px; border-radius: var(--radius); background: radial-gradient(70% 140% at 14% 50%, #54301c, var(--raised)) }
+.letter-hero > bdi { min-width: 1.1em; font-size: 7.5rem; text-align: center }
+.letter-hero > div > * + * { margin-top: 5px }
+.pager { display: flex; justify-content: space-between; padding-top: 12px; border-top: 1px solid var(--line) }
+
+.card-lore { margin-top: 20px; padding-top: 18px; border-top: 1px solid var(--line) }
+.card-lore h3 { font-size: 1.0625rem }
+.card-lore-list { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; margin: 12px 0 10px }
+.card-lore .chip:has(.glyph-disc) { padding-left: 7px }
+.card-lore bdi { color: var(--accent); font-size: 1.375rem; line-height: 1 }
+.tag { padding: 5px 13px; border-radius: 20px; box-shadow: inset 0 0 0 1px var(--line); color: var(--muted); font-size: .9375rem }
+
+@media (max-width: 760px) {
+  .planet-hero { gap: 18px; padding: 18px }
+  .planet-hero .glyph-disc { --size: 76px !important }
+  .zodiac:not(.planets) { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 10px }
+  .zodiac > button { padding: 8px 11px 13px }
+  .zodiac-name { gap: 8px }
+  .zodiac-name strong { font-size: 1rem }
+  .zodiac-name .glyph-disc { --size: 30px !important }
+  .sign-hero { grid-template-columns: minmax(0, 1fr); gap: 6px; padding: 10px 18px 20px; text-align: center }
+  .sign-hero > div { display: grid; justify-items: center }
+  .lore-columns, .lore-columns.even { grid-template-columns: minmax(0, 1fr); gap: 24px }
+  .number-grid { grid-template-columns: minmax(0, 1fr) }
+  .number-hero { padding: 18px 16px; gap: 14px }
+  .number-hero > b { font-size: 3.25rem }
+  .letter-hero { gap: 18px; padding: 6px 18px 16px }
+  .letter-hero > bdi { font-size: 5.25rem }
+  .alphabet { grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 9px }
+  .alphabet button { min-height: 128px; padding-inline: 5px }
+  .lore-cards { gap: 14px }
+  .lore-cards figure { width: calc(50% - 7px); max-width: 130px }
+}
+@media (max-width: 350px) {
+  .zodiac-name strong { font-size: .875rem }
+  .zodiac > button { padding-inline: 9px }
+}

@@ -1,27 +1,12 @@
 import { useMemo, useEffect, useLayoutEffect, useRef, useState } from 'react'
-import { fan, selection, stacked, grid, ratio } from './layout'
+import { selection, stacked, grid, heldSize, ratio } from './layout'
 import { poseAt, raisedPose, restingPose, transition } from './tableMotion'
-import { backStyle } from './backs'
-import { preview } from './artwork'
+import { useLayer, useSceneStatus, useStage } from '../scene/useStage'
+import { useReducedMotion, useSize } from '../scene/measure'
+import Flat from '../scene/Flat'
+import { follow } from '../scene/physics'
 
-const preference = '(prefers-reduced-motion: reduce)'
-const transform = ({ x, y, a }) => 'translate(' + x + 'px,' + y + 'px) translate(-50%,-50%) rotate(' + a + 'rad)'
-
-// Only paint the CSS fallback while the GPU is unavailable. Keep the actual
-// buttons anchored independently, so the lift never moves the user's target.
-function drawFallback(node, items, back) {
-  const layers = node.children
-  items.forEach((pose, i) => {
-    const { size, flip, inverted, url, opacity, z } = pose
-    const style = layers[i].style
-    style.width = size + 'px'
-    style.height = size * ratio + 'px'
-    style.zIndex = z
-    style.opacity = opacity
-    style.transform = transform(pose) + ' scaleX(' + Math.abs(Math.cos(flip * Math.PI)) + ') rotate(' + (inverted ? 180 : 0) + 'deg)'
-    style.background = url === back ? '' : 'url("' + (size <= 140 ? preview(url) : url) + '") center / 100% 100% no-repeat'
-  })
-}
+const place = ({ x, y, a }) => 'translate(' + x + 'px,' + y + 'px) translate(-50%,-50%) rotate(' + a + 'rad)'
 
 function navigate(e) {
   if (!['ArrowLeft', 'ArrowRight', 'ArrowDown', 'ArrowUp', 'Home', 'End'].includes(e.key)) return
@@ -34,24 +19,27 @@ function navigate(e) {
   buttons[next]?.focus()
 }
 
-export default function Table({ gathering, back, stage, spread, deck, picked, revealed, select, inspect, onSettled }) {
+export default function Table({ back, stage, spread, deck, picked, revealed, select, inspect, onSettled, onPoint, held }) {
   const container = useRef(null)
-  const canvas = useRef(null)
-  const layers = useRef(null)
-  const engine = useRef(null)
+  const flat = useRef(null)
   const tracks = useRef(new Map())
   const origin = useRef(null)
   const touch = useRef(null)
+  const lift = useRef(new Map())
+  const glass = useRef({ zoom: { value: 1, speed: 0 }, x: { value: 0, speed: 0 }, y: { value: 0, speed: 0 } })
   const [hover, setHover] = useState(null)
-  const [reduced, setReduced] = useState(() => matchMedia(preference).matches)
-  const [[width, height], resize] = useState([0, 0])
+  const scene = useStage()
+  const status = useSceneStatus(scene)
+  const reduced = useReducedMotion()
+  const [width, height] = useSize(container)
   const picking = stage === 'pick'
   const reading = stage === 'read'
-  const blocked = gathering || !!onSettled
-  const { cards, seats } = useMemo(() => {
+  const blocked = !!onSettled
+  const { cards, seats, arc } = useMemo(() => {
     const cards = reading ? picked : [...picked, ...deck.filter(c => !picked.includes(c))]
     if (!width || !height) return { cards, seats: [] }
-    const { arc, stack } = picking ? selection(width, height, deck.length) : { arc: fan(width, height, deck.length) }
+    const { offsetLeft, offsetParent } = container.current
+    const { arc, stack } = reading ? {} : selection(width, height, deck.length, 2 * offsetLeft + width - (offsetParent?.clientWidth ?? width))
     const layout = reading ? grid(width, height, spread.points, !spread.source) : []
     const seats = cards.map((card, i) => {
       if (reading) return restingPose(layout[i], card, 'read', i, back, revealed.includes(i))
@@ -59,23 +47,8 @@ export default function Table({ gathering, back, stage, spread, deck, picked, re
       const index = deck.indexOf(card)
       return restingPose(arc[index], card, 'fan', index, back, false)
     })
-    return { cards, seats }
-  }, [deck, picked, reading, picking, width, height, spread, back, revealed])
-
-  useLayoutEffect(() => {
-    const node = container.current
-    const measure = () => resize([node.clientWidth, node.clientHeight])
-    measure()
-    const observer = new ResizeObserver(measure)
-    observer.observe(node)
-    const media = matchMedia(preference)
-    const update = () => setReduced(media.matches)
-    media.addEventListener('change', update)
-    return () => {
-      observer.disconnect()
-      media.removeEventListener('change', update)
-    }
-  }, [])
+    return { cards, seats, arc }
+  }, [deck, picked, reading, width, height, spread, back, revealed])
 
   useEffect(() => {
     const node = container.current
@@ -93,104 +66,99 @@ export default function Table({ gathering, back, stage, spread, deck, picked, re
     return () => node.removeEventListener('touchend', tap)
   }, [])
 
-  useEffect(() => {
-    let active = true
-    const items = () => Array.from(tracks.current.values(), track => track.pose)
-    function fallback() {
-      if (!active) return
-      engine.current?.dispose()
-      engine.current = null
-      canvas.current.classList.remove('ready')
-      drawFallback(layers.current, items(), back)
-    }
-    import('./renderer').then(({ createTable }) => {
-      if (!active) return
-      engine.current = createTable(canvas.current, fallback, 64)
-      if (tracks.current.size) engine.current?.draw(items(), container.current.clientWidth, container.current.clientHeight)
-    }).catch(fallback)
-    return () => {
-      active = false
-      engine.current?.dispose()
-      engine.current = null
-    }
-  }, [back])
-
   useLayoutEffect(() => {
     if (!seats.length) return
     const now = performance.now()
     const node = container.current
-    if (width !== node.clientWidth || height !== node.clientHeight) {
-      resize([node.clientWidth, node.clientHeight])
-      return
-    }
-    // Switching from choosing to reading can change the height of the header.
-    // Translate the old stack into the new table's coordinates before dealing.
-    const rect = node.getBoundingClientRect()
+    // Choosing and reading can use a different box. Translate the old stack
+    // into the new table's coordinates before dealing.
     const previous = origin.current
-    const dx = previous && previous.stage !== stage ? previous.left - rect.left : 0
-    const dy = previous && previous.stage !== stage ? previous.top - rect.top : 0
-    origin.current = { stage, left: rect.left, top: rect.top }
+    const moved = previous && previous.stage !== stage
+    const dx = moved ? previous.left - node.offsetLeft : 0
+    const dy = moved ? previous.top - node.offsetTop : 0
+    origin.current = { stage, left: node.offsetLeft, top: node.offsetTop }
     const next = new Map()
     seats.forEach((seat, i) => {
       let target = seat
-      if (gathering) {
-        target = { ...seat, zone: 'stack', x: width / 2, y: height / 2, a: 0 }
-      } else if (picking && onSettled && seat.zone === 'fan') {
-        target = { ...seat, zone: 'away', x: width / 2, y: height - seat.size * 0.5, a: 0, opacity: 0 }
-      } else if (!blocked && seat.zone !== 'dealt' && hover === seat.id) {
-        target = raisedPose(seat, stage === 'setup', reduced)
-      }
+      if (picking && onSettled && seat.zone === 'fan') {
+        target = { ...seat, zone: 'away', x: arc[0].x, y: height + seat.size * 2.2, a: 0.2, tilt: 0 }
+      } else if (!blocked && seat.zone !== 'dealt' && hover === seat.id) target = raisedPose(seat, reduced)
       const index = seat.zone === 'fan' ? seat.z : i
       next.set(seat.id, transition(tracks.current.get(seat.id), target, now, {
-        width, height, reduced, index, count: reading ? picked.length : deck.length, dx, dy,
+        width, height, reduced, index, count: reading ? picked.length : deck.length, dx, dy, path: arc,
       }))
     })
     tracks.current = next
-    let frame
-    function tick(time) {
-      let moving = false
-      const items = []
-      for (const track of next.values()) {
-        track.pose = poseAt(track, time, back)
-        if (track.pose !== track.to) moving = true
-        items.push(track.pose)
-      }
-      if (!canvas.current.classList.contains('ready')) drawFallback(layers.current, items, back)
-      engine.current?.draw(items, width, height)
-      if (moving) frame = requestAnimationFrame(tick)
-      else onSettled?.()
-    }
-    tick(now)
-    return () => cancelAnimationFrame(frame)
-  }, [back, seats, width, height, stage, hover, reduced, picking, reading, gathering, blocked, onSettled, deck.length, picked.length])
+    // A change of reduced motion or size re-registers the layer below.
+  }, [seats, arc, width, height, stage, hover, reduced, picking, reading, blocked, onSettled, deck.length, picked.length])
 
-  return <div className={'table ' + stage}
-    ref={container} style={{ '--back': backStyle(back) }} onKeyDown={navigate}>
-    <canvas ref={canvas} aria-hidden="true" />
-    <div ref={layers} className="flat-cards" aria-hidden="true">
-      {cards.map(c => <i key={c.number}/>)}
-    </div>
+  useLayer('cards', container, (now, dt) => {
+    let moving = false
+    const items = []
+    for (const track of tracks.current.values()) {
+      track.pose = poseAt(track, now, back)
+      if (track.pose !== track.to) moving = true
+      items.push({ ...track.pose })
+    }
+    // Shade each strip of the ribbon under the card that covers it.
+    const ribbon = items.filter(pose => pose.zone === 'fan').sort((a, b) => a.z - b.z)
+    ribbon.forEach((pose, i) => { pose.order = -i; if (Math.abs(ribbon[i + 1]?.y - pose.y) < pose.size * 0.8) pose.cover = ribbon[i + 1] })
+    // The card being studied is held up to the reader, in the part of the
+    // screen that the panel leaves free. The others stay put.
+    const { area, lens } = scene
+    const { zoom, x, y } = glass.current
+    for (const [key, state] of Object.entries(glass.current)) {
+      if (reduced) Object.assign(state, { value: lens[key], speed: 0 })
+      else if (dt && follow(state, lens[key], dt, 11, key === 'zoom' ? 0.001 : 0.1)) moving = true
+      else if (state.value !== lens[key]) moving = true
+    }
+    const base = heldSize(area)
+    // The larger print is requested once, not at every step of the way.
+    const focus = { x: area.x + x.value, y: area.y + y.value, size: base * zoom.value, zoom: zoom.value, detail: base * (lens.zoom > 1 ? 3 : 1) }
+    for (const pose of items) {
+      const goal = held === pose.id ? 1 : 0
+      const state = lift.current.get(pose.id) || { value: 0, speed: 0 }
+      if (!goal && !state.value) continue
+      lift.current.set(pose.id, state)
+      if (reduced || !dt) { if (reduced) state.value = goal }
+      else if (follow(state, goal, dt, 6.5)) moving = true
+      if (reduced && state.value !== goal) moving = true
+      if (!dt && state.value !== goal) moving = true
+      pose.face = Math.min(1, Math.max(0, state.value))
+      pose.focus = focus
+    }
+    if (status === 'off') flat.current?.(items)
+    if (!moving && seats.length) onSettled?.()
+    return { items, moving }
+  }, [seats, hover, reduced, stage, blocked, onSettled, status, held, back])
+
+  return <div className={'board table ' + stage} ref={container} onKeyDown={navigate}>
+    {status === 'off' && <Flat count={cards.length} drawing={flat}/>}
     {seats.map((seat, i) => {
       const c = cards[i]
       const dealt = seat.zone === 'dealt'
       const label = reading ? (i + 1) + '. ' + spread.positions[i] + (seat.flip ? ' · ' + c.title + (c.inverted ? ' invertida' : '') : '')
         : dealt ? 'Carta elegida ' + (i + 1) : 'Carta del abanico ' + (seat.z + 1)
-      return <button key={c.number} type="button" className="piece" aria-label={label}
-        style={{ width: seat.size, height: seat.size * ratio, transform: transform(seat), zIndex: seat.z }}
+      const point = active => {
+        setHover(active ? c.number : null)
+        onPoint?.(active && reading ? i : null)
+      }
+      return <button key={c.number} type="button" className="piece" aria-label={label} title={reading ? spread.positions[i] : undefined}
+        style={{ width: seat.size, height: seat.size * ratio, transform: place(seat), zIndex: seat.z }}
         data-raised={!blocked && hover === c.number || undefined}
-        disabled={stage === 'setup' || blocked || dealt}
-        onPointerEnter={e => { if (!blocked && !dealt && e.pointerType !== 'touch') setHover(c.number) }}
-        onPointerLeave={() => setHover(null)}
+        disabled={blocked || dealt}
+        onPointerEnter={e => { if (!blocked && !dealt && e.pointerType !== 'touch') point(true) }}
+        onPointerLeave={() => point(false)}
         onPointerDown={e => {
           if (e.pointerType !== 'touch' || e.currentTarget.disabled) return
           touch.current = e.isPrimary ? { button: e.currentTarget, x: e.clientX, y: e.clientY } : null
-          setHover(e.isPrimary ? c.number : null)
+          point(e.isPrimary)
         }}
-        onPointerCancel={() => { touch.current = null; setHover(null) }}
-        onFocus={e => { if (e.target.matches(':focus-visible')) setHover(c.number) }}
-        onBlur={() => setHover(null)}
+        onPointerCancel={() => { touch.current = null; point(false) }}
+        onFocus={e => { if (e.target.matches(':focus-visible')) point(true) }}
+        onBlur={() => point(false)}
         onClick={e => {
-          setHover(null)
+          point(false)
           if (reading) inspect(i)
           else if (picking) {
             if (!e.detail && e.isTrusted) {

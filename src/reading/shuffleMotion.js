@@ -1,65 +1,84 @@
-export const passTime = 1220
-export const releaseStart = 0.31
-export const releaseSpan = 0.4
-function ease(value) {
-  const t = Math.min(1, Math.max(0, value))
-  return t * t * (3 - 2 * t)
+import { clamp, drop, mix, reach, span, thickness } from '../scene/physics.js'
+import { deckSize } from './packetLayouts.js'
+
+export const passTime = 1340
+export const releaseStart = 0.33
+export const releaseSpan = 0.36
+const fall = 0.07
+const apart = 0.2
+
+// Turning a packet round takes its own time: the riffle waits for it with the
+// two halves already apart. The hand goes for it while they are still opening.
+const turnTime = 900
+const early = 0.1
+const turns = pass => pass.some(step => step.turn)
+const wait = pass => turns(pass) ? turnTime - (apart - early) * passTime : 0
+export const lasts = pass => passTime + wait(pass)
+export const releaseAfter = pass => releaseStart * passTime + wait(pass)
+
+// `t` is the clock of the riffle and `q` the one of the turn, from 0 to 1.
+function clocks(pass, ms) {
+  const pause = wait(pass), stop = apart * passTime
+  return {
+    t: ms <= stop ? ms / passTime : Math.max(stop, ms - pause) / passTime,
+    q: pause ? clamp((ms - early * passTime) / turnTime) : 0,
+  }
 }
+
+// A packet that changes direction is lifted clear of everything, taken to one
+// side, turned half a circle over the table and put back where it was.
+const held = q => q < 0.64 ? reach(q / 0.26) : q < 0.94 ? mix(1, 0.06, reach(span(q, 0.64, 0.94))) : 0.06 * drop(span(q, 0.94, 1))
+const aside = q => reach(span(q, 0.1, 0.44)) - reach(span(q, 0.48, 0.84))
+const halfTurn = q => Math.PI * reach(span(q, 0.12, 0.8))
 
 // Follow each card from its index in the old stack to its index in the new one.
-// Only the outer layers of a flush packet and the falling cards need drawing.
-export function poses(pass, t, width, height, back) {
-  const split = ease(t / 0.22)
-  const straighten = ease((t - 0.81) / 0.19)
-  // On narrow screens separate the halves diagonally so that the two
-  // packets and a rotating corner fit without shrinking the whole deck.
-  const portrait = width / height < 1.35
-  const flush = Math.min(width * 0.49, height * 0.53, 400)
-  const open = Math.min(width / (portrait ? 2.74 : 3.72), height / (portrait ? 2.9 : 2.035), 390)
-  const size = flush + (open - flush) * split * (1 - straighten)
-  const squeeze = straighten === 1 ? 0 : Math.sin(Math.PI * straighten)
-  const tension = ease((t - 0.125) / 0.19)
-  // The lower edges must clear the live pass counter even with 78 cards.
-  const thickness = size * 0.00073
-  const layers = []
-  let turningTop = false
-  const top = { '-1': -1, 1: -1, 0: -1 }
-  for (let i = pass.length - 1; i >= 0; i--) {
-    const { card, from, side, rank, turn } = pass[i]
+// A riffle: cut, square the halves side by side, raise the inner edges with the
+// thumbs, let the cards fall one by one, push, arch the bridge and settle.
+export function poses(pass, ms, width, height, back) {
+  const { t, q } = clocks(pass, ms)
+  const size = deckSize(width, height)
+  const count = pass.length
+  const split = reach(t / apart)
+  const thumbs = reach(span(t, apart, 0.32))
+  const push = reach(span(t, 0.76, 0.9))
+  const bridge = t < 0.99 ? Math.sin(Math.PI * reach(span(t, 0.8, 0.98))) : 0
+  const loose = 1 - push
+  const packet = pass.filter(step => step.turn)
+  const top = packet.at(-1)
+  // As far as the packet can go without leaving the table while it turns.
+  const out = Math.min(size * 1.16, Math.max(0, width / 2 - size))
+  const near = Math.min(size * 0.45, Math.max(0, height / 2 - size))
+  return pass.map(({ card, from, side, rank, turn }, i) => {
     // A fraction of one card's interval, so neighbours can never overtake.
     const variation = Math.sin(card.number * 5.18 + rank * 0.67)
-    const releaseAt = releaseStart + (i + variation * 0.22) * releaseSpan / pass.length
-    const release = ease((t - releaseAt) / 0.12)
-    const rotation = turn ? ease((t - 0.135) / Math.min(0.37, releaseAt - 0.135)) : 0
-    // Show the sweep of the packet while it lifts, then square every back
-    // the same way. Only the cards themselves retain the actual half-turn.
-    const raised = rotation === 1 ? 0 : Math.sin(rotation * Math.PI)
-    const angle = (turn || 0) * raised * Math.PI / 2
-    const falling = release === 1 ? 0 : Math.sin(release * Math.PI)
-    const group = release === 1 ? 0 : side
-    if (top[group] < 0) top[group] = i
-    const movingLayer = release > 0 && release < 1 && (i % 3 === 0 || i === top[group])
-    const visibleTurn = turn && !turningTop && rotation > 0 && rotation < 1
-    if (visibleTurn) turningTop = true
-    if (top[group] !== i && i % 12 !== 0 && !movingLayer && !visibleTurn) continue
-    const bank = split * (1 - release)
-    const level = from * (1 - split) + rank * bank + i * release
-    const loose = release * (1 - straighten)
-    const splitX = portrait ? 0.47 - raised * 0.28 : 0.71 + raised * 0.07
-    const separation = splitX * bank + (0.216 + variation * 0.015) * loose - squeeze * 0.026
-    const splitY = portrait ? side * bank * 0.29 : 0
-    const depth = thickness * (pass.length - 1 - level)
-    const tilt = side * (bank * (0.135 + 0.15 * tension) + falling * 0.18 + raised * 0.19)
-    layers.push({
-      id: card.number, x: width / 2 + side * size * separation + depth * 0.18,
-      y: height / 2 + depth - size * (0.052 * bank + 0.037 * falling + raised * 0.068 + variation * loose * 0.009 + splitY),
-      a: angle + side * (0.082 * bank + 0.026 * loose) + variation * (0.009 * loose + 0.014 * falling),
-      lift: bank * 0.6 + falling * 0.48 + raised * 0.68 + squeeze * 0.06, tilt,
-      bend: Math.max(0, bank * 0.13 * tension - falling * 0.043) + squeeze * 0.035, size, flip: 0,
-      castShadow: top[group] === i || visibleTurn || (release === 0 && rank === 0),
-      z: visibleTurn ? 3 * pass.length + i : t < 0.22 ? from : release < 1 ? pass.length + i : i, url: back,
-    })
-  }
-  return layers
+    const releaseAt = releaseStart + (i + variation * 0.22) * releaseSpan / count
+    const falling = span(t, releaseAt, releaseAt + fall)
+    // Gravity: the edge accelerates until it hits the cards below.
+    const landed = 1 - drop(falling)
+    // The other hand holds up any cards that lie on the packet being turned.
+    const over = top && side === top.side && from > top.from
+    const raised = turn ? held(q) : over ? held(q) * 1.5 : 0
+    const away = turn ? aside(q) : 0
+    const lifted = side > 0 ? Math.sin(Math.PI * split) * 0.24 : 0
+    const stack = mix(from, rank, split)
+    // Until they are pushed home, interleaved cards slope toward the middle.
+    const level = mix(stack, mix((i + rank) / 2, i, push), landed)
+    const slope = landed * loose
+    // It stays the other way round. The backs look the same both ways, and the
+    // next riffle starts from zero, so nothing tells which cards are inverted.
+    const a = (turn || 0) * halfTurn(q) + side * 0.045 * split * loose + variation * 0.012 * slope
+    const tilt = side * Math.asin(Math.min(0.3, Math.max(0, i - rank) * thickness)) * slope + (turn ? side * raised * 0.07 : 0)
+    const pitch = turn ? raised * 0.06 : 0
+    const cos = Math.cos(a), sin = Math.sin(a)
+    const x = width / 2 + side * size * loose * (0.54 * split - 0.112 * landed + variation * 0.01 * landed)
+    return {
+      id: card.number, back, url: back, size, flip: 0, opacity: 1, count: 1,
+      x: mix(x, width / 2 + side * out, away), y: height / 2 - size * loose * variation * 0.012 * landed + near * away, a,
+      h: size * (thickness * (level + 0.5) + lifted + raised * 0.34),
+      // Those leans belong to the table; the card may be lying the other way.
+      tilt: tilt * cos + pitch * sin, pitch: pitch * cos - tilt * sin,
+      bend: bridge * 0.085 + (turn ? raised * 0.03 : 0), curl: 0.15 * thumbs * (1 - landed), side: cos < 0 ? -side : side,
+      z: t < 0.22 ? from : falling < 1 ? count + i : i, ground: i % 6 === 0 || level < 1,
+    }
+  })
 }
-
