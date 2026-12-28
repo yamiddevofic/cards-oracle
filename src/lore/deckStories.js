@@ -148,20 +148,38 @@ export const deckStories = {
   },
 }
 
-export const storyPictures = [...new Set(Object.values(deckStories).flatMap(({ people, gallery }) => [...people.map(one => one.picture), ...gallery]))]
+export const storyPictures = [...new Set(Object.values(deckStories).flatMap(({ people, gallery }) => [...people.map(one => one.picture).filter(Boolean), ...gallery]))]
 export const storyPath = key => '/mazos/' + key + '/'
 
 deckStories.marsella = {
-  when: 'Marsella, 1760 · restauración de 2010',
-  lead: 'Esta versión sigue el modelo histórico de Nicolas Conver, restaurado por Yoav Ben-Dov. La escuela de Jodorowsky propone observar las figuras y sus relaciones.',
+  when: 'Italia, siglo XV · Marsella, 1760–2010',
+  lead: 'Este mazo sigue el modelo de Nicolas Conver, impreso en Marsella en 1760 y restaurado por Yoav Ben-Dov. «De Marsella» nombra una tradición de imágenes, no un solo mazo.',
   facts: [['Modelo','Nicolas Conver, 1760'],['Restauración','Dr. Yoav Ben-Dov'],['Cartas','78: 22 mayores y 56 menores'],['Imágenes','CBD Tarot de Marseille · CC BY-NC-SA 3.0']],
   chapters: [
-    ['El modelo histórico','El tarot de Marsella conserva figuras y palos de una tradición europea de cartas de juego. La edición de Conver de 1760 es uno de sus modelos conocidos.'],
-    ['La estructura de las cartas','Los 22 triunfos acompañan a cuatro palos de 14 cartas. La Justicia es VIII y la Fuerza XI.'],
-    ['Dos lecturas contemporáneas','Jodorowsky y Marianne Costa estudiaron el conjunto como un lenguaje de imágenes. Ben-Dov restauró el modelo de Conver y desarrolló una lectura abierta que considera las relaciones entre cartas.'],
+    ['Primero fue un juego','El tarot apareció en el norte de Italia hacia mediados del siglo XV como juego de naipes. Sus triunfos se sumaron a los cuatro palos y se jugaba con las 78 cartas. Con el tiempo, impresores de distintas ciudades conservaron y modificaron familias de dibujos. La lectura adivinatoria y las interpretaciones esotéricas llegaron después; no son el origen documentado de estas cartas.'],
+    ['Una tradición, no una ciudad de origen','«Tarot de Marsella» se usa desde la década de 1830 para agrupar mazos franceses de palos latinos —bastos, copas, oros y espadas— y un repertorio de triunfos parecido. Muchos se imprimieron en Marsella y el sureste de Francia, pero la Biblioteca Nacional de Francia considera probable que Lyon haya sido cuna del modelo. Por eso hay versiones tempranas hechas en otras ciudades que hoy se estudian dentro de la tradición marsellesa.'],
+    ['Un rastro temprano: Vachier y Noblet','La BnF cataloga como de 1639 un tarot completo de 78 cartas hecho en Marsella por Philippe Vachier. Sus cartas se grabaron en madera y se colorearon con plantillas. La edición apareció en una subasta en 2023 y entró en las colecciones de la BnF en 2025. Antes de ese hallazgo, el modelo temprano más conocido era el de Jean Noblet, un maestro naipero que trabajó en París hacia 1650: su mazo también se considera del tipo marsellés.'],
+    ['Payen y los talleres que transmitían los dibujos','En 1743, el cartier Jean-Pierre Payen imprimió en Aviñón otro tarot de esta familia. La BnF señala que para hacerlo parecen haberse reutilizado matrices de madera del juego de Vachier. Era una práctica de taller: los bloques podían durar décadas y pasar entre impresores, mientras el color se aplicaba a mano con plantillas.'],
+    ['Nicolas Conver, el modelo de este mazo','En 1760, Nicolas Conver puso en marcha su taller en la rue d’Aubagne de Marsella y grabó una de las versiones más influyentes del tarot. Sus 78 cartas, impresas en madera y coloreadas al estarcido, son la referencia de estas ilustraciones. Conver y sus herederos siguieron publicando el mazo durante más de un siglo. No sabemos mucho de su vida personal; su nombre sobrevivió por las cartas y el taller.'],
+    ['De la imprenta artesanal a la popularidad','Desde 1880, la casa Camoin —continuadora del taller de Conver— adaptó la producción a la imprenta industrial: dejó los bloques de madera y redujo la paleta de colores. En 1930, Paul Marteau, director de la casa Grimaud, publicó el «Ancien Tarot de Marseille», basado en Conver. Esa edición difundió ampliamente esta imagen del mazo y reforzó su lectura simbólica y adivinatoria.'],
+    ['Restauraciones y maneras de leer','En los años noventa, Alejandro Jodorowsky y Philippe Camoin prepararon otra restauración del modelo. Yoav Ben-Dov, que había estudiado tarot y psicomagia con Jodorowsky, restauró y publicó el CBD Tarot de Marseille entre 2008 y 2010; es la edición ilustrada aquí. Su «lectura abierta» invita a mirar primero la imagen completa, los detalles visibles y la relación entre cartas, en vez de asignarle a cada carta una definición fija.'],
+    ['Qué mirar en la tradición marsellesa','Los 22 triunfos forman una secuencia propia; La Justicia lleva el VIII y La Fuerza el XI, y Le Mat (El Loco) suele ir sin número. Las 56 cartas menores se dividen en cuatro palos de catorce: diez numeradas y cuatro figuras. En muchas versiones antiguas, las numeradas no cuentan una escena con personajes: muestran los emblemas del palo organizados en patrones. Para leerlas, se observan el número, la disposición, el color y la repetición de formas, además de cómo una carta conversa con las vecinas. Los detalles cambian entre ediciones, así que no hay una única lámina que represente toda la tradición.'],
   ],
-  people: [], gallery: [], sources: [
-    ['Yoav Ben-Dov · licencia y créditos','https://cbdtarot.com/about/share-and-use/'],
-    ['Escuela gratuita de tarot','https://laviainterior.com/escuela-gratuita-de-tarot-iniciatico/'],
+  people: [
+    { name: 'Philippe Vachier', life: 'Activo en Marsella entre 1632 y 1668', role: 'Cartier del mazo fechado en 1639', text: 'La Biblioteca Nacional de Francia conserva un tarot completo firmado por Vachier. Es el mazo marsellés más antiguo conocido que se haya producido en Marsella. El hallazgo permitió documentar mejor a un impresor del que antes no se conocían otros juegos.' },
+    { name: 'Jean Noblet', life: 'París, hacia 1650', role: 'Impresor de un modelo temprano', text: 'Fue un maestro naipero parisino. Su tarot es una de las versiones antiguas que hoy se incluyen en el tipo marsellés, aunque se imprimió fuera de Marsella. Sus figuras ayudan a ver cuánto del repertorio ya estaba establecido antes de la célebre edición de Conver.' },
+    { name: 'Jean-Pierre Payen', life: '1683 – activo hasta 1757', role: 'Cartier entre Marsella y Aviñón', text: 'Nació en Marsella y trabajó en Aviñón. Imprimió un tarot en 1743; los registros de la BnF indican que para ese mazo parecen haberse reutilizado matrices de madera asociadas a Vachier.' },
+    { name: 'Nicolas Conver', life: 'Taller establecido en 1760', role: 'Cartier del modelo de esta edición', text: 'Abrió su fábrica de naipes en el número 8 de la rue d’Aubagne, en Marsella. Su tarot se volvió una de las referencias más influyentes de la tradición. Sus moldes de madera siguieron en uso y el mazo tuvo varias reimpresiones. Hay pocos datos biográficos sobre él; su legado más visible es el propio juego.' },
+    { name: 'Paul Marteau', life: 'Edición de 1930', role: 'Editor que popularizó el modelo', text: 'Al frente de la casa Grimaud, publicó el «Ancien Tarot de Marseille», inspirado en el Conver. La tirada hizo que muchas personas conocieran estas figuras y colores, y ayudó a fijar una versión muy difundida durante el siglo XX.' },
+    { name: 'Alejandro Jodorowsky', life: 'Nació en 1929', role: 'Lector y restaurador', text: 'Artista, escritor y cineasta chileno-francés, llevó el tarot de Marsella a nuevas lecturas simbólicas y terapéuticas. En los años noventa colaboró con Philippe Camoin en una restauración de la tradición. Yoav Ben-Dov estudió con él en París.' },
+    { name: 'Philippe Camoin', life: 'Restauración de los años noventa', role: 'Cartier y restaurador', text: 'Su familia continuó el taller de Conver y publicó el tarot de Marsella desde finales del siglo XIX. Junto con Jodorowsky preparó una restauración moderna del mazo, reuniendo su experiencia familiar en la imprenta con el estudio de las imágenes.' },
+    { name: 'Yoav Ben-Dov', life: '1957 – 2016', role: 'Restaurador del CBD Tarot', text: 'Filósofo de la ciencia y profesor israelí. Estudió tarot y psicomagia con Jodorowsky en París, restauró y publicó el CBD Tarot de Marseille entre 2008 y 2010, y desarrolló una forma de lectura abierta centrada en lo que se ve y en las conexiones de una tirada.' },
+  ], gallery: [], unknown: 'De varios cartiers antiguos se conservan pocos datos personales y no se conocen retratos históricos fiables. Las cartas, firmas y registros de talleres son la principal evidencia de su trabajo.', sources: [
+    ['Bibliothèque nationale de France · hallazgo del tarot de Philippe Vachier y cronología','https://www.bnf.fr/fr/un-tarot-qui-rebat-les-cartes-collections'],
+    ['BnF · ficha del tarot de Vachier de 1639','https://catalogue.bnf.fr/ark:/12148/cb48655227f'],
+    ['Ministerio de Cultura de Francia · ficha de colección del tarot de Conver','https://pop.culture.gouv.fr/notice/joconde/M0277000850'],
+    ['Yoav Ben-Dov · biografía y método de lectura','https://cbdtarot.com/about/'],
+    ['Yoav Ben-Dov · otras ediciones modernas de Marsella','https://cbdtarot.com/the-book/table-of-contents/new-marseille-decks/'],
+    ['Yoav Ben-Dov · licencia y créditos del CBD Tarot','https://cbdtarot.com/about/share-and-use/'],
   ],
 }

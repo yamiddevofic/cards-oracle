@@ -73,6 +73,9 @@
 .story-people { display: grid; gap: 40px }
 .story-people article { display: grid; grid-template-columns: 230px minmax(0, 1fr); align-items: center; gap: 36px }
 .story-people figure img { display: block; width: 100%; height: auto; border-radius: 12px }
+.story-person-placeholder { display: grid; place-content: center; gap: 12px; min-height: 172px; padding: 20px; border: 1px solid var(--line); border-radius: 12px; background: linear-gradient(145deg, var(--raised), #201718); text-align: center }
+.story-person-placeholder > span { color: var(--accent); font-family: Georgia, serif; font-size: 3.5rem; line-height: 1 }
+.story-person-placeholder small { color: var(--muted); font-size: .8125rem }
 .story-people small { display: block; margin-top: 3px; color: var(--accent); font-size: .9375rem; font-weight: 600 }
 .story-people p { max-width: 56ch; margin-top: 12px; font-size: 1.0625rem; line-height: 1.65 }
 
@@ -92,4 +95,5 @@
   .story-path li .story-pictures { margin-top: 20px }
   .story-people article { grid-template-columns: minmax(0, 1fr); gap: 18px }
   .story-people figure img { width: auto; max-width: 100%; max-height: 320px }
+  .story-person-placeholder { min-height: 142px }
 }
