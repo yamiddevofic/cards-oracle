@@ -316,10 +316,6 @@ function deckPage(key, cards) {
 
 const storyFigure = ({ src, width, height, alt, caption, credit, href }) => `<figure><img src="${src}" width="${width}" height="${height}" alt="${esc(alt)}" loading="lazy" decoding="async">
   <figcaption>${esc(caption)} ${link(href, credit)}</figcaption></figure>`
-const personFigure = ({ name, picture }) => picture ? storyFigure(picture) : `<div class="story-person-placeholder" role="img" aria-label="Sin retrato histórico fiable de ${esc(name)}">
-  <span aria-hidden="true">${esc(name.split(/\s+/).map(part => part[0]).slice(0, 2).join(''))}</span><small>Sin retrato histórico conocido</small>
-</div>`
-
 // The history of a deck, the same one that opens over the table.
 function storyPage(key) {
   const { when, lead, facts, chapters, people, gallery, unknown, sources } = deckStories[key]
@@ -341,7 +337,7 @@ function storyPage(key) {
         <ol>${example.steps.map(([name, text]) => `<li><strong>${esc(name)}</strong>${paragraph(text)}</li>`).join('')}</ol></div>
       ${chapters.map(([title, ...text], i) => heading(title) + text.map(paragraph).join('') +
         (beside[i] ? `<div class="story-figures">${beside[i].map(at => storyFigure(gallery[at])).join('')}</div>` : '')).join('')}
-      ${people.map(one => `<section class="story-one">${personFigure(one)}<div><h2>${esc(one.name)}</h2><small>${esc(one.role + ' · ' + one.life)}</small>${paragraph(one.text)}</div></section>`).join('')}
+      ${people.map(one => `<section class="story-one${one.picture ? '' : ' story-person-no-picture'}">${one.picture ? storyFigure(one.picture) : ''}<div><h2>${esc(one.name)}</h2><small>${esc(one.role + ' · ' + one.life)}</small>${paragraph(one.text)}</div></section>`).join('')}
       ${unknown ? heading('Lo que no se sabe') + paragraph(unknown) : ''}
       ${sourceLinks(sources)}
       <p>${link(deckPath(key), 'Ver el significado de sus ' + decks[key].length + ' cartas')}</p></div>`,

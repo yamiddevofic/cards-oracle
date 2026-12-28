@@ -89,12 +89,8 @@ function Past({ deck }) {
   </>
 }
 
-const initials = name => name.split(/\s+/).map(part => part[0]).slice(0, 2).join('')
-
-const People = ({ people }) => <div className="story-people">{people.map(({ name, life, role, text, picture }) => <article key={name}>
-  {picture ? <Picture picture={picture}/> : <div className="story-person-placeholder" role="img" aria-label={'No se conserva un retrato histórico fiable de ' + name}>
-    <span aria-hidden="true">{initials(name)}</span><small>Sin retrato histórico conocido</small>
-  </div>}
+const People = ({ people }) => <div className="story-people">{people.map(({ name, life, role, text, picture }) => <article key={name} className={picture ? '' : 'story-person-no-picture'}>
+  {picture && <Picture picture={picture}/>}
   <div><h3>{name}</h3><small>{role} · {life}</small><p>{text}</p></div>
 </article>)}</div>
 
