@@ -417,7 +417,10 @@ export function createEngine(canvas, { onLost, onReady, endless }) {
     }
     renderer.render(scene, camera)
     // With the chest closed there may be no card to wait for.
-    if (!ready && [...textures.values()].every(entry => entry.map)) {
+    // Do not hide the page's static cards until the first real texture is
+    // ready. An empty texture set passes `every()` and used to blank the trays
+    // before the first image arrived, especially on slower phones.
+    if (!ready && textures.size > 0 && [...textures.values()].every(entry => entry.map)) {
       ready = true
       onReady(true)
     }

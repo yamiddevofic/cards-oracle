@@ -186,14 +186,19 @@
 }
 @media (max-width: 760px) {
   .how-pin { grid-template-columns: 1fr }
-  .guide-live .how-pin { grid-template-rows: minmax(0, 1fr) auto; gap: 8px; padding: 64px 0 100px }
-  .how-stage { order: -1; height: 100%; min-height: 300px }
-  .how-steps { gap: 2px }
-  .how-steps li { padding-block: 7px }
+  .guide-live .how-pin { grid-template-rows: minmax(0, 1fr) auto; gap: 18px; padding: 48px 0 72px }
+  .how-stage { order: -1; height: 100%; min-height: 320px }
+  .guide-index .how-question { top: 1%; max-width: calc(100% - 24px); padding: 11px 16px; font-size: clamp(.9375rem, 3.5vw, 1.0625rem); line-height: 1.35; text-wrap: balance }
+  .how-steps { gap: 5px }
+  .how-steps li { padding: 9px 0 10px 18px }
   .how-steps h3 { font-size: 1.25rem }
-  .how-steps p { margin-top: 9px; font-size: .9375rem; line-height: 1.45 }
+  .how-steps p { margin-top: 8px; font-size: .9375rem; line-height: 1.5 }
   .guide-live .how-steps li:not([data-now]) p { display: none }
-  .finds ul { grid-template-columns: 1fr; max-width: 460px }
+  .finds { padding: clamp(48px, 7svh, 84px) 0 }
+  .finds > h2 { margin-bottom: 28px }
+  .finds ul { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 40px 22px; max-width: 720px }
+  .finds h3 { margin-top: 20px }
+  .finds li > p { font-size: .9375rem; line-height: 1.55 }
   .about { grid-template-columns: 1fr }
   .spread-list a { grid-template-columns: 58px 1fr }
   .spread-list .diagram { width: 58px; height: 38px }
@@ -212,6 +217,9 @@
   .layout-figure { height: 220px }
   .layout-figure .diagram { width: 290px; height: 188px }
   .public-page .brand small { display: none }
+}
+@media (max-width: 500px) {
+  .finds ul { grid-template-columns: minmax(0, 1fr); max-width: 460px; gap: 36px }
 }
 @media (prefers-reduced-motion: reduce) and (max-width: 760px) {
   .guide-live .how-steps li:not([data-now]) p { display: block }

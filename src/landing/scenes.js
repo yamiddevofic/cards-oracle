@@ -46,8 +46,9 @@ export function ritual({ back, prints }) {
     const results = piles.map((move, i) => {
       const one = step !== 1
       const small = step === 2 ? 0.72 : 1
+      const soloY = step === 0 && h > w * 1.05 ? 0.6 : 0.5 + 0.03 * (i - 1)
       return move(box, {
-        x: w / 2 + (one ? wobble(i) * 40 : (i - 1) * size * 1.3), y: step === 2 ? h * 0.2 : h * (one ? 0.5 : 0.5 + 0.03 * (i - 1)),
+        x: w / 2 + (one ? wobble(i) * 40 : (i - 1) * size * 1.3), y: step === 2 ? h * 0.2 : h * (one ? soloY : 0.5 + 0.03 * (i - 1)),
         size: size * (step === 0 ? 1.24 : small), a: (one ? 0.6 : 2.4) * wobble(i + 2),
         h: thick * (0.5 + (one ? i : 0)) + (step === 1 && i === 1 ? size * 0.12 : 0),
       }, env, 6.4 - i * 0.6)
@@ -78,12 +79,14 @@ export function keepsake({ print }) {
   }
 }
 
-// Seven decks on the cloth, in two rows. They arrive in one tower and the hand
-// deals them from the top, one to each side in turn, so that none touches the
-// next one. The last one is at home and never moves.
+// Eight decks on the cloth, in two balanced rows. They arrive in one tower and
+// the hand deals them from the top to each side in turn. The last one stays.
 const sheets = 30
-const places = [[-1.5, 0], [0.5, 0], [-0.5, 0], [-1, 1], [1.5, 0], [0, 1], [1, 1]]
-const leaving = [0, 6, 2, 4, 3, 1, 5]
+const places = [
+  [-1.5, 0], [-0.5, 0], [0.5, 0], [1.5, 0],
+  [-1.5, 1], [-0.5, 1], [0.5, 1], [1.5, 1],
+]
+const leaving = [0, 7, 3, 4, 2, 5, 1, 6]
 const flight = 0.78
 const leaves = order => 0.25 + order * 0.2
 export const dealt = leaves(leaving.length - 2) + flight

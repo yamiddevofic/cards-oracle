@@ -136,7 +136,7 @@ function landing() {
       <h2 id="finds-title">Lo que encuentra aquí</h2>
       <ul>
         <li><div class="tray" data-tray data-scene="decks" data-cards="${cards(Object.keys(collections).map(cover))}"><div class="tray-cards">${pick([17, 1, 2]).map(image).join('')}</div></div>
-          <h3>Siete mazos</h3><p>Rider-Waite, egipcio, baraja española, ángeles y otros tres para que compare.</p></li>
+          <h3>Ocho mazos y oráculos</h3><p>Cinco mazos de tarot, una baraja española y dos oráculos para comparar.</p></li>
         <li><div class="tray" data-tray data-scene="lesson" data-back="${backs['rider-waite']}" data-cards="${cards(pick([7, 17, 11, 6, 9]))}"><div class="tray-diagram">${diagram(byName['Decisión'].points, true)}</div>
           <p class="tray-tag" aria-hidden="true"><b>Sus valores</b> Lo que quiere cuidar al elegir</p></div>
           <h3>Posiciones explicadas</h3><p>Cada lugar de la tirada le dice qué representa y qué preguntarse.</p></li>
