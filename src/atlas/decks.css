@@ -73,7 +73,7 @@
 .story-people { display: grid; gap: 40px }
 .story-people article { display: grid; grid-template-columns: 230px minmax(0, 1fr); align-items: center; gap: 36px }
 .story-people figure img { display: block; width: 100%; height: auto; border-radius: 12px }
-.story-people article.story-person-no-picture { grid-template-columns: minmax(0, 1fr); padding: 22px 26px; border-left: 2px solid var(--accent); border-radius: 0 12px 12px 0; background: var(--raised) }
+.story-people article.story-person-no-picture { grid-template-columns: minmax(0, 1fr); padding: 0; border: 0; border-radius: 0; background: transparent }
 .story-person-no-picture > div { max-width: 68ch }
 .story-people small { display: block; margin-top: 3px; color: var(--accent); font-size: .9375rem; font-weight: 600 }
 .story-people p { max-width: 56ch; margin-top: 12px; font-size: 1.0625rem; line-height: 1.65 }
@@ -92,7 +92,10 @@
   .story-cards img:not(:only-child) { width: min(142px, 44%) }
   .story-path li[data-pictures='1'] { display: block }
   .story-path li .story-pictures { margin-top: 20px }
+}
+
+@media (max-width: 900px) {
   .story-people article { grid-template-columns: minmax(0, 1fr); gap: 18px }
-  .story-people figure img { width: auto; max-width: 100%; max-height: 320px }
-  .story-people article.story-person-no-picture { padding: 18px 20px }
+  .story-people article:not(.story-person-no-picture) figure { justify-self: center }
+  .story-people figure img { width: auto; max-width: 100%; max-height: 320px; margin-inline: auto }
 }

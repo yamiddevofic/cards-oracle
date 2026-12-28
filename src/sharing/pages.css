@@ -233,7 +233,7 @@
 .story-page figcaption { margin-top: 9px; font-size: .9375rem; line-height: 1.4 }
 .story-page figcaption a { display: block; margin-top: 3px; color: var(--muted); font-size: .8125rem }
 .story-one { display: grid; grid-template-columns: minmax(130px, 220px) minmax(0, 1fr); gap: 26px; align-items: start; margin-top: 34px }
-.story-page .story-one.story-person-no-picture { grid-template-columns: minmax(0, 1fr); margin-top: 26px; padding: 20px 24px; border-left: 2px solid var(--accent); border-radius: 0 10px 10px 0; background: var(--raised) }
+.story-page .story-one.story-person-no-picture { grid-template-columns: minmax(0, 1fr); margin-top: 26px; padding: 0; border: 0; border-radius: 0; background: transparent }
 .story-page .story-person-no-picture > div { max-width: 68ch }
 .story-one h2 { margin-top: 0 }
 .story-page .story-points { margin-top: 22px }
@@ -252,8 +252,8 @@
 .story-page .story-example li p { margin: 2px 0 0; text-align: left }
 .story-figures { display: grid; grid-template-columns: repeat(auto-fill, minmax(210px, 1fr)); gap: 26px; align-items: start; margin-top: 34px }
 
-@media (max-width: 760px) {
+@media (max-width: 900px) {
   .story-one { grid-template-columns: minmax(0, 1fr); gap: 16px }
-  .story-one figure img { width: auto; max-width: 100%; max-height: 320px }
-  .story-page .story-one.story-person-no-picture { padding: 18px 20px }
+  .story-one:not(.story-person-no-picture) figure { justify-self: center }
+  .story-one figure img { width: auto; max-width: 100%; max-height: 320px; margin-inline: auto }
 }
