@@ -1,12 +1,14 @@
 // Where each deck comes from. Only what a source says goes here; when the
 // sources disagree or nobody knows, `unknown` tells it.
 const commons = file => 'https://commons.wikimedia.org/wiki/File:' + encodeURIComponent(file.replaceAll(' ', '_'))
-const picture = (file, width, height, alt, caption, credit, original) =>
-  ({ src: '/images/historia/' + file + '.webp', width, height, alt, caption, credit: credit + ' · Wikimedia Commons', href: commons(original) })
+const picture = (file, width, height, alt, caption, credit, original, extension = 'webp') =>
+  ({ src: '/images/historia/' + file + '.' + extension, width, height, alt, caption, credit: credit + ' · Wikimedia Commons', href: commons(original) })
 
 const pictures = {
   waite: picture('waite', 560, 834, 'Arthur Edward Waite de perfil, con bigote y traje oscuro', 'Arthur Edward Waite en 1911', 'J. Russell and Sons, dominio público', 'Arthur Waite Author.JPG'),
   smith: picture('smith', 406, 640, 'Pamela Colman Smith sonríe con los brazos cruzados y varios collares', 'Pamela Colman Smith en 1912', 'Revista The Craftsman, dominio público', 'Pamela Colman Smith circa 1912.jpg'),
+  jodorowsky: picture('jodorowsky-2024', 1920, 1080, 'Alejandro Jodorowsky firma libros en una mesa de Fnac en 2024', 'Alejandro Jodorowsky en una firma de libros, 2024', 'ManoSolo13241324, CC0 1.0', 'Alejandro Jodorowsky 2024.jpg', 'jpg'),
+  yoav: picture('yoav-ben-dov-2008', 288, 337, 'Retrato de Yoav Ben-Dov junto a un paisaje, en 2008', 'Yoav Ben-Dov en 2008', 'Yoav Ben-Dov, CC BY-SA 3.0', 'Yoav2008.jpg', 'jpg'),
   solaBusca: picture('sola-busca', 330, 612, 'Una figura carga un haz de espadas junto a un escudo', 'Una carta de espadas del Sola Busca, de 1491. Cuatro siglos antes ya contaba una escena.', 'Autor desconocido, dominio público', 'Sola Busca tarot card 70.jpg'),
   gebelin: picture('court-de-gebelin', 560, 780, 'Grabado de Antoine Court de Gébelin dentro de un óvalo', 'Antoine Court de Gébelin en un grabado de 1784', 'Según André Pujos, dominio público', 'Antoine-court-de-gebelin-pujos-huot-1784.jpg'),
   etteilla: picture('etteilla', 560, 742, 'Grabado de Etteilla escribiendo en su mesa de trabajo', 'Etteilla en su mesa de trabajo, en 1790', 'Autor desconocido, dominio público', 'Etteilla, PA04226.jpg'),
@@ -148,7 +150,6 @@ export const deckStories = {
   },
 }
 
-export const storyPictures = [...new Set(Object.values(deckStories).flatMap(({ people, gallery }) => [...people.map(one => one.picture).filter(Boolean), ...gallery]))]
 export const storyPath = key => '/mazos/' + key + '/'
 
 deckStories.marsella = {
@@ -171,9 +172,9 @@ deckStories.marsella = {
     { name: 'Jean-Pierre Payen', life: '1683 – activo hasta 1757', role: 'Cartier entre Marsella y Aviñón', text: 'Nació en Marsella y trabajó en Aviñón. Imprimió un tarot en 1743; los registros de la BnF indican que para ese mazo parecen haberse reutilizado matrices de madera asociadas a Vachier.' },
     { name: 'Nicolas Conver', life: 'Taller establecido en 1760', role: 'Cartier del modelo de esta edición', text: 'Abrió su fábrica de naipes en el número 8 de la rue d’Aubagne, en Marsella. Su tarot se volvió una de las referencias más influyentes de la tradición. Sus moldes de madera siguieron en uso y el mazo tuvo varias reimpresiones. Hay pocos datos biográficos sobre él; su legado más visible es el propio juego.' },
     { name: 'Paul Marteau', life: 'Edición de 1930', role: 'Editor que popularizó el modelo', text: 'Al frente de la casa Grimaud, publicó el «Ancien Tarot de Marseille», inspirado en el Conver. La tirada hizo que muchas personas conocieran estas figuras y colores, y ayudó a fijar una versión muy difundida durante el siglo XX.' },
-    { name: 'Alejandro Jodorowsky', life: 'Nació en 1929', role: 'Lector y restaurador', text: 'Artista, escritor y cineasta chileno-francés, llevó el tarot de Marsella a nuevas lecturas simbólicas y terapéuticas. En los años noventa colaboró con Philippe Camoin en una restauración de la tradición. Yoav Ben-Dov estudió con él en París.' },
+    { name: 'Alejandro Jodorowsky', life: 'Nació en 1929', role: 'Lector y restaurador', picture: pictures.jodorowsky, text: 'Artista, escritor y cineasta chileno-francés, llevó el tarot de Marsella a nuevas lecturas simbólicas y terapéuticas. En los años noventa colaboró con Philippe Camoin en una restauración de la tradición. Yoav Ben-Dov estudió con él en París.' },
     { name: 'Philippe Camoin', life: 'Restauración de los años noventa', role: 'Cartier y restaurador', text: 'Su familia continuó el taller de Conver y publicó el tarot de Marsella desde finales del siglo XIX. Junto con Jodorowsky preparó una restauración moderna del mazo, reuniendo su experiencia familiar en la imprenta con el estudio de las imágenes.' },
-    { name: 'Yoav Ben-Dov', life: '1957 – 2016', role: 'Restaurador del CBD Tarot', text: 'Filósofo de la ciencia y profesor israelí. Estudió tarot y psicomagia con Jodorowsky en París, restauró y publicó el CBD Tarot de Marseille entre 2008 y 2010, y desarrolló una forma de lectura abierta centrada en lo que se ve y en las conexiones de una tirada.' },
+    { name: 'Yoav Ben-Dov', life: '1957 – 2016', role: 'Restaurador del CBD Tarot', picture: pictures.yoav, text: 'Filósofo de la ciencia y profesor israelí. Estudió tarot y psicomagia con Jodorowsky en París, restauró y publicó el CBD Tarot de Marseille entre 2008 y 2010, y desarrolló una forma de lectura abierta centrada en lo que se ve y en las conexiones de una tirada.' },
   ], gallery: [], unknown: 'De varios cartiers antiguos se conservan pocos datos personales y no se conocen retratos históricos fiables. Las cartas, firmas y registros de talleres son la principal evidencia de su trabajo.', sources: [
     ['Bibliothèque nationale de France · hallazgo del tarot de Philippe Vachier y cronología','https://www.bnf.fr/fr/un-tarot-qui-rebat-les-cartes-collections'],
     ['BnF · ficha del tarot de Vachier de 1639','https://catalogue.bnf.fr/ark:/12148/cb48655227f'],
@@ -183,3 +184,5 @@ deckStories.marsella = {
     ['Yoav Ben-Dov · licencia y créditos del CBD Tarot','https://cbdtarot.com/about/share-and-use/'],
   ],
 }
+
+export const storyPictures = [...new Set(Object.values(deckStories).flatMap(({ people, gallery }) => [...people.map(one => one.picture).filter(Boolean), ...gallery]))]

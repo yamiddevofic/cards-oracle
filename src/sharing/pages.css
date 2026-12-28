@@ -233,6 +233,9 @@
 .story-page figcaption { margin-top: 9px; font-size: .9375rem; line-height: 1.4 }
 .story-page figcaption a { display: block; margin-top: 3px; color: var(--muted); font-size: .8125rem }
 .story-one { display: grid; grid-template-columns: minmax(130px, 220px) minmax(0, 1fr); gap: 26px; align-items: start; margin-top: 34px }
+.story-page .story-person-placeholder { display: grid; place-content: center; gap: 12px; min-height: 172px; padding: 20px; border: 1px solid var(--line); border-radius: 10px; background: linear-gradient(145deg, var(--raised), #201718); text-align: center }
+.story-page .story-person-placeholder > span { color: var(--accent); font-family: Georgia, serif; font-size: 3.5rem; line-height: 1 }
+.story-page .story-person-placeholder small { color: var(--muted) }
 .story-one h2 { margin-top: 0 }
 .story-page .story-points { margin-top: 22px }
 .story-page .story-points dt { color: var(--accent); font-weight: 700 }
