@@ -32,14 +32,19 @@ test('La consulta recibe el enfoque de la escuela y Fenestra queda como variante
 import { schoolStudy, schoolPair } from '../src/reading/escuelaMarsella.js'
 import { combinations } from '../src/reading/combinations.js'
 import { readingMessages } from '../src/reading/interpret.js'
+import { sitePages } from '../scripts/pages.mjs'
 
 test('El índice vincula cada arcano y los números con sus estudios', () => {
   const cards = decks.marsella
-  assert.match(schoolStudy(cards[0]).links[0][1], /3jkF57w/)
-  assert.match(schoolStudy(cards[21]).links[0][1], /2IK6djB/)
-  assert.match(schoolStudy(cards[10]).links[0][1], /fb.watch/)
-  assert.equal(schoolStudy(cards[29]).theme, 'Perfección en cuatro ámbitos')
-  for (const card of cards) assert.ok(schoolStudy(card).links.every(([, url]) => url.startsWith('https://')))
+  assert.match(schoolStudy(cards[0]).links[0][1], /^https:\/\/www\.facebook\.com\//)
+  assert.match(schoolStudy(cards[21]).observation, /caminante/i)
+  assert.match(schoolStudy(cards[10]).observation, /animal/i)
+  assert.equal(schoolStudy(cards[29]).theme, 'Perfección')
+  for (const card of cards) {
+    const study = schoolStudy(card)
+    assert.ok(study.observation && study.prompt)
+    assert.ok(study.links.every(([, url]) => /^https:\/\/(www\.facebook\.com|fb\.watch)\//.test(url)))
+  }
   assert.equal(schoolStudy(decks['rider-waite'][0]), null)
 })
 
@@ -48,7 +53,30 @@ test('Las parejas de la escuela se incorporan a la lectura', () => {
   assert.equal(schoolPair(cards).theme, 'inicio y realización')
   const spread = freeSpread(2)
   const data = payload('¿Qué observo?', 'Marsella', spread, cards)
-  assert.match(data.parejasEscuela[0], /inicio y realización/)
-  assert.match(combinations(cards, spread)[0].story, /inicio y realización/)
+  assert.match(data.parejasEscuela[0], /Mago.*Mundo/)
+  assert.match(combinations(cards, spread)[0].story, /Mago.*Mundo/)
   assert.ok(readingMessages(data).length)
+})
+
+test('Las síntesis del curso llegan al modelo y las parejas incluyen mellizos', () => {
+  const cards = [decks.marsella[0], decks.marsella[10]]
+  assert.match(schoolPair(cards).note, /impulso|energía/)
+  const data = payload('¿Qué observo?', 'Marsella', freeSpread(2), cards)
+  const message = readingMessages(data).at(-1).content
+  assert.match(message, /instrumentos/)
+  assert.match(message, /animal/)
+  assert.match(message, /destreza del Mago/)
+  assert.match(schoolStudy(decks.marsella[22]).observation, /recursos/)
+  assert.match(schoolStudy(decks.marsella[36]).observation, /afectos/)
+})
+
+test('Las fichas públicas muestran estudios y créditos de la edición usada', () => {
+  const pages = sitePages()
+  const html = pages.get('/cartas/marsella/el-mago/').content()
+  assert.match(html, /Estudios de la escuela/)
+  assert.match(html, /instrumentos/)
+  assert.match(html, /Parejas del curso/)
+  assert.match(html, /CC BY-NC-SA 3.0/)
+  assert.match(html, /Dr. Yoav Ben-Dov/)
+  assert.match(pages.get('/cartas/marsella/as-de-oros/').content(), /recursos/)
 })

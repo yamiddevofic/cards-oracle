@@ -143,7 +143,7 @@ export function describe(cards, symbols, question, topic) {
 
   const draft = linkStory(cards, topic, wantsAdvice(question))
   const study = schoolPair(cards)
-  const story = (study && !cards.some(c => c.inverted) && 'En estas cartas se encuentran ' + study.theme + '. ' + study.prompt) || tailored || (exact && (c || exact.ordered) ? exact.note : [draft?.story, exact?.note].filter(Boolean).join(' ')) ||
+  const story = (study && !cards.some(c => c.inverted) && study.note) || tailored || (exact && (c || exact.ordered) ? exact.note : [draft?.story, exact?.note].filter(Boolean).join(' ')) ||
     cards.map((card, i) => combinationIdea(card, symbols[i])).join(' → ')
   const test = draft?.test && !story.includes('?') ? draft.test : ''
   return {

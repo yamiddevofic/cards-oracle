@@ -50,13 +50,16 @@ export default function Meaning({ card, question = '', library }) {
       <p className="keywords">{info.keys}</p><p>{meaning}</p>
       <details className="symbol-notes">
         <summary>Estudios de la escuela</summary>
-        <p>Para observar la carta, puede preguntarse lo siguiente.</p><p>{study.prompt}</p>
+        <p>{study.observation}</p><p>{study.prompt}</p>
+        <p className="symbol-caption">Síntesis propia del curso aportado. Los detalles de la restauración estudiada pueden variar en este mazo.</p>
         <div className="sources">{study.links.map(([label, href]) => <a key={label} href={href} target="_blank" rel="noreferrer">{label}</a>)}</div>
         {pairs.length > 0 && <details><summary>Parejas del índice</summary>{pairs.map(pair =>
-          <p key={pair.title}><a href={pair.href} target="_blank" rel="noreferrer">{pair.title} ↗</a><br/>{pair.prompt}</p>)}</details>}
+          <p key={pair.title}><a href={pair.href} target="_blank" rel="noreferrer">{pair.title} ↗</a><br/>{pair.note}</p>)}</details>}
         <details><summary>Métodos y parejas</summary><div className="sources">{schoolMethods.map(([label, href]) => <a key={label} href={href} target="_blank" rel="noreferrer">{label}</a>)}</div></details>
       </details>
-      <details className="symbol-notes"><summary>Fuentes y lectura de Marsella</summary><p>Interpretación propia a partir de la tradición de Marsella. Los enlaces de estudio proceden del índice aportado.</p><div className="sources">{marsellaSources.map(([label, href]) => <a key={href} href={href} target="_blank" rel="noreferrer">{label}</a>)}</div></details>
+      <details className="symbol-notes"><summary>Fuentes y lectura de Marsella</summary><p>Interpretación propia a partir de la tradición de Marsella. Los enlaces de estudio proceden del curso aportado.</p>
+        <p>CBD Tarot de Marseille by Dr. Yoav Ben-Dov. Imágenes bajo CC BY-NC-SA 3.0 para uso no comercial, con atribución y compartir igual.</p>
+        <div className="sources">{[...marsellaSources, ['Licencia CC BY-NC-SA 3.0', 'https://creativecommons.org/licenses/by-nc-sa/3.0/']].map(([label, href]) => <a key={href} href={href} target="_blank" rel="noreferrer">{label}</a>)}</div></details>
     </>
   }
   if (card.guide) return <p>{meaning}</p>

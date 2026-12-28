@@ -133,6 +133,7 @@ function reason(card, question, said) {
   if (card.guide) return fresh('Por qué · ' + name, card.guide.planes ? described(card.guide.planes[1].reading) : described(card.guide.symbol))
   if (card.oracle) return fresh(name, face(card).meaning)
   if (card.tradition === 'angels') return ''
+  if (card.tradition === 'marsella' && !card.inverted) return fresh('Por qué · ' + name, schoolStudy(card).observation)
   const symbol = association(card, question)
   if (symbol?.kind === 'spanish') return fresh(name, traditionalMeaning(card).note)
   if (!symbol?.step) return fresh(name, face(card).meaning)
@@ -226,8 +227,8 @@ export function payload(original, deck, spread, cards, notes, answers, reverse) 
     pregunta: original, mazo: deck, tirada: spread.name,
     ...(cards[0]?.tradition === 'marsella' && { enfoque: 'Marsella: observe gestos, miradas, números y relaciones entre cartas. La escuela de Jodorowsky propone una lectura simbólica del presente. Las inversiones son matices opcionales de esta mesa.' }),
     ...(cards[0]?.tradition === 'marsella' && {
-      estudios: cards.slice(0, 12).map(c => { const s = schoolStudy(c); return s && { pregunta: s.prompt, tema: s.theme } }),
-      parejasEscuela: cards.slice(1, 12).flatMap((c, i) => { const p = schoolPair([cards[i], c]); return p ? [p.theme + '. ' + p.prompt] : [] }),
+      estudios: cards.slice(0, 12).map(c => { const s = schoolStudy(c); return s && { carta: c.title, invertida: !!c.inverted, observacion: s.observation, pregunta: s.prompt, tema: s.theme } }),
+      parejasEscuela: cards.slice(1, 12).flatMap((c, i) => { const p = schoolPair([cards[i], c]); return p ? [p.note] : [] }),
     }),
     ...(contexto.length && { contexto }),
     ...(cards[0]?.guide && { sistema: cards[0].tradition }),
@@ -362,7 +363,7 @@ export function readingMessages(reading, options) {
     'Mazo: ' + mazo,
     guideInstruction(reading.sistema),
     reading.enfoque,
-    reading.estudios && 'Preguntas de observación para esta tirada: ' + reading.estudios.map((s, i) => s ? (i + 1) + '. ' + s.pregunta : '').filter(Boolean).join(' '),
+    reading.estudios && 'Síntesis del curso de Jodorowsky para observar las cartas: ' + reading.estudios.map((s, i) => s ? (i + 1) + '. ' + s.carta + '. ' + (s.invertida ? 'Matice esta observación según la orientación elegida. ' : '') + s.observacion + ' ' + s.pregunta : '').filter(Boolean).join(' '),
     reading.parejasEscuela?.length && 'Temas de parejas del índice: ' + reading.parejasEscuela.join(' '),
     !single && 'Tirada: ' + tirada,
     ...rows,

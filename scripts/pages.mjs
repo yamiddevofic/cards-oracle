@@ -5,6 +5,8 @@ import { originalScan, preview } from '../src/reading/artwork.js'
 import { backs } from '../src/reading/backs.js'
 import { aspects, domains, kierSources, levels, symbolonSources } from '../src/reading/guides.js'
 import { traditionalMeaning } from '../src/reading/heritage.js'
+import { schoolPairsFor, schoolStudy } from '../src/reading/escuelaMarsella.js'
+import { marsellaSources } from '../src/reading/marsella.js'
 import { documented } from '../src/reading/pairings.js'
 import { association } from '../src/reading/traditions.js'
 import { profile } from '../src/reading/links/profiles.js'
@@ -237,6 +239,18 @@ function cardInfo(key, card) {
         ${paragraph(sign)}${paragraph(reading)}`).join('') + sourceLinks(kierSources)
   }
   const tradition = traditionalMeaning(card)
+  if (key === 'marsella') {
+    const study = schoolStudy(card)
+    const pairs = schoolPairsFor(card)
+    return heading('Estudios de la escuela') + paragraph(study.observation) + paragraph(study.prompt) +
+      paragraph('Síntesis propia del curso aportado. Los detalles de la restauración estudiada pueden variar en este mazo.') +
+      sourceLinks(study.links) +
+      (pairs.length ? `<details><summary>Parejas del curso</summary>${pairs.map(pair =>
+        `<h3>${esc(pair.title)}</h3>${paragraph(pair.note)}${sourceLinks([['Publicación original', pair.href]])}`).join('')}</details>` : '') +
+      heading('Créditos de las imágenes') +
+      paragraph('CBD Tarot de Marseille by Dr. Yoav Ben-Dov. Licencia CC BY-NC-SA 3.0 para uso no comercial, con atribución y compartir igual.') +
+      sourceLinks([marsellaSources[0], ['Licencia CC BY-NC-SA 3.0', 'https://creativecommons.org/licenses/by-nc-sa/3.0/']])
+  }
   if (key === 'rider-waite') {
     const symbol = association(card)
     return heading(symbol.label) + paragraph(symbol.image) + paragraph(tradition.note) +
