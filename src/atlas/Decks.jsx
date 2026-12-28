@@ -89,7 +89,7 @@ function Past({ deck }) {
   </>
 }
 
-const People = ({ people }) => <div className="story-people">{people.map(({ name, life, role, text, picture }) => <article key={name} className={picture ? '' : 'story-person-no-picture'}>
+const People = ({ people, deck }) => <div className={deck === 'marsella' ? 'story-people story-people-marsella' : 'story-people'}>{people.map(({ name, life, role, text, picture }) => <article key={name} className={picture ? '' : 'story-person-no-picture'}>
   {picture && <Picture picture={picture}/>}
   <div><h3>{name}</h3><small>{role} · {life}</small><p>{text}</p></div>
 </article>)}</div>
@@ -116,7 +116,7 @@ export default function Decks({ start = '', close, leave, seeCards }) {
       <div key={current + part} className="deck-story">
         {part === 'basics' && <Basics deck={current} seeCards={seeCards} words={[story.lead, ...story.chapters.flatMap(([, ...text]) => text)].join(' ')}/>}
         {part === 'past' && <Past deck={current}/>}
-        {part === 'people' && <People people={story.people}/>}
+        {part === 'people' && <People people={story.people} deck={current}/>}
       </div>
       <div className="pager"><span/><button type="button" className="text-button" onClick={() => after ? setPart(after[0]) : turn(next)}>{after ? 'Siguiente: ' + after[1] : 'Otro mazo: ' + labelOf(next)}<ChevronRight size={17}/></button></div>
     </> : <Shelf open={open}/>}

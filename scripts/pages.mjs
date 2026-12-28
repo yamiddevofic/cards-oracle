@@ -337,7 +337,7 @@ function storyPage(key) {
         <ol>${example.steps.map(([name, text]) => `<li><strong>${esc(name)}</strong>${paragraph(text)}</li>`).join('')}</ol></div>
       ${chapters.map(([title, ...text], i) => heading(title) + text.map(paragraph).join('') +
         (beside[i] ? `<div class="story-figures">${beside[i].map(at => storyFigure(gallery[at])).join('')}</div>` : '')).join('')}
-      ${people.map(one => `<section class="story-one${one.picture ? '' : ' story-person-no-picture'}">${one.picture ? storyFigure(one.picture) : ''}<div><h2>${esc(one.name)}</h2><small>${esc(one.role + ' · ' + one.life)}</small>${paragraph(one.text)}</div></section>`).join('')}
+      ${people.length ? `<div class="${key === 'marsella' ? 'story-people-grid' : 'story-people-list'}">${people.map(one => `<section class="story-one${one.picture ? '' : ' story-person-no-picture'}">${one.picture ? storyFigure(one.picture) : ''}<div><h2>${esc(one.name)}</h2><small>${esc(one.role + ' · ' + one.life)}</small>${paragraph(one.text)}</div></section>`).join('')}</div>` : ''}
       ${unknown ? heading('Lo que no se sabe') + paragraph(unknown) : ''}
       ${sourceLinks(sources)}
       <p>${link(deckPath(key), 'Ver el significado de sus ' + decks[key].length + ' cartas')}</p></div>`,
@@ -368,10 +368,11 @@ export function sitePages() {
     { path: '/tiradas/', name: 'Tiradas de tarot', title: 'Tiradas de tarot y cómo leer cada posición | ' + brand,
       description: 'Desde la carta del día hasta la Cruz Celta, elija una tirada según su pregunta. Descubra qué significa cada posición con ejemplos para practicar.',
       label: 'Guía de tarot', content: () => paragraph('Una pregunta sencilla se lee bien con pocas cartas. Cuando el asunto tiene varias caras, elija una tirada con más posiciones.') + layoutTiles() },
-    { path: '/mazos/', name: 'Historia de los mazos', title: 'Historia y origen de siete mazos de tarot y oráculo | ' + brand,
+    { path: '/mazos/', name: 'Historia de los mazos', title: 'Historia y origen de los mazos de tarot y oráculo | ' + brand,
       description: 'Conozca quién hizo cada mazo, en qué época nació y de dónde salieron sus dibujos, con imágenes históricas y fuentes.',
-      label: 'Guía de tarot', content: () => `<ul class="story-list">${Object.keys(collections).map(key => `<li><a href="${storyPath(key)}">
-        <img src="${preview(cover(key).image)}" width="82" height="142" alt="" loading="lazy"><span><small>${esc(deckStories[key].when)}</small><strong>${esc(collections[key][0])}</strong>${esc(deckStories[key].lead)}</span></a></li>`).join('')}</ul>` },
+      label: 'Guía de tarot', content: () => paragraph('Siga el rastro de las imágenes, los talleres y las personas que dieron forma a cada tradición.') + `<ul class="story-list">${Object.keys(collections).map((key, i) => `<li><a href="${storyPath(key)}">
+        <span class="story-number" aria-hidden="true">${String(i + 1).padStart(2, '0')}</span><img src="${preview(cover(key).image)}" width="82" height="142" alt="" loading="lazy">
+        <span class="story-copy"><small>${esc(deckStories[key].when)}</small><strong>${esc(collections[key][0])}</strong><span class="story-summary">${esc(deckStories[key].lead)}</span></span><span class="story-arrow" aria-hidden="true">↗</span></a></li>`).join('')}</ul>` },
     ...Object.keys(collections).map(storyPage),
     ...layouts.map(layoutPage),
     ...['mensaje', 'frase'].map(kind => {

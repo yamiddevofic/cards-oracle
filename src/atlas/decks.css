@@ -77,6 +77,13 @@
 .story-person-no-picture > div { max-width: 68ch }
 .story-people small { display: block; margin-top: 3px; color: var(--accent); font-size: .9375rem; font-weight: 600 }
 .story-people p { max-width: 56ch; margin-top: 12px; font-size: 1.0625rem; line-height: 1.65 }
+.story-people.story-people-marsella { grid-template-columns: repeat(2, minmax(0, 1fr)); align-items: start; gap: 34px 42px }
+.story-people-marsella article { grid-template-columns: minmax(118px, 148px) minmax(0, 1fr); align-items: start; gap: 20px; min-width: 0 }
+.story-people-marsella article.story-person-no-picture { grid-template-columns: minmax(0, 1fr) }
+.story-people-marsella article:not(.story-person-no-picture) figure { width: 100%; max-width: 148px; justify-self: center }
+.story-people-marsella article:not(.story-person-no-picture) figure img { max-height: 240px; object-fit: contain }
+.story-people-marsella h3 { margin: 0 0 6px; font-size: 1.25rem; line-height: 1.2 }
+.story-people-marsella p { max-width: none; margin-top: 10px; font-size: 1rem; line-height: 1.6 }
 
 @media (max-width: 760px) {
   .story-shelf { grid-template-columns: minmax(0, 1fr) }
@@ -98,4 +105,7 @@
   .story-people article { grid-template-columns: minmax(0, 1fr); gap: 18px }
   .story-people article:not(.story-person-no-picture) figure { justify-self: center }
   .story-people figure img { width: auto; max-width: 100%; max-height: 320px; margin-inline: auto }
+  .story-people.story-people-marsella { grid-template-columns: minmax(0, 1fr); gap: 30px }
+  .story-people-marsella article:not(.story-person-no-picture) figure { width: min(240px, 100%) }
+  .story-people-marsella article:not(.story-person-no-picture) figure img { max-height: 320px }
 }
