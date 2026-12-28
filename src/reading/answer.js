@@ -7,6 +7,7 @@ import { situation, topicOf } from './links/context.js'
 import { plainCards } from './plainCards.js'
 import { asksAhead, asksWhy, described, wantsAdvice } from './intent.js'
 import { schoolStudy } from './escuelaMarsella.js'
+import { marsellaResponse } from './marsella.js'
 
 // The answer of one card to the question, from the place where it fell. It
 // says it in the first sentence and then why. What to do comes only when it
@@ -19,9 +20,16 @@ const views = { now: 0, way: 1, end: 2 }
 const join = (lead, idea) => / (?:a|de)$/.test(lead) && idea.startsWith('el ') ? lead + 'l ' + idea.slice(3)
   : / es$/.test(lead) && /^(?:las|los|unas|unos|sus) /.test(idea) ? lead.slice(0, -2) + 'son ' + idea : lead + ' ' + idea
 
-function idea(card, kind, question) {
+function idea(card, kind, question, lead = '') {
   // What a card describes and what it proposes are not the same when it comes
   // out reversed: the weight of a setback, or putting together what is left.
+  if (card.tradition === 'marsella' && kind !== 'way') {
+    const mode = /a favor|apoyo|recursos?/i.test(lead) ? 'resource'
+      : /dificult|dif[ií]cil|complic|obst[aá]cul|frena|tensi[oó]n|l[ií]mite|pide cuidado/i.test(lead) ? 'challenge'
+        : asksWhy(question) ? 'cause' : card.inverted ? 'shadow' : 'direct'
+    const reading = marsellaResponse(card, mode)
+    if (reading) return reading
+  }
   const theme = combinationIdea(card, association(card, question))
   if (kind === 'now') return thing.test(theme) ? theme : 'la necesidad de ' + theme
   const proposed = profile(card)?.[0] || theme
@@ -68,7 +76,7 @@ function vote(spread, card, index, reverse) {
 
 export function placeAnswer(card, index, spread, question = '') {
   const [kind, lead] = leadOf(spread, index, question)
-  return join(lead, idea(card, kind, question)) + '.'
+  return join(lead, idea(card, kind, question, lead)) + '.'
 }
 
 // Why the card says it, in one or two sentences that only describe.
@@ -77,7 +85,10 @@ export function because(card, kind) {
   if (guide && !guide.planes) return described(guide.views[kind === 'end' ? 2 : 0])
   if (guide || card.oracle) return described(face(card).meaning)
   if (card.tradition === 'waite') return plainCards[card.number - 1][card.inverted ? 1 : 0]
-  if (card.tradition === 'marsella' && !card.inverted) return schoolStudy(card).observation
+  if (card.tradition === 'marsella') {
+    const note = traditionalMeaning(card)?.note
+    return note || schoolStudy(card).observation
+  }
   return described(traditionalMeaning(card)?.note)
 }
 
@@ -85,7 +96,13 @@ export function because(card, kind) {
 export function follow(card, index, spread, question = '') {
   const [kind, lead] = leadOf(spread, index, question)
   // What helps is told by the good side of the card.
-  if (!advises(spread, index, question)) return because(card, lead.includes('a favor') ? 'end' : kind)
+  if (!advises(spread, index, question)) {
+    if (card.tradition === 'marsella' && asksWhy(question)) {
+      const cause = marsellaResponse(card, 'cause')
+      if (cause) return 'La carta señala como posible causa ' + cause + '.'
+    }
+    return because(card, lead.includes('a favor') ? 'end' : kind)
+  }
   // One thing to try and no more. Where the answer is given it is about the
   // matter of the question; in the other places it is the one of the card.
   const doing = step(card, kind, question)

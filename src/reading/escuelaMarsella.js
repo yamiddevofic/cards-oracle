@@ -1,4 +1,5 @@
 import { majorSources, rankSources, courtSources, methodSources } from './cursoFuentes.js'
+import { marsellaMeaning } from './marsella.js'
 
 // Síntesis propias del curso aportado. Las referencias remiten a sus publicaciones.
 export const schoolIndex = 'https://laviainterior.com/escuela-gratuita-de-tarot-iniciatico/'
@@ -66,13 +67,13 @@ export function schoolStudy(card) {
  if (card?.tradition !== 'marsella') return null
  if (card.number <= 22) {
   const i = card.number - 1
-  return { prompt: prompts[i], observation: observations[i],
+  return { prompt: prompts[i], observation: card.inverted ? marsellaMeaning(card).note : observations[i],
    links: learning.map(([key,label]) => [label, majorSources[card.number][key]]) }
  }
  const rank = (card.number - 23) % 14
  const [theme, detail] = rankThemes[rank]
  const href = rank < 10 ? rankSources[rank] : courtSources[rank - 10]
- return { theme, observation: detail + ' ' + fields[card.suit],
+ return { theme, observation: marsellaMeaning(card).note || detail + ' ' + fields[card.suit],
   prompt: '¿Cómo se expresa «' + theme.toLowerCase() + '» en ' + card.suit + '?',
   links: [[rank < 10 ? 'Estudio del número' : 'Estudio de figuras', href]] }
 }
