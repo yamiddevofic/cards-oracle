@@ -1,4 +1,5 @@
 import { face } from './decks.js'
+import { schoolPair } from './escuelaMarsella.js'
 import { paths } from './paths.js'
 import { topicOf } from './links/context.js'
 import { wantsAdvice } from './intent.js'
@@ -141,7 +142,8 @@ export function describe(cards, symbols, question, topic) {
   if (!sources.length && a.tradition === 'waite') sources.push(contrast)
 
   const draft = linkStory(cards, topic, wantsAdvice(question))
-  const story = tailored || (exact && (c || exact.ordered) ? exact.note : [draft?.story, exact?.note].filter(Boolean).join(' ')) ||
+  const study = schoolPair(cards)
+  const story = (study && !cards.some(c => c.inverted) && 'En estas cartas se encuentran ' + study.theme + '. ' + study.prompt) || tailored || (exact && (c || exact.ordered) ? exact.note : [draft?.story, exact?.note].filter(Boolean).join(' ')) ||
     cards.map((card, i) => combinationIdea(card, symbols[i])).join(' → ')
   const test = draft?.test && !story.includes('?') ? draft.test : ''
   return {

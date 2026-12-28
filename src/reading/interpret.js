@@ -5,6 +5,7 @@ import { association, legend, recurring, symbolHint } from './traditions.js'
 import { combinationIdea, combinations } from './combinations.js'
 import { combinedText, highlights, relationshipPrompt, searchContext } from './readingContext.js'
 import { traditionalMeaning } from './heritage.js'
+import { schoolStudy, schoolPair } from './escuelaMarsella.js'
 import { guideHint, guideInstruction } from './guides.js'
 import { keyContexts as contexts, topicOf } from './links/context.js'
 import { cleanContext, contextPrompt, withContext } from './intake.js'
@@ -224,6 +225,10 @@ export function payload(original, deck, spread, cards, notes, answers, reverse) 
   return {
     pregunta: original, mazo: deck, tirada: spread.name,
     ...(cards[0]?.tradition === 'marsella' && { enfoque: 'Marsella: observe gestos, miradas, números y relaciones entre cartas. La escuela de Jodorowsky propone una lectura simbólica del presente. Las inversiones son matices opcionales de esta mesa.' }),
+    ...(cards[0]?.tradition === 'marsella' && {
+      estudios: cards.slice(0, 12).map(c => { const s = schoolStudy(c); return s && { pregunta: s.prompt, tema: s.theme } }),
+      parejasEscuela: cards.slice(1, 12).flatMap((c, i) => { const p = schoolPair([cards[i], c]); return p ? [p.theme + '. ' + p.prompt] : [] }),
+    }),
     ...(contexto.length && { contexto }),
     ...(cards[0]?.guide && { sistema: cards[0].tradition }),
     ...(lore && { asociaciones: lore }),
@@ -357,6 +362,8 @@ export function readingMessages(reading, options) {
     'Mazo: ' + mazo,
     guideInstruction(reading.sistema),
     reading.enfoque,
+    reading.estudios && 'Preguntas de observación para esta tirada: ' + reading.estudios.map((s, i) => s ? (i + 1) + '. ' + s.pregunta : '').filter(Boolean).join(' '),
+    reading.parejasEscuela?.length && 'Temas de parejas del índice: ' + reading.parejasEscuela.join(' '),
     !single && 'Tirada: ' + tirada,
     ...rows,
     palos && 'Asociaciones presentes en la tirada: ' + palos,

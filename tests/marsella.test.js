@@ -28,3 +28,27 @@ test('La consulta recibe el enfoque de la escuela y Fenestra queda como variante
   assert.match(data.tradicion[0], /mesa/i)
   assert.equal(DECK_OPTIONS.find(d => d.value === 'fenestra').hidden, true)
 })
+
+import { schoolStudy, schoolPair } from '../src/reading/escuelaMarsella.js'
+import { combinations } from '../src/reading/combinations.js'
+import { readingMessages } from '../src/reading/interpret.js'
+
+test('El índice vincula cada arcano y los números con sus estudios', () => {
+  const cards = decks.marsella
+  assert.match(schoolStudy(cards[0]).links[0][1], /3jkF57w/)
+  assert.match(schoolStudy(cards[21]).links[0][1], /2IK6djB/)
+  assert.match(schoolStudy(cards[10]).links[0][1], /fb.watch/)
+  assert.equal(schoolStudy(cards[29]).theme, 'Perfección en cuatro ámbitos')
+  for (const card of cards) assert.ok(schoolStudy(card).links.every(([, url]) => url.startsWith('https://')))
+  assert.equal(schoolStudy(decks['rider-waite'][0]), null)
+})
+
+test('Las parejas de la escuela se incorporan a la lectura', () => {
+  const cards = [decks.marsella[0], decks.marsella[20]]
+  assert.equal(schoolPair(cards).theme, 'inicio y realización')
+  const spread = freeSpread(2)
+  const data = payload('¿Qué observo?', 'Marsella', spread, cards)
+  assert.match(data.parejasEscuela[0], /inicio y realización/)
+  assert.match(combinations(cards, spread)[0].story, /inicio y realización/)
+  assert.ok(readingMessages(data).length)
+})

@@ -30,8 +30,22 @@ const majors = [
   ['El Mundo','Integración y realización','El deseo de completar todo puede impedir reconocer lo logrado.','La figura central está rodeada por una corona y cuatro seres. Observe cómo se relaciona el conjunto.'],
   ['El Loco','Movimiento libre y potencial','Avanzar sin dirección puede dejar recursos atrás.','El caminante lleva un atado y un bastón mientras un animal se acerca. Observe su rumbo y su equipaje.'],
 ]
+// Los temas numéricos siguen los títulos del índice aportado.
 const ranks = [
-  ['Inicio','Una posibilidad empieza a tomar forma'],['Encuentro','Dos fuerzas buscan relacionarse'],['Desarrollo','Una idea se organiza y crece'],['Estructura','Lo construido necesita una base'],['Tensión','Un cambio pone a prueba el equilibrio'],['Ajuste','El esfuerzo encuentra una forma más estable'],['Prueba','Conviene evaluar el camino elegido'],['Organización','La energía pide coordinación'],['Maduración','Lo acumulado alcanza intensidad'],['Cierre','Un ciclo llega a su culminación'],['Aprendizaje','Una figura observa y ensaya'],['Movimiento','Una figura lleva el impulso al terreno de la acción'],['Cuidado','Una figura cultiva y administra su capacidad'],['Dirección','Una figura asume responsabilidad por sus recursos'],
+  ['Potencial','Una posibilidad está disponible para desarrollarse'],
+  ['Acumulación','Dos fuerzas se reúnen y preparan el desarrollo'],
+  ['Estallido','Lo reunido puede expresarse como creación o ruptura'],
+  ['Seguridad','Lo construido busca una base estable'],
+  ['Tentación','Un deseo de cambio pone a prueba lo establecido'],
+  ['Belleza','Las partes se reflejan y buscan una relación armónica'],
+  ['Tentación de actuar','La energía disponible pide elegir cómo continuar'],
+  ['Perfección','La organización alcanza una forma completa en su ámbito'],
+  ['Crisis','Una tensión puede abrir paso a una nueva construcción'],
+  ['Cierre','Un ciclo culmina y prepara el siguiente'],
+  ['Aprendizaje','Una figura observa y ensaya'],
+  ['Movimiento','Una figura lleva su impulso al terreno de la acción'],
+  ['Cuidado','Una figura cultiva y administra su capacidad'],
+  ['Dirección','Una figura asume responsabilidad por sus recursos'],
 ]
 const suits = {
   oros: ['Oros','los recursos y el cuerpo','la seguridad material'],
@@ -92,7 +106,6 @@ export function marsellaProfile(card) {
   const action = card.number <= 22 ? majorActions[card.number - 1][reversed] :
     (reversed ? 'revisar cómo se expresa ' : 'observar cómo se desarrolla ') +
     ranks[(card.number - 23) % 14][0].toLowerCase() + ' en ' + suits[card.suit][0].toLowerCase()
-  const next = card.number <= 22 ? 'Al ' + action + ', conviene considerar *.' :
-    'Al ' + action + ', conviene considerar *.'
+  const next = 'Al ' + action + ', conviene considerar *.'
   return [action, next, 'act']
 }

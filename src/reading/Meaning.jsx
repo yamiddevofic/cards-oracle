@@ -5,6 +5,7 @@ import { backs } from './backs'
 import { originalScan } from './artwork'
 import { association } from './traditions'
 import { marsellaSources } from './marsella'
+import { schoolMethods, schoolPairsFor, schoolStudy } from './escuelaMarsella'
 import { traditionalMeaning } from './heritage'
 import { ReadingTools } from './readingTools'
 import { agree } from './profile'
@@ -42,7 +43,22 @@ export default function Meaning({ card, question = '', library }) {
   const symbol = association(card, question)
   const tradition = traditionalMeaning(card)
   const meaning = agree(info.meaning, profile)
-  if (card.tradition === 'marsella') return <>{<p className="keywords">{info.keys}</p>}<p>{meaning}</p><details className="symbol-notes"><summary>Fuentes y lectura de Marsella</summary><p>Interpretación propia a partir de la tradición de Marsella. La escuela de Jodorowsky invita a observar las figuras y sus relaciones.</p><div className="sources">{marsellaSources.map(([label, href]) => <a key={href} href={href} target="_blank" rel="noreferrer">{label}</a>)}</div></details></>
+  if (card.tradition === 'marsella') {
+    const study = schoolStudy(card)
+    const pairs = schoolPairsFor(card)
+    return <>
+      <p className="keywords">{info.keys}</p><p>{meaning}</p>
+      <details className="symbol-notes">
+        <summary>Estudios de la escuela</summary>
+        <p>Para observar la carta, puede preguntarse lo siguiente.</p><p>{study.prompt}</p>
+        <div className="sources">{study.links.map(([label, href]) => <a key={label} href={href} target="_blank" rel="noreferrer">{label}</a>)}</div>
+        {pairs.length > 0 && <details><summary>Parejas del índice</summary>{pairs.map(pair =>
+          <p key={pair.title}><a href={pair.href} target="_blank" rel="noreferrer">{pair.title} ↗</a><br/>{pair.prompt}</p>)}</details>}
+        <details><summary>Métodos y parejas</summary><div className="sources">{schoolMethods.map(([label, href]) => <a key={label} href={href} target="_blank" rel="noreferrer">{label}</a>)}</div></details>
+      </details>
+      <details className="symbol-notes"><summary>Fuentes y lectura de Marsella</summary><p>Interpretación propia a partir de la tradición de Marsella. Los enlaces de estudio proceden del índice aportado.</p><div className="sources">{marsellaSources.map(([label, href]) => <a key={href} href={href} target="_blank" rel="noreferrer">{label}</a>)}</div></details>
+    </>
+  }
   if (card.guide) return <p>{meaning}</p>
   const original = <>
     {info.keys && !info.meaning.startsWith(info.keys) && <p className="keywords">{info.keys}</p>}
