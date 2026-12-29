@@ -2,6 +2,7 @@ import { useMemo, useState } from 'react'
 import { Minus, Plus } from 'lucide-react'
 import { suggestSpread } from '../jess/ideas'
 import { freeSpread, kinds, spreads } from '../reading/spreads'
+import { doubleDeckSteps } from '../reading/oracleTreatise'
 import { Dialog } from './Dialog'
 import Diagram from './Diagram'
 
@@ -47,6 +48,10 @@ export default function SpreadPicker({ initial, question, daily, maximum, revers
       <div className="picker-detail" aria-live="polite">
         <h3>{only ? 'Una carta' : spread.name}</h3>
         <p>{spread.about}</p>
+        {spread.oracleMethod && <details className="oracle-method-guide">
+          <summary>El método, paso a paso</summary>
+          <ol>{doubleDeckSteps.map((step, i) => <li key={i}>{step}</li>)}</ol>
+        </details>}
         {!preset && !only && <div className="amount">
           <button type="button" className="icon" aria-label="Quitar una carta" disabled={amount <= 1} onClick={() => setAmount(String(Math.max(1, total - 1)))}><Minus size={17}/></button>
           <input id="amount" type="number" inputMode="numeric" min={1} max={maximum} step="1" required aria-label="Número de cartas" aria-invalid={!valid}

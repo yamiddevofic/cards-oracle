@@ -1,6 +1,7 @@
 import { Dialog } from './Dialog'
 import Diagram from './Diagram'
 import { oracleFigures } from '../reading/decks'
+import { doubleDeckSteps } from '../reading/oracleTreatise'
 
 export function FigureDialog({ choose, close }) {
   return <Dialog title="Elija su figura" name="figure" close={close}>
@@ -32,6 +33,10 @@ export function RestartDialog({ history, savable, saveCurrent, restart, close })
 export function PositionsDialog({ spread, close }) {
   return <Dialog title={spread.name} name="positions-dialog" close={close}>
     <p className="lead">{spread.about}</p>
+    {spread.oracleMethod && <details className="oracle-method-guide" open>
+      <summary>El método, paso a paso</summary>
+      <ol>{doubleDeckSteps.map((step, i) => <li key={i}>{step}</li>)}</ol>
+    </details>}
     <Diagram points={spread.points} labels width={300} height={170}/>
     <ol className="positions">{spread.positions.map((name, i) => <li key={name}><strong>{spread.positions.length === 1 ? 'Su carta' : name}</strong>{spread.meanings[i]}</li>)}</ol>
     {spread.source && <a href={spread.source} target="_blank" rel="noreferrer">Fuente de la tirada ↗</a>}

@@ -4,13 +4,16 @@ export const oracleTreatise = cards
 
 export const oracleTreatiseSource = 'Tratado completo de cartomancia, «O arte de la adivinación por medio de los naipes»; transcripción aportada al proyecto.'
 
-export const doubleDeckMethod = [
-  'El tratado original mezcla alternando cartas cabeza-pies y pies-cabeza, pide que quien consulta corte con la mano izquierda y toma las primeras 42 cartas. Las reparte en seis montones de siete; pasa una carta superior de cada montón a un séptimo montón y quedan siete montones de seis.',
-  'Después forma una línea de siete con la carta superior de cada montón, dos líneas más con dos cartas de cada montón y tres líneas finales con las 21 cartas restantes. Reserva además una Sota de Oros y un Caballo de Copas sin número como figuras de quien consulta. La mesa digital conserva las 42 cartas y el tablero final de seis líneas de siete.',
-  'Cada línea se lee de derecha a izquierda. Empiece por la primera; si no forma una frase clara para la consulta, examine la siguiente línea completa.',
-  'Si ninguna línea funciona, considere las columnas paralelas desde la derecha. Use número, orientación, copia física y cartas vecinas para matizar, no para forzar una frase.',
-  'Si no aparece un hilo claro, dígalo con sencillez. Trate el tratado como una fuente histórica y recreativa: sus asociaciones sirven como símbolos, no como hechos ni pronósticos.',
-].join(' ')
+export const doubleDeckSteps = [
+  'De dos barajas españolas de 40 cartas se apartan el Caballo de Copas y la Sota de Oros como figuras de consulta. Las otras 78 cartas se numeran; I y II distinguen las dos copias de cada naipe.',
+  'El tratado propone mezclar las 78 cartas alternando cabeza y pies, cortar con la mano izquierda y tomar las primeras 42.',
+  'Reparta esas 42 en seis montones de siete. Pase la carta superior de cada montón a un séptimo montón: quedan siete montones de seis.',
+  'La primera carta de cada montón forma la línea 1; las dos siguientes de cada montón forman las líneas 2 y 3; las 21 restantes forman las líneas 4, 5 y 6. La mesa muestra el tablero final de seis líneas de siete.',
+  'Empiece por la línea inferior. Lea cada línea completa de derecha a izquierda y suba a la siguiente solo si no obtiene una frase clara para la consulta.',
+  'Si ninguna línea funciona, considere las columnas paralelas empezando por la derecha. Use clave, orientación, copia y cartas vecinas para matizar; si no hay un hilo claro, no fuerce una respuesta. El tratado se usa como fuente histórica y recreativa, no como pronóstico.',
+]
+
+export const doubleDeckMethod = doubleDeckSteps.join(' ')
 
 const crossReference = /\b(?:n[uú]mero|n[uú]meros|al lado|junto|cerca|inmediata|inmediato|precedida|precedido|seguida|seguido|acompañada|acompañado)\b/i
 const prediction = /\b(?:predice|predicen|predicción|anuncia|anuncian|presagia|presagian|augura|auguran|advierte|advierten|vaticina|presagio|embarazo|enfermedad|muerte|morir|prisión|duelo|ruina|calumnia|traición|vicioso|infiel|fatal|desgracia|pleito|proceso)\b/i
