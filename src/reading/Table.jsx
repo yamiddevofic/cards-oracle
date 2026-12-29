@@ -147,7 +147,7 @@ export default function Table({ back, stage, spread, deck, picked, revealed, sel
       return <button key={c.number} type="button" className="piece" aria-label={label} title={reading ? spread.positions[i] : undefined}
         style={{ width: seat.size, height: seat.size * ratio, transform: place(seat), zIndex: seat.z }}
         data-raised={!blocked && hover === c.number || undefined}
-        disabled={blocked || dealt || (spread.oracleMethod && !revealed.includes(i) && i !== oracleNext)}
+        disabled={blocked || dealt || (reading && spread.oracleMethod && !revealed.includes(i) && i !== oracleNext)}
         onPointerEnter={e => { if (!blocked && !dealt && e.pointerType !== 'touch') point(true) }}
         onPointerLeave={() => point(false)}
         onPointerDown={e => {
