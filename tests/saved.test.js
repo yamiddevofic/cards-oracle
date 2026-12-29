@@ -35,10 +35,14 @@ test('Lo que explica Jess se guarda aparte de los significados propios, y se edi
 })
 
 test('Solo se guardan referencias a cartas que existen, y lo dañado se descarta', () => {
-  for (const ref of ['', 'otro/1', 'rider-waite/99', 'rider-waite/1,1', 'rider-waite/1,2,3,4', 'angel/-1']) {
+  for (const ref of ['', 'otro/1', 'rider-waite/99', 'rider-waite/1,1', 'rider-waite/1,2,3,4,5,6,7,8', 'angel/-1']) {
     assert.equal(cardsOf(ref), null, ref)
     assert.deepEqual(keepAnswer(shelf(), { ref, text: 'Texto' }), [])
   }
+  const seven = cardsOf('oraculo/1,2,3,4,5,6,7')
+  assert.equal(seven.cards.length, 7)
+  const local7 = shelf()
+  assert.equal(keepAnswer(local7, { ref: 'oraculo/1,2,3,4,5,6,7', text: 'Explicación de una línea.' }, 1000).length, 1)
   const { deck, cards } = cardsOf('rider-waite/-22,45')
   assert.equal(deck, 'rider-waite')
   assert.deepEqual(cards.map(c => [c.number, c.inverted]), [[22, true], [45, false]])

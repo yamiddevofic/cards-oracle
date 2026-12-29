@@ -13,7 +13,7 @@ export function reference(deck, cards, indices) {
 
 // The cards of a reference, as they were lying, or null if there are none.
 export function cardsOf(ref) {
-  const match = /^([a-z-]+)\/(-?\d{1,2}(?:,-?\d{1,2}){0,2})$/.exec(ref)
+  const match = /^([a-z-]+)\/(-?\d{1,2}(?:,-?\d{1,2}){0,6})$/.exec(ref)
   if (!match || !Object.hasOwn(decks, match[1])) return null
   const nums = match[2].split(',').map(Number)
   if (new Set(nums.map(Math.abs)).size !== nums.length) return null
