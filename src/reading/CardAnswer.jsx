@@ -12,6 +12,7 @@ import { agree } from './profile'
 import { withContext } from './intake'
 import { reply, replyData } from './reply'
 import { byHand } from './history'
+import { face } from './decks'
 
 const calm = 900
 
@@ -25,6 +26,7 @@ const calm = 900
 export default function CardAnswer({ cards, index, spread, explore, discuss, replies, reply: given, answered, keep }) {
   const { deck, config, notes, profile, question, clarifications, busy, tired, settings } = useContext(ReadingTools)
   const card = cards[index]
+  const info = face(card)
   const single = cards.length === 1
   const mine = notes[index]
   const ready = agree(cardAnswer({ card, index, spread, question: withContext(question, clarifications), reverse: config.reverse }), profile)
@@ -56,6 +58,7 @@ export default function CardAnswer({ cards, index, spread, explore, discuss, rep
   return <div className="reply">
     {question && <p className="asked" data-no-quote="">{question}</p>}
     <h3>{single ? 'Su respuesta' : spread.positions[index]}</h3>
+    {card.oracle && info.keys && !info.meaning.startsWith(info.keys) && <p className="keywords">{info.keys}</p>}
     {mine?.primary && <p className="own-note" data-no-quote=""><PenLine size={15}/>{mine.text}</p>}
     <p className="reply-text" key={written ? 'jess' : 'table'} data-quote="" aria-live="polite">{written ? text : ready}</p>
     {mine && !mine.primary && <p className="own-note" data-no-quote=""><PenLine size={15}/>{mine.text}</p>}
