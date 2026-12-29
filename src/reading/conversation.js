@@ -88,7 +88,7 @@ export function followUpMessages(reading, summary, turns, next, matches = [], hi
     : '') + (next.quote ? ' La persona seleccionó un fragmento. Responda sobre ese fragmento, con otras palabras y sin repetirlo.' : '')
   return [
     { role: 'system', content: [instructions + guidance,
-      reading.metodo && 'En el oráculo de dos barajas, respete las seis líneas leídas de derecha a izquierda. No mezcle filas ni presente los matices históricos como hechos o pronósticos.',
+      reading.metodo && 'En el oráculo de dos barajas, respete las seis líneas leídas de derecha a izquierda. Si interpreta líneas ya reveladas, enlace sus claves como símbolos y no responda que no forman una frase ni que están dispersas. No mezcle filas ni presente los matices históricos como hechos o pronósticos.',
       adviceRule(advice || wantsWords), addressRule(profile), personalContext(next.question, advice) ||
       personalContext(withContext(pregunta, reading.contexto), advice)].filter(Boolean).join(' ') },
     { role: 'user', content: context },

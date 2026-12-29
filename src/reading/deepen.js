@@ -83,7 +83,7 @@ export function studyMessages(data, group, profile) {
   const oracleSequence = data.metodoOraculo && (cartas.length === 7 || cartas.length === 6)
   const relationTask = oracleSequence
     ? cartas.length === 7
-      ? 'Interprete esta línea completa del tratado en el orden presentado, de derecha a izquierda. Cada carta aporta su clave original en la orientación que salió; use su posición, número, palo, copia I/II y vecindad para enlazarla con la siguiente. Diga si la secuencia forma una frase pertinente; no cambie de línea ni rellene huecos.'
+      ? 'Interprete esta línea completa del tratado en el orden presentado, de derecha a izquierda. Cada carta aporta su clave original en la orientación que salió; use su posición, número, palo, copia I/II y vecindad para enlazarla con la siguiente. Enlace las claves como asociaciones simbólicas de derecha a izquierda y dé el sentido de la secuencia para la consulta aunque no formen una oración literal; nunca diga que están dispersas ni que no forman una frase. No cambie de línea ni rellene huecos.'
       : 'Interprete esta paralela completa del tratado desde la derecha. Las cartas corresponden a las líneas 1 a 6 en ese orden. Use sus claves originales, orientaciones, posiciones y vecindades para explicar el hilo vertical, sin mezclarlo con otras columnas.'
     : 'Una la secuencia del eje indicado: explique cómo esta carta recoge y transforma el sentido de su carta anterior. Si es el origen del eje, establezca el punto de partida. ' + (data.tarot
       ? 'En tarot, puede representar a quien consulta, su energía o rasgos solo cuando la carta y su posición lo sostengan.'

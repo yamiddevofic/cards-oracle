@@ -21,7 +21,7 @@ function layout({ cards, ...spread }) {
 
 const doubleOracleSpread = layout({
   name: 'Oráculo clásico · dos barajas', kind: 'fondo', deck: 'oraculo', oracleMethod: true,
-  about: 'Extensión de 42 cartas: seis líneas de siete. Empiece por la línea inferior y lea cada una de derecha a izquierda; avance solo si no forma una frase clara. Si ninguna funciona, compare las columnas paralelas desde la derecha. La figura de consulta queda aparte.',
+  about: 'Extensión de 42 cartas: seis líneas de siete. Empiece por la línea inferior y lea cada una de derecha a izquierda, enlazando sus claves como símbolos; avance si necesita más contexto. Si ninguna basta, compare las columnas paralelas desde la derecha. La figura de consulta queda aparte.',
   key: [0, 1, 2, 3, 4, 5, 6], why: [0, 1, 2, 3, 4, 5, 6],
   lines: Array.from({ length: 6 }, (_, row) => [
     'Línea ' + (row + 1) + ' · de derecha a izquierda', ...Array.from({ length: 7 }, (_, col) => row * 7 + col + 1),
@@ -31,8 +31,8 @@ const doubleOracleSpread = layout({
     const col = i % 7 + 1
     const edge = col === 1 ? 'extremo derecho' : col === 7 ? 'extremo izquierdo' : 'posición ' + col + ' desde la derecha'
     const meaning = row === 1
-      ? 'Primera línea del oráculo. Léala completa de derecha a izquierda; úsela si forma una frase clara.'
-      : 'Línea de respaldo ' + row + '. Considérela completa solo si las líneas anteriores no forman una frase clara.'
+      ? 'Primera línea del oráculo. Léala completa de derecha a izquierda y enlace sus claves como símbolos.'
+      : 'Línea de respaldo ' + row + '. Úsela completa si las líneas anteriores no bastan para responder.'
     return [
       'Línea ' + row + ' · ' + edge,
       '¿Qué aporta esta carta a la frase de la línea?',

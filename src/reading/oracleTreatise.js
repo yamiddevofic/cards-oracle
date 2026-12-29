@@ -10,8 +10,8 @@ export const doubleDeckSteps = [
   'El tratado propone mezclar las 78 cartas alternando cabeza y pies, cortar con la mano izquierda y tomar las primeras 42.',
   'Reparta esas 42 en seis montones de siete. Pase la carta superior de cada montón a un séptimo montón: quedan siete montones de seis.',
   'La primera carta de cada montón forma la línea 1; las dos siguientes de cada montón forman las líneas 2 y 3; las 21 restantes forman las líneas 4, 5 y 6. La mesa muestra el tablero final de seis líneas de siete.',
-  'Empiece por la línea inferior. Lea cada línea completa de derecha a izquierda y suba a la siguiente solo si no obtiene una frase clara para la consulta.',
-  'Si ninguna línea funciona, considere las columnas paralelas empezando por la derecha. Use clave, orientación, copia y cartas vecinas para matizar; si no hay un hilo claro, no fuerce una respuesta. El tratado se usa como fuente histórica y recreativa, no como pronóstico.',
+  'Empiece por la línea inferior. Lea cada línea completa de derecha a izquierda y enlace sus claves como asociaciones simbólicas; suba a la siguiente si necesita más contexto.',
+  'Si ninguna línea basta por sí sola, considere las columnas paralelas empezando por la derecha. Use clave, orientación, copia y cartas vecinas para construir el sentido; no invente cartas ni pronósticos. El tratado se usa como fuente histórica y recreativa, no como pronóstico.',
 ]
 
 export const doubleDeckMethod = doubleDeckSteps.join(' ')

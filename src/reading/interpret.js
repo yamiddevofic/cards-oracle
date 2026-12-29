@@ -106,9 +106,9 @@ function oracleLocalStory(cards, reading) {
   })
   return [
     reading?.figuraConsultante && 'Figura consultante: ' + reading.figuraConsultante + ' (marcador aparte).',
-    'Método del oráculo: lea las líneas completas reveladas de derecha a izquierda. Empiece por la primera y avance solo si no forma una frase clara para la consulta.' +
-      (lineCount < 6 ? ' Si ninguna de estas ' + lineCount + ' líneas funciona, puede revelar la siguiente.' :
-        ' Si ninguna de las seis funciona, compare las columnas paralelas desde la derecha; no fuerce una respuesta.'),
+    'Método del oráculo: lea las líneas completas reveladas de derecha a izquierda. Empiece por la primera y enlace sus claves como asociaciones simbólicas para construir el sentido; avance a la siguiente si necesita más contexto.' +
+      (lineCount < 6 ? ' Con estas ' + lineCount + ' líneas ya reveladas dé la mejor lectura posible de lo que hay; puede revelar la siguiente.' :
+        ' Si ninguna de las seis basta, compare las columnas paralelas desde la derecha; no invente cartas ni pronósticos.'),
     ...lines,
   ].filter(Boolean).join('\n\n')
 }
@@ -346,15 +346,16 @@ function jointTask(reading, subject) {
   const { tirada, cartas, metodo } = reading
   const spread = spreads.find(s => s.name === tirada)
   const availableRows = Math.floor(cartas.length / 7)
-  const close = wantsAdvice(subject) ? 'Cierre con una acción en imperativo que use un detalle de la consulta o de las aclaraciones. Evite pedir más contexto.'
+  const close = wantsAdvice(subject) ? 'Cierre con una acción en imperativo que use un detalle de la consulta o de las aclaraciones y, si hay cartas, una clave de la lectura. Evite consejos genéricos ajenos y pedir más contexto.'
     : spread?.advice ? 'Cierre con lo que aconseja la carta de «' + spread.positions[spread.advice[0]] + '», en una frase. No añada otros consejos.'
       : 'Termine cuando haya respondido. No dé consejos ni le diga qué hacer.'
   if (metodo) return [
     'Aplique el método histórico de las dos barajas a las ' + availableRows + ' líneas completas reveladas. El orden de las cartas ya está presentado de derecha a izquierda dentro de cada línea.',
     direct,
-    'Empiece por la línea 1. Use la primera línea completa que forme una frase clara; si no la forma, avance entre las líneas disponibles en orden. No mezcle líneas para completar una frase.',
-    availableRows < 6 ? 'Si ninguna línea visible forma una frase clara, dígalo y deje abierta la continuación con la siguiente línea; no intente leer columnas antes de completar las seis.' : 'Solo si ninguna de las seis líneas funciona, compare las columnas paralelas desde la derecha, siguiendo líneas 1 a 6. Si tampoco aparece un hilo claro, dígalo y no fuerce una respuesta.',
-    'Segundo párrafo: indique qué línea o columna utilizó, conecte las cartas en el orden presentado y explique qué aportan la clave original en esa orientación, el lugar, el número, la copia I/II y las vecinas. Use el tratado como contexto simbólico, no como hechos ni pronósticos.',
+    'Las claves de una línea no tienen que formar una oración literal: enlácelas de derecha a izquierda como asociaciones simbólicas y extraiga de ellas una lectura con sentido para la consulta. Nunca responda que las claves están dispersas ni que no forman una frase.',
+    'Empiece por la línea 1. Use la primera línea completa que le permita construir una lectura clara para la consulta; si la línea 1 no basta, avance entre las líneas disponibles en orden. No mezcle líneas para completar una frase.',
+    availableRows < 6 ? 'Aunque la línea visible sea ambigua, apóyese en sus claves, orientaciones, copia I/II y cartas vecinas para dar la mejor respuesta posible con lo revelado y deje abierta la continuación con la siguiente línea; no intente leer columnas antes de completar las seis.' : 'Si ninguna de las seis líneas basta por sí sola, compare las columnas paralelas desde la derecha, siguiendo líneas 1 a 6, y construya el hilo con las claves presentes; no invente cartas ni pronósticos.',
+    'Segundo párrafo: indique qué línea o columna utilizó y enlace las cartas en el orden presentado. Explique qué aportan la clave original en esa orientación, el lugar, el número, la copia I/II y las vecinas, y cómo el conjunto responde a la consulta. Use el tratado como contexto simbólico, no como hechos ni pronósticos.',
     close, 'Hasta 120 palabras en total.',
   ].join(' ')
   const places = spread ? keyPlaces(spread, subject).map(i => '«' + spread.positions[i] + '»') : []
