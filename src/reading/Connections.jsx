@@ -80,7 +80,7 @@ export default function Connections({ groups, cards, focus, inspect, spread, lib
       </label>}
     </div>
     <div aria-live="polite">
-      <div className={'relation-row' + (group.indices.length === 7 && group.sequence ? ' oracle-line' : '') + (group.indices.length === 6 && cards[group.indices[0]]?.oracle ? ' oracle-column' : '')}>
+      <div className={'relation-row' + (group.indices.length > 3 && group.sequence ? ' oracle-line' : '') + (group.indices.length > 3 && !group.sequence ? ' oracle-column' : '')}>
         {group.indices.map(i => {
           const c = cards[i]
           const Tag = inspect && i !== focus ? 'button' : 'div'
