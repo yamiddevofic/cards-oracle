@@ -47,13 +47,21 @@ test('La carta revelada contesta primero y deja la imagen, la tradición y las f
 
 test('El mensaje empieza por la respuesta a la pregunta, con y sin IA', () => {
   for (const spread of spreads) {
-    const picked = deck.slice(0, spread.positions.length)
+    const picked = (spread.oracleMethod ? decks.oraculo : deck).slice(0, spread.positions.length)
     const [first, ...rest] = localReading(question, spread, picked).split('\n\n').filter(part => !part.startsWith('Esta tirada no usó'))
-    assert.ok(first.startsWith(mainAnswer(picked, spread, question)), spread.name)
-    assert.ok(rest.length <= 4, spread.name)
-    const task = readingMessages(payload(question, 'Rider-Waite', spread, picked)).at(-1).content.split('\n').at(-1)
-    assert.match(task, /Primer párrafo: una o dos frases que respondan la consulta de forma directa/)
-    if (spread.key && picked.length > 3) assert.ok(task.includes('«' + spread.positions[spread.key[0]] + '»'), spread.name)
+    if (spread.oracleMethod) {
+      assert.match(first, /^Método del oráculo: lea las líneas completas reveladas de derecha a izquierda\./)
+      assert.match(rest.join('\n'), /Línea 1, de derecha a izquierda:/)
+    } else assert.ok(first.startsWith(mainAnswer(picked, spread, question)), spread.name)
+    assert.ok(rest.length <= (spread.oracleMethod ? 6 : 4), spread.name)
+    const task = readingMessages(payload(question, spread.oracleMethod ? 'Oráculo' : 'Rider-Waite', spread, picked)).at(-1).content.split('\n').at(-1)
+    if (spread.oracleMethod) {
+      assert.match(task, /Aplique el método histórico de las dos barajas/)
+      assert.match(task, /la primera línea completa/)
+    } else {
+      assert.match(task, /Primer párrafo: una o dos frases que respondan la consulta de forma directa/)
+      if (spread.key && picked.length > 3) assert.ok(task.includes('«' + spread.positions[spread.key[0]] + '»'), spread.name)
+    }
   }
   const houses = spreads.find(s => s.name === 'Las doce casas')
   assert.deepEqual([keyPlaces(houses, question), keyPlaces(houses, '¿Cómo cuido mi relación de pareja?')], [[9], [6]])
@@ -121,5 +129,7 @@ test('Fuera de una lectura Jess explica el fragmento sin inventar una tirada', (
   assert.match(system.content, /No saques cartas/)
   assert.match(user.content, /Estoy leyendo: As de Copas\nFragmento: "El As abre un ciclo\."/)
   assert.equal(answer('¿puedo seleccionar una frase y preguntarle?')?.id, 'fragmento')
+  assert.match(answer('¿Puedo citar una respuesta de Jess?').text, /respuesta mía/)
+  assert.match(answer('¿Puedo citar una respuesta de Jess?').text, /queda citada arriba de su pregunta/)
   assert.equal(answer('¿dónde veo la tradición y los símbolos?')?.id, 'detalle')
 })

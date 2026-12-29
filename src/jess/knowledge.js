@@ -98,8 +98,8 @@ export const topics = [
     text: 'Claro que sí. En «Su mensaje» toque «Seguir conversando». Si sacó una sola carta, toque «Seguir preguntando» en su respuesta. Con una IA conectada podemos conversar sobre toda la lectura o sobre una sola carta, siempre con las cartas que ya salieron.',
   },
   {
-    id: 'fragmento', title: '¿Puedo preguntar por una frase?', words: 'frase frases fragmento parte texto palabra seleccionar subrayar marcar entiendo aclarar explicar',
-    text: 'Sí. Seleccione la frase que quiera, en una carta, en el mensaje, en la biblioteca o en la guía, y toque «Preguntar a Jess». Si es de su lectura, se la aclaro con sus cartas a la vista. Para eso necesito una IA conectada.',
+    id: 'fragmento', title: '¿Puedo preguntar por una frase?', words: 'frase frases fragmento parte texto palabra seleccionar subrayar marcar entiendo aclarar explicar cita citar citada respuesta respuestas',
+    text: 'Sí. Seleccione la frase que quiera, en una carta, en el mensaje, en una respuesta mía, en la biblioteca o en la guía, y toque «Preguntar a Jess». La frase queda citada arriba de su pregunta; si es de su lectura, la aclaro con sus cartas y la conversación a la vista. Para eso necesito una IA conectada.',
   },
   {
     id: 'detalle', title: '¿Dónde está el significado de la carta?', words: 'detalle detalles tradicion simbolos simbolo fuentes origen explicacion significado carta profundizar completo',

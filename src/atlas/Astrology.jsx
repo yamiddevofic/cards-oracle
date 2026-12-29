@@ -3,6 +3,7 @@ import { ChevronRight } from 'lucide-react'
 import { Dialog, Tabs } from '../shell/Dialog'
 import { axisOf, decansOf, elements, modes, signOf, signs, solarSign, zodiacSources } from '../lore/zodiac'
 import { planetList, planetNamed, planetOf, planetSources, ruledBy } from '../lore/planets'
+import { astrologyHouseSources } from '../lore/houses'
 import { cardsWith, correspondencesOf } from '../lore/correspondences'
 import { letterOfPlanet, letterOfSign } from '../lore/letters'
 import { drawSky } from '../lore/sky'
@@ -35,6 +36,7 @@ function Wheel({ open }) {
       <span className="zodiac-name"><Glyph sign={sign} size={38}/><span><strong>{sign.name}</strong><small>{elements[sign.element].name}</small></span></span>
       <small>{sign.dates}</small>
     </button>)}</div>
+    <Sources list={[...zodiacSources, ...astrologyHouseSources]}/>
   </>
 }
 
@@ -112,7 +114,7 @@ function Planet({ planet, open, openLore }) {
         })}
       </div>
     </section>
-    <Sources list={planetSources}/>
+    <Sources list={[...planetSources, ...astrologyHouseSources]}/>
   </div>
 }
 
@@ -155,7 +157,7 @@ function Sign({ sign, open, openLore }) {
           {decan ? <small>{decan.degrees} · {decan.planet}</small> : <small>Arcano mayor</small>}</figcaption></figure>
       })}</div>
     </section>
-    <Sources list={zodiacSources}/>
+    <Sources list={[...zodiacSources, ...astrologyHouseSources]}/>
   </div>
 }
 

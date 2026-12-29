@@ -87,8 +87,8 @@ const places = [
   [-1.5, 1], [-0.5, 1], [0.5, 1], [1.5, 1],
 ]
 const leaving = [0, 7, 3, 4, 2, 5, 1, 6]
-const flight = 0.78
-const leaves = order => 0.25 + order * 0.2
+const flight = 0.26
+const leaves = order => 0.25 + order * flight
 export const dealt = leaves(leaving.length - 2) + flight
 
 // Every deck, `age` seconds after the hand touches the tower.
@@ -109,7 +109,7 @@ export function dealing(w, h, age) {
     const push = 60 * u * (1 - 3 * u + 2 * u * u)
     return {
       size, thick, x: mix(tower.x, seat.x, way), y: mix(tower.y, seat.y, way), a: mix(tower.a + wobble(i) * 0.5 * Math.sign(level), seat.a, way),
-      h: thick / 2 + thick * level * (1 - reach(span(t, 0.6, 0.94))) + size * (0.25 + 0.07 * level) * carry(t),
+      h: thick / 2 + thick * level * (1 - way) + size * (0.25 + 0.07 * level) * carry(t),
       // The hand leans the deck toward where it speeds up and holds it back at
       // the end, so that no card slides off.
       tilt: clamp((seat.x - tower.x) / size * push * 0.011, -0.13, 0.13), pitch: clamp((seat.y - tower.y) / size * push * 0.011, -0.13, 0.13),

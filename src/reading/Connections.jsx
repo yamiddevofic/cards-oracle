@@ -6,11 +6,13 @@ import Insight from './Insight'
 import PersonalNote from './PersonalNote'
 import { traditionalMeaning } from './heritage'
 import { kierSources, symbolonSources } from './guides'
+import { oracleTreatiseHref, oracleTreatiseSource } from './oracleTreatise'
 
-function Sources({ group, cards }) {
+function Sources({ group, cards, spread }) {
   const originals = group.indices.map(i => [cards[i], traditionalMeaning(cards[i])]).filter(([, entry]) => entry)
   const { guide, oracle } = cards[group.indices[0]]
-  if (!group.rules.length && !originals.length && !guide) return null
+  const oracleGroup = group.indices.some(i => cards[i]?.oracle)
+  if (!group.rules.length && !originals.length && !guide && !oracleGroup) return null
   const text = combinedText(group)
   const compare = group.rules.some(r => r.kind === 'Trío de un mismo rango') && group.rules[0].kind === 'Rango repetido'
   return <details className="connection-sources" data-quote="" key={group.key}>
@@ -33,6 +35,23 @@ function Sources({ group, cards }) {
       <p>{entry.note}</p>
       <a href={entry.href} target="_blank" rel="noreferrer">{entry.author} · {entry.location} ↗</a>
     </div>)}
+    {oracleGroup && <div>
+      <span>Tratado de 1870 · clave original por orientación</span>
+      <p>Este eje sigue la lectura de líneas y paralelas descrita en esta edición histórica. Hay otras tiradas de baraja española; sus reglas no son universales.</p>
+      {group.indices.map(i => {
+        const card = cards[i]
+        const entry = card.treatise
+        const orientation = card.inverted ? 'reversed' : 'upright'
+        return <div key={i}>
+          <span>{spread?.positions?.[i] || 'Carta ' + (i + 1)} · {card.title} · {card.inverted ? 'invertida' : 'al derecho'}</span>
+          {entry?.[orientation] && <p><strong>Clave:</strong> {entry[orientation]}.</p>}
+          {entry?.detail && <p>{entry.detail}</p>}
+        </div>
+      })}
+      <p>Lectura simbólica y recreativa: el tratado conserva asociaciones antiguas, no hechos ni pronósticos.</p>
+      <a href={oracleTreatiseHref} target="_blank" rel="noreferrer">{oracleTreatiseSource} ↗</a>
+      <a href="https://prestejuan.com/guias/cartomancia-baraja-espanola/" target="_blank" rel="noreferrer">Comparación de otras tiradas documentadas ↗</a>
+    </div>}
     <p>{oracle ? 'La Mesa Roja aplica la relación entre palos a las claves propias de las dos barajas.' :
       'La interpretación aplica estas referencias a las cartas visibles. El texto es una síntesis de La Mesa Roja.'}</p>
   </details>
@@ -61,7 +80,7 @@ export default function Connections({ groups, cards, focus, inspect, spread, lib
       </label>}
     </div>
     <div aria-live="polite">
-      <div className="relation-row">
+      <div className={'relation-row' + (group.indices.length === 7 && group.sequence ? ' oracle-line' : '') + (group.indices.length === 6 && cards[group.indices[0]]?.oracle ? ' oracle-column' : '')}>
         {group.indices.map(i => {
           const c = cards[i]
           const Tag = inspect && i !== focus ? 'button' : 'div'
@@ -69,7 +88,7 @@ export default function Connections({ groups, cards, focus, inspect, spread, lib
             onClick={Tag === 'button' ? () => inspect(i) : undefined}>
             <img src={preview(c.image)} alt="" className={c.inverted ? 'inverse' : ''} loading="eager"/>
             <span>{c.title}{c.inverted && <em>Invertida</em>}</span>
-            {!brief && spread?.source && <span className="connection-position">{spread.positions[i]}</span>}
+            {!brief && (spread?.source || spread?.oracleMethod) && <span className="connection-position">{spread.positions[i]}</span>}
           </Tag>
         })}
       </div>
@@ -77,6 +96,6 @@ export default function Connections({ groups, cards, focus, inspect, spread, lib
     </div>
     {!brief && <PersonalNote key={group.key} cards={cards} indices={group.indices} library={library}/>}
     <Insight {...{ cards, group, spread, library, question }}/>
-    {!brief && <Sources group={group} cards={cards}/>}
+    {!brief && <Sources group={group} cards={cards} spread={spread}/>}
   </div>
 }

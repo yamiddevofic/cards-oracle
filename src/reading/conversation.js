@@ -53,7 +53,7 @@ function questionText(reading, turn) {
   return focus + quote + turn.question.trim()
 }
 
-export function followUpMessages(reading, summary, turns, next, matches = [], hits = [], profile) {
+export function followUpMessages(reading, summary, turns, next, matches = [], hits = [], profile, astrology = []) {
   const { pregunta, mazo, tirada, cartas, simbolos = [], patrones, palos } = reading
   const options = { question: next.question, focus: next.focus, hits }
   const chosen = highlights(reading, options)
@@ -77,6 +77,7 @@ export function followUpMessages(reading, summary, turns, next, matches = [], hi
     personalPrompt(reading, chosen, next.focus),
     contextPrompt(reading.contexto),
     readerPrompt(profile),
+    astrology.length && 'Referencias astrológicas pertinentes: ' + astrology.join(' '),
     reading.balanza && 'Recuento de la tirada: ' + reading.balanza,
   ].filter(Boolean).join('\n')
   const history = turns.map(turn => ({ question: questionText(reading, turn), answer: turn.answer }))
@@ -104,9 +105,9 @@ export async function clarify(config, result, turns, next, signal, update, { car
   const { reading, text } = result
   const history = turns.map(turn => ({ question: questionText(reading, turn), answer: turn.answer }))
   const older = historyWindow(history).length < history.length ? history.slice(0, -2) : []
-  const { matches, hits, details } = await searchContext(config.embeddingModel, reading, questionText(reading, next), {
+  const { matches, hits, details, astrology } = await searchContext(config.embeddingModel, reading, questionText(reading, next), {
     older: older.map(turn => turn.question + '\n' + turn.answer),
-    cache, signal, report, focus: next.focus,
+    cache, signal, report, focus: next.focus, profile,
   })
   if (Number.isInteger(next.focus)) details.push(next.focus)
   signal?.throwIfAborted()
@@ -130,7 +131,7 @@ export async function clarify(config, result, turns, next, signal, update, { car
     const hint = (i === next.focus || asksForLore(next.question)) && correspondenceHint(card)
     return hint ? [card.title + ': ' + hint] : []
   }).slice(0, 12).join('. ')
-  const messages = followUpMessages({ ...reading, cartas, simbolos, ...(lore && { asociaciones: lore }) }, text, turns, next, matches, hits, profile)
+  const messages = followUpMessages({ ...reading, cartas, simbolos, ...(lore && { asociaciones: lore }) }, text, turns, next, matches, hits, profile, astrology)
   const verify = checkAnswer(reading)
   return chat(config, messages, { signal, update, count: cartas.length, check: text => verify(agree(text, profile)) })
 }

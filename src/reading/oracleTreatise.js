@@ -2,7 +2,8 @@ import cards from './oracleTreatise.json' with { type: 'json' }
 
 export const oracleTreatise = cards
 
-export const oracleTreatiseSource = 'Tratado completo de cartomancia, «O arte de la adivinación por medio de los naipes»; transcripción aportada al proyecto.'
+export const oracleTreatiseSource = 'Anónimo (1870), Tratado completo de cartomancia o arte de la adivinación por medio de los naipes. González y Comp., Editores. Repositorio Institucional de la UNAM.'
+export const oracleTreatiseHref = 'https://repositorio.unam.mx/contenidos/4011473'
 
 export const doubleDeckSteps = [
   'De dos barajas españolas de 40 cartas se apartan el Caballo de Copas y la Sota de Oros como figuras de consulta. Las otras 78 cartas se numeran; I y II distinguen las dos copias de cada naipe.',

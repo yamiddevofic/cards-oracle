@@ -37,7 +37,7 @@ const doubleOracleSpread = layout({
       'Línea ' + row + ' · ' + edge,
       '¿Qué aporta esta carta a la frase de la línea?',
       meaning,
-      ['now', row === 1 ? 'En la primera frase aparece' : 'Si hace falta continuar, aparece'],
+      ['now', row === 1 ? 'Lo primero que aparece es' : 'Si hace falta continuar, lo siguiente es'],
       4 - col,
       3.5 - row,
     ]

@@ -7,7 +7,7 @@ import { cut, decks, face, shuffle } from '../src/reading/decks.js'
 import { spreads, freeSpread } from '../src/reading/spreads.js'
 import { grid, ratio } from '../src/reading/layout.js'
 import { keyPlaces, mainAnswer } from '../src/reading/answer.js'
-import { interpret, localReading, payload, readingMessages } from '../src/reading/interpret.js'
+import { interpret, localReading, payload, readingMessages, readingSoFar } from '../src/reading/interpret.js'
 import { checkReading, ReadingMismatch } from '../src/reading/checkReading.js'
 import { DECK_OPTIONS } from '../src/constants/decks.js'
 import { backs, backRegion, backStyle, isBack } from '../src/reading/backs.js'
@@ -79,7 +79,7 @@ test('El oráculo reserva dos figuras de la primera baraja y mantiene la segunda
 })
 
 test('Las posiciones visibles y los mensajes cubren todas las tiradas y los 78 tamaños libres', () => {
-  assert.deepEqual(spreads.map(s => s.positions.length), [3, 6, 9, 11, 3, 3, 3, 5, 5, 7, 12])
+  assert.deepEqual(spreads.map(s => s.positions.length), [3, 6, 9, 11, 3, 3, 3, 5, 5, 7, 12, 42])
   assert.equal(spreads[3].name, 'Cruz Celta')
   assert.equal(spreads[3].positions[10], 'Síntesis')
   for (const spread of [...spreads, ...Array.from({ length: 78 }, (_, i) => freeSpread(i + 1))]) {
@@ -99,15 +99,38 @@ test('Las posiciones visibles y los mensajes cubren todas las tiradas y los 78 t
     const text = localReading('¿Cómo avanza mi proyecto?', spread, cards)
     // The answer and the card that gives it. The rest is one tap away.
     const [main] = keyPlaces(spread, '¿Cómo avanza mi proyecto?')
-    assert.ok(!text.includes('undefined') && text.startsWith(mainAnswer(cards, spread, '¿Cómo avanza mi proyecto?')))
+    if (spread.oracleMethod) assert.match(text, /^Método del oráculo: lea las líneas completas reveladas de derecha a izquierda\./)
+    else assert.ok(text.startsWith(mainAnswer(cards, spread, '¿Cómo avanza mi proyecto?')))
+    assert.ok(!text.includes('undefined'))
     assert.ok(text.includes(cards[main].title.replace(/ · I+$/, '')), spread.name)
     assert.equal(payload('Pregunta', 'Oráculo', spread, cards).cartas.length, count)
   }
 })
 
+test('El oráculo de 42 cartas deja leer solo las filas completas y reserva las columnas para el final', () => {
+  const spread = spreads.find(item => item.oracleMethod)
+  const picked = decks.oraculo.slice(0, 42)
+  const partial = count => readingSoFar({ question: '¿Cómo avanza mi proyecto?', deckName: 'Oráculo', spread, picked,
+    revealed: Array.from({ length: count }, (_, i) => i) })
+  const first = partial(7).reading
+  assert.equal(first.cartas.length, 7)
+  assert.deepEqual(first.relaciones.map(group => group.axis), ['Línea 1 · de derecha a izquierda'])
+  assert.equal(first.relaciones[0].indices.length, 7)
+  assert.ok(!JSON.stringify(first).includes(picked[7].title))
+  assert.match(localReading('¿Cómo avanza mi proyecto?', spread, picked.slice(0, 7), first), /Línea 1, de derecha a izquierda:/)
+  const twoRows = partial(14).reading
+  assert.deepEqual(twoRows.relaciones.map(group => group.indices.length), [7, 7])
+  const complete = partial(42).reading
+  assert.equal(complete.relaciones.filter(group => group.indices.length === 7).length, 6)
+  assert.equal(complete.relaciones.filter(group => group.indices.length === 6).length, 7)
+})
+
 test('La consulta compacta usa la clave de la orientación correcta y solo envía la credencial a OpenRouter', async t => {
   const data = payload('¿Cómo aprender?', 'Oráculo', freeSpread(1), [{ ...decks.oraculo[0], inverted: true }])
-  assert.deepEqual(data.cartas[0], { posición: 'Carta 1', carta: 'As de Oros (primera baraja)', orientación: 'invertida', claves: 'La desgracia', significado: decks.oraculo[0].reversed.meaning })
+  const { lugar, preguntaDePosición, ...card } = data.cartas[0]
+  assert.deepEqual(card, { posición: 'Carta 1', carta: 'As de Oros (primera baraja)', orientación: 'invertida', claves: 'La desgracia', significado: decks.oraculo[0].reversed.meaning })
+  assert.equal(lugar, freeSpread(1).meanings[0])
+  assert.equal(preguntaDePosición, freeSpread(1).prompts[0])
   const calls = []
   t.mock.method(globalThis, 'fetch', async (url, options) => {
     calls.push({ url, ...options })
@@ -123,7 +146,7 @@ test('La consulta compacta usa la clave de la orientación correcta y solo enví
     const { messages } = JSON.parse(body)
     assert.deepEqual(messages, readingMessages(data))
     assert.match(messages.at(-1).content, /Mazo: Oráculo\b/)
-    assert.match(messages.at(-1).content, /Carta: As de Oros \(primera baraja\) \(invertida\)\nClaves: La desgracia/)
+    assert.match(messages.at(-1).content, /Carta: As de Oros \(primera baraja\) \(invertida\)\nPosición: Carta 1\nSentido de esta posición: [^\n]+\nClaves: La desgracia/)
     assert.doesNotMatch(messages.at(-1).content, /El mundo/)
     assert.doesNotMatch(body, /dummy|\.jpg|\.png/)
   }
@@ -214,13 +237,14 @@ test('La carta del día enfoca la lectura en hoy y no introduce el tema legal de
     const advice = question.startsWith('¿Qué debo')
     assert.match(user.content, advice ? /Idea para hoy/ : /Enfoque la respuesta en el día de hoy/)
     assert.match(user.content, advice ? /una única acción/ : /sin dar consejos/)
-    assert.match(user.content, /Carta: Justicia \(al derecho\)\nClaves: Equilibrio, Igualdad, Imparcialidad/)
+    assert.match(user.content, /Carta: Justicia \(al derecho\)\nPosición: Carta 1\nSentido de esta posición: [^\n]+\nClaves: Equilibrio, Igualdad, Imparcialidad/)
     assert.match(user.content, /Mazo: Fenestra/)
-    assert.doesNotMatch(user.content, /legal|Tirada libre|Carta 1/i)
+    assert.doesNotMatch(user.content, /legal|Tirada libre/i)
+    assert.match(user.content, /Posición: Carta 1/)
     assert.ok(user.content.includes(question))
   }
   const inverted = readingMessages(payload('carta del día', 'Fenestra', freeSpread(1), [{ ...justice, inverted: true }])).at(-1)
-  assert.match(inverted.content, /Carta: Justicia \(invertida\)\nClaves: Injusticia, Desequilibrio, Parcialidad/)
+  assert.match(inverted.content, /Carta: Justicia \(invertida\)\nPosición: Carta 1\nSentido de esta posición: [^\n]+\nClaves: Injusticia, Desequilibrio, Parcialidad/)
   assert.doesNotMatch(inverted.content, /Igualdad/)
   assert.ok(justice.upright.keys.includes('Cuestiones legales'))
 })

@@ -25,6 +25,10 @@
 .connection-heading label:focus-within { outline: 2px solid var(--gold); outline-offset: 2px }
 .connection-heading select { position: absolute; inset: 0; width: 100%; height: 100%; opacity: 0; cursor: pointer }
 .relation-row { align-items: stretch; margin: 13px 0 }
+.relation-row.oracle-line { justify-content: flex-start; overflow-x: auto; overscroll-behavior-inline: contain; padding: 3px 2px 9px; scrollbar-width: thin }
+.oracle-line .connection-card { flex: 0 0 68px }
+.oracle-line .connection-card img { height: 76px }
+.oracle-column .connection-card { flex-basis: 58px }
 .connection-card {
   flex: 1;
   min-width: 0;
@@ -74,6 +78,9 @@ dialog .memory-status { font-size: 12px; color: #c5d0ce; margin: -8px auto 12px 
   .connection-heading h3 { font-size: 21px }
   .relation-row { gap: 6px }
   .connection-card img { height: 57px }
+  .oracle-line .connection-card { flex-basis: 56px; font-size: 10px }
+  .oracle-line .connection-card img { height: 64px }
+  .oracle-column .connection-card { flex-basis: 48px; font-size: 10px }
 }
 
 .connection-tools, .ai-response > span, .connection-tools > span {

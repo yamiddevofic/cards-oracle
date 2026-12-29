@@ -6,6 +6,7 @@ import { wantsAdvice } from './intent.js'
 import { linkStory, profile } from './links/profiles.js'
 import { association } from './traditions.js'
 import { oracleThemes } from './oracle.js'
+import { oracleTreatiseText } from './oracleTreatise.js'
 import { contrast, documented, exampleSources, repeatedRank, suitRule, trioTradition } from './pairings.js'
 
 // Short noun phrases derived from the 40-card deck's own descriptions.
@@ -124,7 +125,13 @@ function example([left, center, right], symbols, question, topic) {
   }
 }
 
-export function describe(cards, symbols, question, topic) {
+export function describe(cards, symbols, question, topic, axis = '') {
+  if ([6, 7].includes(cards.length) && cards.every(card => card.oracle)) {
+    const label = cards.length === 7 ? axis + ', leída de derecha a izquierda' : axis + ', siguiendo las líneas 1 a 6'
+    const story = label + ': ' + cards.map(card =>
+      card.title + ' (' + (card.inverted ? 'invertida' : 'al derecho') + ') — ' + oracleTreatiseText(card, 160)).join(' → ')
+    return { text: story, story, test: '', rules: [], specific: true }
+  }
   const [a, b, c] = cards
   const exact = documented(cards)
   const rank = repeatedRank(cards)
@@ -159,7 +166,7 @@ export function combinations(cards, spread, question = '', revealed) {
   const topic = topicOf(question)
   return paths(cards.length, spread, revealed).map(path => {
     const { indices } = path
-    const relation = describe(indices.map(n => cards[n]), indices.map(n => symbols[n]), question, topic)
+    const relation = describe(indices.map(n => cards[n]), indices.map(n => symbols[n]), question, topic, path.axis)
     return { ...path, ...relation }
   })
 }

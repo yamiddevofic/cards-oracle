@@ -30,7 +30,7 @@ test('Las cartas se comparten con su mazo, sentido y texto, sin adjuntar datos d
 
 test('Se reconstruyen las tiradas a partir de referencias locales, sin preguntas, figuras ni notas', () => {
   for (const [deck, cards] of Object.entries(decks)) {
-    for (const spread of [...spreads, freeSpread(1), freeSpread(2), freeSpread(cards.length)]) {
+    for (const spread of [...spreads.filter(item => !item.oracleMethod || deck === 'oraculo'), freeSpread(1), freeSpread(2), freeSpread(cards.length)]) {
       const picked = cards.slice().reverse().slice(0, spread.positions.length).map((c, i) => ({
         ...c, inverted: Boolean(c.reversed && i % 2 === 0), question: 'secreto', figure: 'secreto', notes: 'secreto',
       }))

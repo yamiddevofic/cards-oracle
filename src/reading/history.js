@@ -25,8 +25,9 @@ function copyTurn({ question, quote, focus, answer, by }) {
 
 // Preserve the order of the semantic matches without persisting vectors,
 // generated prompts or source URLs. Earlier backups lack this optional field.
-function copyResult({ text, by, hits }, count) {
+function copyResult({ text, by, hits, revealed }, count) {
   const result = { text, by }
+  if (Number.isSafeInteger(revealed) && revealed >= 7 && revealed < count && revealed % 7 === 0) result.revealed = revealed
   if (Array.isArray(hits)) {
     const keys = hits.slice(0, 3).filter(k => typeof k === 'string' && /^\d{1,2}(-\d{1,2}){1,2}$/.test(k) &&
       k.split('-').every(n => Number(n) < count))

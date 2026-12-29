@@ -14,6 +14,25 @@
 .birth-sheet { display: grid; gap: 26px }
 .birth-sheet h3 { margin-bottom: 12px; font-size: 1.0625rem }
 .birth-sheet > section > .meta { margin-top: 10px }
+.birth-astrology { padding: 18px; border-radius: var(--radius); background: var(--raised); line-height: 1.55 }
+.birth-astrology-intro { margin: 0 0 14px }
+.birth-astrology-steps { display: grid; gap: 9px; margin: 0; padding: 0; list-style: none }
+.birth-astrology-steps li { display: grid; grid-template-columns: 30px minmax(0, 1fr); gap: 11px; align-items: start; padding: 12px; border-radius: calc(var(--radius) * .72); background: #00000012 }
+.birth-step-number { display: grid; width: 28px; height: 28px; place-items: center; border: 1px solid color-mix(in srgb, var(--accent) 55%, transparent); border-radius: 50%; color: var(--accent); font-size: .875rem; font-weight: 700 }
+.birth-astrology-steps small { display: block; margin: 1px 0 4px; color: var(--accent); font-size: .75rem; font-weight: 700; letter-spacing: .065em }
+.birth-astrology-steps p { margin: 0; line-height: 1.5 }
+.birth-astrology p strong { color: var(--accent) }
+.birth-house-question { margin-top: 16px; padding-top: 15px; border-top: 1px solid #ffffff20 }
+.birth-house-question > p:first-child { margin-bottom: 0 }
+.birth-house-answers { display: flex; flex-wrap: wrap; gap: 8px; margin: 10px 0 }
+.birth-house-answers button { padding: 8px 12px; border: 1px solid #ffffff35; border-radius: 18px; color: var(--paper); background: transparent }
+.birth-house-answers button[aria-pressed=true] { color: var(--accent); border-color: var(--accent); background: #f1d7a115 }
+.birth-house-selects { display: grid; gap: 12px; margin-top: 12px; padding: 13px; border-radius: calc(var(--radius) * .72); background: #00000012 }
+.birth-house-selects label { display: grid; gap: 6px; min-width: 0 }
+.birth-house-selects label > span { color: var(--muted); font-size: .875rem; font-weight: 600 }
+.dialog-body .birth-house-selects select { width: 100%; min-height: 44px; padding: 0 12px; border: 1px solid #ffffff2e; border-radius: 12px; color: var(--paper); background: var(--raised); }
+.dialog-body .birth-house-selects select:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px }
+.birth-house-selects .meta { margin: 0; line-height: 1.45 }
 .birth-top { display: grid; grid-template-columns: 1fr 1.6fr; gap: 12px }
 .birth-box { display: flex; align-items: center; gap: 14px; min-width: 0; min-height: 78px; padding: 12px 16px; border-radius: var(--radius); background: var(--raised); text-align: left }
 .birth-box > span:last-of-type { min-width: 0; line-height: 1.3 }
@@ -37,6 +56,9 @@ button.birth-box > svg { margin-left: auto; color: var(--muted) }
 .five b { font-size: 1.75rem; line-height: 1; color: var(--accent); font-variant-numeric: tabular-nums }
 .five span { font-size: .875rem; font-weight: 600 }
 @media (max-width: 520px) {
+  .birth-astrology { padding: 14px }
+  .birth-astrology-steps { gap: 7px }
+  .birth-astrology-steps li { padding: 10px }
   .birth-parts { gap: 8px }
   .birth-top { grid-template-columns: minmax(0, 1fr) }
   .birth-box { min-height: 66px }

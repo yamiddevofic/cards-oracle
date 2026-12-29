@@ -37,7 +37,8 @@ export function Study({ index, spread, picked, revealed, question, detail, explo
   const wide = detail && !!card.guide
   const share = cardShare(deck, card)
   const next = picked.findIndex((_, i) => !revealed.includes(i))
-  const target = index + 1 < total ? index + 1 : next
+  const oracleRowComplete = spread.oracleMethod && index === revealed.at(-1) && revealed.length % 7 === 0 && revealed.length < total
+  const target = oracleRowComplete ? -1 : index + 1 < total ? index + 1 : next
   const groups = around(combinations(picked, spread, question, revealed), index)
   const face = card.reversed ? card.inverted ? 'Invertida' : 'Al derecho' : ''
   return <Dialog title={card.guide?.title || card.title} name="study" kind={wide ? 'wide' : 'side'} close={close} quote={share} view={index + (detail ? ' detalle' : '')}
@@ -55,18 +56,18 @@ export function Study({ index, spread, picked, revealed, question, detail, explo
       <CardAnswer key={index} cards={picked} index={index} spread={spread} explore={explore} discuss={discuss} {...{ replies, reply, answered, keep }}/>
       {total > 1 && <Connections key={'vecinas' + index} brief cards={picked} focus={index} {...{ spread, groups, inspect, question }}/>}
     </div>
-    {detail && <Detail key={index} {...{ card, index, picked, spread, groups, question, inspect, flat }}/>}
+    {detail && <Detail key={index} {...{ card, index, picked, revealed, spread, groups, question, inspect, flat }}/>}
   </Dialog>
 }
 
-function Detail({ card, index, picked, spread, groups, question, inspect, flat }) {
+function Detail({ card, index, picked, revealed, spread, groups, question, inspect, flat }) {
   const { notes, config } = useContext(ReadingTools)
   const [tab, go] = useState('meaning')
   // The summary saves reading the rest. Without an AI there is none to offer first.
   const mute = config.provider === 'basic'
   const several = picked.length > 1
   const neighbours = <Connections cards={picked} focus={index} {...{ spread, groups, inspect, question }}/>
-  const summary = <CardSummary cards={picked} index={index} spread={spread}/>
+  const summary = <CardSummary cards={picked} index={index} spread={spread} revealed={revealed}/>
   if (card.guide) return <DeckGuide titled card={card} cards={picked} index={index} summary={summary} context={several && neighbours}/>
   return <div>
     {flat && <CardTitle card={card}/>}
@@ -123,6 +124,9 @@ export function Message({ question, result, deckName, spread, picked, close, vis
         </div>}
         {written && result.reading?.balanza && <p className="note">{result.reading.balanza}</p>}
         <Prose text={result.text}/>
+        {spread.oracleMethod && result.revealed && result.revealed < spread.positions.length && <p className="note">
+          Jess leyó las primeras {result.revealed / 7} de 6 líneas. Cierre este mensaje para revelar la siguiente; las paralelas se leen cuando las seis líneas estén completas.
+        </p>}
         {result.notesChanged && <div className="note" role="status">
           Cambió sus notas después de recibir este mensaje.
           <div className="note-actions"><button type="button" className="text-button" disabled={!!thread.pending} onClick={revise}>Actualizar el mensaje</button></div>
@@ -141,7 +145,8 @@ export function Message({ question, result, deckName, spread, picked, close, vis
           <img loading="lazy" src={preview(card.image)} alt="" className={card.inverted ? 'inverse' : ''}/>
           <span>{spread.positions[i]}<strong>{card.title}</strong>{card.inverted && 'Invertida'}</span><ChevronRight size={18}/>
         </button></li>)}</ul>
-        <ShareButton item={spreadShare(deck, spread, picked)} className="chip"><Share2 size={16}/>Compartir la tirada</ShareButton>
+        {(!spread.oracleMethod || !result.revealed || result.revealed === spread.positions.length) &&
+          <ShareButton item={spreadShare(deck, spread, picked)} className="chip"><Share2 size={16}/>Compartir la tirada</ShareButton>}
       </div>}
       {!!groups?.length && <div hidden={tab !== 'links'}>
         <Connections cards={picked} spread={spread} question={withContext(question, answers)} groups={highlights(result.reading, { hits: result.hits })}/>

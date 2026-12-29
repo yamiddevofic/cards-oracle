@@ -12,11 +12,11 @@ const unsaved = 'No se pudieron guardar las respuestas. El navegador no tiene es
 
 // What the date says, on its own sheet: the question and its result are not
 // mixed on the same screen.
-function Results({ name, date, close, back, next, openLore }) {
+function Results({ name, date, profile, onProfileChange, close, back, next, openLore }) {
   return <Dialog title={'La fecha de ' + name} status="Signo, números y carta natal" name="birth-results" close={close} footer={<>
     <button type="button" className="text-button" onClick={back}>Corregir la fecha</button>
     <button type="button" className="primary" onClick={next}>Continuar</button>
-  </>}><BirthSheet date={date} openLore={openLore}/></Dialog>
+  </>}><BirthSheet date={date} openLore={openLore} profile={profile} onProfileChange={onProfileChange}/></Dialog>
 }
 
 // The answers to one question. `advance` goes on after a single tap, with an
@@ -44,7 +44,7 @@ function Answers({ question, draft, edit, advance }) {
 const answered = ({ id }, draft) => !!draft[id]?.trim()
 
 function Privacy({ config }) {
-  return <p className="privacy-note"><Lock size={15}/><span>Se guarda con cifrado en este navegador. {config.provider === 'basic' ? 'Si activa una IA, recibirá' : 'La IA recibe'} la edad, el signo, los números y la carta natal, nunca la fecha exacta.</span></p>
+  return <p className="privacy-note"><Lock size={15}/><span>Se guarda con cifrado en este navegador. {config.provider === 'basic' ? 'Si activa una IA, recibirá' : 'La IA recibe'} la edad, el signo, los números, la carta natal y las casas que indique, nunca la fecha exacta.</span></p>
 }
 
 // Before the first reading of somebody: one question after another, all of
@@ -61,7 +61,7 @@ function Interview({ person: { name, profile }, role, config, save, skip, close,
   const back = step ? { go: () => go(step - 1) } : { go: skip, label: 'Ahora no' }
   const forward = value => { if (step + 1 < asked(value).length || !emptyProfile(cleanProfile(value))) go(step + 1); else skip() }
   const advance = value => { if (question.id === 'nacimiento' && validBirthDate(value.nacimiento)) reveal(true); else forward(value) }
-  if (results) return <Results {...{ name, close, openLore }} date={draft.nacimiento} back={() => reveal(false)} next={() => { reveal(false); forward(draft) }}/>
+  if (results) return <Results {...{ name, close, openLore }} profile={draft} onProfileChange={edit} date={draft.nacimiento} back={() => reveal(false)} next={() => { reveal(false); forward(draft) }}/>
   async function finish(answer) {
     try { await save(draft, answer === 'yes') } catch { warn(unsaved) }
   }
@@ -91,7 +91,7 @@ function Summary({ person: { name, profile, today }, config, save, close, openLo
   const question = questions[open]
   const birth = birthDetails(draft.nacimiento)
   const done = () => show(null)
-  if (results && birth) return <Results {...{ name, close, openLore }} date={draft.nacimiento} back={() => { reveal(false); show(questions.findIndex(({ id }) => id === 'nacimiento')) }} next={() => reveal(false)}/>
+  if (results && birth) return <Results {...{ name, close, openLore }} profile={draft} onProfileChange={edit} date={draft.nacimiento} back={() => { reveal(false); show(questions.findIndex(({ id }) => id === 'nacimiento')) }} next={() => reveal(false)}/>
   if (question) return <StepDialog title={question.title} why={question.why} close={close} back={{ go: done }}
     next={<button type="button" className="primary" onClick={done}>Listo</button>}><Answers {...{ question, draft, edit }} advance={done}/></StepDialog>
   return <Dialog title={name} status="Lo que tengo en cuenta en sus lecturas" name="profile" close={close} footer={<>

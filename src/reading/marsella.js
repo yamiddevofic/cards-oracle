@@ -59,7 +59,7 @@ const suits = {
 }
 const names = ['As','Dos','Tres','Cuatro','Cinco','Seis','Siete','Ocho','Nueve','Diez','Sota','Caballero','Reina','Rey']
 export function marsellaCards() {
-  const major = majors.map(([title, keys, reverse, scene, direct, resource, challenge, cause], i) => ({
+  const major = majors.map(([title, keys, reverse, scene, direct, resource, , cause], i) => ({
     number: i + 1, title, image: '/images/marsella/' + (i + 1) + '.jpg', tradition: 'marsella', scene,
     upright: { keys, meaning: keys + '. ' + direct + '. A favor, ' + resource + '. El riesgo es ' + cause + '.' },
     reversed: { keys: reverse, meaning: reverse + ' La dificultad puede aparecer al ' + cause + '.' },

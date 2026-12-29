@@ -25,7 +25,7 @@ test('Las imágenes históricas existen, dicen de quién son y funcionan sin con
   for (const { src, alt, caption, credit, href, width, height } of storyPictures) {
     assert.ok(existsSync('public' + src), src)
     assert.ok(alt && caption && width && height, src)
-    assert.match(credit, /dominio público|CC0/i, src)
+    assert.match(credit, /dominio público|CC0|CC BY-SA/i, src)
     assert.match(href, /^https:\/\/commons\.wikimedia\.org\/wiki\/File:/)
     assert.ok(files.includes(src), src)
   }
@@ -40,7 +40,7 @@ test('El oráculo repite todos los naipes menos las dos figuras de quien consult
 test('Cada mazo se enseña de lo básico al detalle, y las cuentas cuadran', () => {
   for (const { value } of DECK_OPTIONS) {
     const { points, groups, example, beside } = deckLessons[value], all = decks[value]
-    assert.equal(points.length, 3, value)
+    assert.equal(points.length, value === 'oraculo' ? 4 : 3, value)
     assert.equal(groups.reduce((sum, { count }) => sum + count, 0), all.length, value + ': los grupos suman el mazo')
     for (const { name, card } of groups) assert.ok(all[card], name)
     // The sample card of a suit belongs to it.

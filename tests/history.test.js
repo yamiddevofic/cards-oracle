@@ -52,7 +52,7 @@ test('La lectura se reabre sin mezclar y el chat se guarda en la misma entrada',
 
 test('Las tiradas libres de todos los mazos, las dos figuras y los cuatro diseños conservan cada posición', () => {
   for (const [deck, cards] of Object.entries(decks)) {
-    for (const spread of [...spreads, freeSpread(1), freeSpread(cards.length)]) {
+    for (const spread of [...spreads.filter(item => !item.oracleMethod || deck === 'oraculo'), freeSpread(1), freeSpread(cards.length)]) {
       for (const figure of deck === 'oraculo' ? oracleFigures : [null]) {
         const picked = cards.slice().reverse().slice(0, spread.points.length).map((c, i) => ({ ...c, inverted: !!c.reversed && i % 2 === 0 }))
         const data = snapshot({ ...reading, deck, spread, picked, figure })
@@ -101,4 +101,18 @@ test('Las respuestas parciales, cartas inventadas e importaciones dañadas no pi
   assert.throws(() => importBackup(storage, JSON.stringify(file)))
   assert.throws(() => importBackup(storage, '{}'))
   assert.equal(listReadings(storage).records[0].id, saved.id)
+})
+
+test('El historial conserva la cantidad de filas del oráculo que ya se leyeron', () => {
+  const storage = memory()
+  const spread = spreads.find(item => item.oracleMethod)
+  const picked = decks.oraculo.slice(0, spread.positions.length)
+  const partial = { deck: 'oraculo', question: '¿Cómo avanza?', spread, picked, figure: oracleFigures[0], person: '',
+    result: { text: 'La primera línea deja un mensaje.', by: 'Jess', reading: {}, revealed: 14 }, turns: [] }
+  const saved = saveReading(storage, partial)
+  const [restored] = listReadings(storage).records
+  assert.equal(restored.id, saved.id)
+  assert.equal(restored.result.revealed, 14)
+  assert.equal(restored.picked.length, 42)
+  assert.equal(restore({ ...snapshot(partial), result: { text: 'Mensaje', by: 'Jess', revealed: 15 } }).result.revealed, undefined)
 })

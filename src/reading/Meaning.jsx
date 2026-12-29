@@ -9,7 +9,7 @@ import { schoolMethods, schoolPairsFor, schoolStudy } from './escuelaMarsella'
 import { traditionalMeaning } from './heritage'
 import { ReadingTools } from './readingTools'
 import { agree } from './profile'
-import { oracleTreatiseSource } from './oracleTreatise'
+import { oracleTreatiseHref, oracleTreatiseSource } from './oracleTreatise'
 
 const references = {
   waite: ['A. E. Waite', 'https://www.globalgreyebooks.com/online-ebooks/arthur-edward-waite_pictorial-key-to-the-tarot_complete-text.html'],
@@ -79,7 +79,7 @@ export default function Meaning({ card, question = '', library }) {
         {oldKey && <p><strong>{card.inverted ? 'Invertida' : 'Al derecho'}:</strong> {oldKey}.</p>}
         {historic?.detail && <p>{historic.detail}</p>}
         <p className="symbol-caption">Referencia histórica y recreativa. Sus asociaciones se leen como símbolos, no como predicciones ni hechos sobre quien consulta.</p>
-        <p className="symbol-caption">{oracleTreatiseSource}</p>
+        <p className="symbol-caption"><a href={oracleTreatiseHref} target="_blank" rel="noreferrer">{oracleTreatiseSource} ↗</a></p>
       </details>
     </>
   }

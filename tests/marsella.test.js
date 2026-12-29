@@ -25,7 +25,8 @@ test('Marsella contiene 78 láminas locales y dos orientaciones por carta', () =
 test('La consulta recibe el enfoque de la escuela y Fenestra queda como variante oculta', () => {
   const data = payload('¿Qué debo observar?', 'Marsella', freeSpread(1), [decks.marsella[0]])
   assert.match(data.enfoque, /Jodorowsky/)
-  assert.match(data.tradicion[0], /mesa/i)
+  assert.match(data.tradicion[0], /Recursos disponibles y comienzo/i)
+  assert.match(data.estudios[0].observacion, /mesa/i)
   assert.equal(DECK_OPTIONS.find(d => d.value === 'fenestra').hidden, true)
 })
 

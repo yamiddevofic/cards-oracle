@@ -2,6 +2,7 @@ import { cardTerms } from './combinations.js'
 import { recall } from './memory.js'
 import { seriesAfter } from './oracle.js'
 import { withContext } from './intake.js'
+import { astrologyDocuments } from '../lore/houses.js'
 
 const centered = (group, i) => group.indices.length === 3 && group.indices[1] === i
 
@@ -55,7 +56,9 @@ function requested(groups, question, main, named) {
       return groups.filter(g => g.key === key)
     }
   }
-  const lines = groups.filter(g => g.indices.length === 3 && g.axis !== 'Orden de lectura')
+  const lines = groups.filter(g => g.axis !== 'Orden de lectura' && (g.indices.length === 3 ||
+    (g.indices.length === 7 && /^Línea \d/.test(g.axis))))
+  const columns = groups.filter(g => g.indices.length === 6 && /^Paralela \d/.test(g.axis))
   if (text.includes('diagonal')) {
     const diagonals = lines.filter(g => g.axis.startsWith('Diagonal'))
     const specific = diagonals.filter(g => text.includes(cardTerms(g.axis)) ||
@@ -64,8 +67,18 @@ function requested(groups, question, main, named) {
   }
   if (text.includes('eje vertical')) return lines.filter(g => g.axis === 'Eje del tiempo')
   if (text.includes('eje horizontal')) return lines.filter(g => g.axis === 'El otro y usted')
-  if (/\b(fila|columna|eje|base|cima)\b/.test(text)) return lines.filter(g => text.includes(cardTerms(g.axis)))
-  if (named.length >= 2) return groups.filter(g => g.indices.length === named.length && named.every(i => g.indices.includes(i)))
+  if (/\b(?:columna|paralela|verticales?)\b/.test(text)) {
+    const selected = columns.filter(g => text.includes(cardTerms(g.axis.split('·')[0])))
+    if (selected.length || columns.length) return selected.length ? selected : columns
+    const classic = lines.filter(g => text.includes(cardTerms(g.axis)))
+    return classic.length ? classic : lines
+  }
+  if (/\b(?:fila|linea|eje|base|cima)\b/.test(text)) {
+    const selected = lines.filter(g => text.includes(cardTerms(g.axis.split('·')[0])))
+    return selected.length ? selected : lines
+  }
+  if (named.length >= 2) return groups.filter(g => named.every(i => g.indices.includes(i)) &&
+    (g.indices.length === named.length || g.indices.length === 6 || g.indices.length === 7))
   return []
 }
 
@@ -79,6 +92,7 @@ export function highlights(reading, { question = withContext(reading.pregunta, r
   const fixed = Number.isInteger(focus)
   const main = fixed ? focus : named.length === 1 ? named[0] : null
   const picked = [], covered = new Set()
+  const oracleGroups = !!reading.metodo && groups.every(g => [6, 7].includes(g.indices.length))
   const limit = fixed ? 3 : count <= 3 ? 2 : count <= 6 ? 3 : count <= 9 ? 4 : 5
   function score(g) {
     const matches = g.indices.filter(i => named.includes(i)).length
@@ -97,13 +111,14 @@ export function highlights(reading, { question = withContext(reading.pregunta, r
     group.indices.forEach(i => covered.add(i))
   }
   const direct = requested(candidates, question, main, named)
-  direct.slice(0, 2).forEach(add)
+  const asksForAxis = /\b(?:fila|linea|columna|paralela|verticales?)\b/.test(cardTerms(question))
+  direct.slice(0, oracleGroups && asksForAxis ? direct.length : 2).forEach(add)
   if (count <= 3) add(groups.find(g => g.indices.length === count))
   else if (main !== null) add(around(groups, main)[0])
   else if (hits.length && !named.length) add(groups.find(g => g.key === hits[0]))
   // A whole deck has no dominant suit or rank. Keep both ends of its
   // sequence in view as well as the strongest matches in the middle.
-  if (count > 11 && !fixed && !named.length) {
+  if (count > 11 && !fixed && !named.length && !oracleGroups) {
     const windows = groups.filter(g => g.indices.length === 3)
     add(windows[0])
     add(windows.at(-1))
@@ -148,7 +163,9 @@ function documentsFor(reading) {
   const { cartas, relaciones = [] } = reading
   if (cartas.length < 3 || !relaciones.length) return []
   const large = cartas.length > 11
-  const groups = large ? cartas.map((_, i) => around(relaciones, i)[0]) : relaciones
+  const groups = large
+    ? [...new Map(cartas.map((_, i) => around(relaciones, i)[0]).filter(Boolean).map(group => [group.key, group])).values()]
+    : relaciones
   // Keep the document short. In particular, repeating three full meanings
   // for each of 78 cards makes a CPU spend more time on recall than on chat.
   const titles = cartas.map(c => c.carta.replace(' (primera baraja)', ' I').replace(' (segunda baraja)', ' II')
@@ -170,24 +187,32 @@ function documentsFor(reading) {
 }
 
 export async function searchContext(model, reading, query, {
-  older = [], focus, cache = new Map(), signal, report,
+  older = [], focus, cache = new Map(), signal, report, profile,
 } = {}) {
-  const result = { matches: [], hits: [], details: [] }
-  if (!model) return result
+  const astronomy = astrologyDocuments(query, profile)
+  const result = { matches: [], hits: [], details: [], astrology: [] }
+  const exhaustive = astronomy.filter(item => item.exhaustive)
+  const allHouseCombinations = exhaustive.length === 24
+  if (!model) return { ...result, astrology: (allHouseCombinations ? exhaustive : astronomy.slice(0, 6)).map(item => item.text) }
   const focused = Number.isInteger(focus)
   const multiAxis = reading.cartas.length > 3 && reading.cartas.length <= 11
   const records = focused && !multiAxis ? [] : documentsFor(reading)
     .filter(row => !focused || row.indices.includes(focus))
-  const documents = [...older, ...records.map(r => r.text)]
+  const documents = [...older, ...records.map(r => r.text), ...astronomy.map(item => item.text)]
   if (!documents.length) return result
   try {
     const order = await recall(model, query, documents, cache, signal)
     const matches = order.filter(i => i < older.length).slice(0, 2)
     const relevant = order.filter(i => i >= older.length).map(i => i - older.length)
-    const hits = [...new Set(relevant.map(i => records[i].key))].slice(0, 3)
-    const details = reading.cartas.length > 11 ? relevant.slice(0, 2) : []
+    const relationIndices = relevant.filter(i => i < records.length)
+    const astrologyIndices = relevant.filter(i => i >= records.length).map(i => i - records.length)
+    const hits = [...new Set(relationIndices.map(i => records[i].key))].slice(0, 3)
+    const details = reading.cartas.length > 11 ? relationIndices.slice(0, 2) : []
+    const astrology = allHouseCombinations
+      ? exhaustive.map(item => item.text)
+      : [...new Set(astrologyIndices.map(i => astronomy[i].text))].slice(0, 5)
     report?.(hits.length ? 'Memoria local · Combinaciones de esta tirada' : 'Memoria local · Contexto de esta tirada')
-    return { matches, hits, details }
+    return { matches, hits, details, astrology }
   } catch {
     signal?.throwIfAborted()
     report?.('Memoria local no disponible · Se usaron las cartas y su orden')

@@ -35,6 +35,7 @@ export default function Table({ back, stage, spread, deck, picked, revealed, sel
   const picking = stage === 'pick'
   const reading = stage === 'read'
   const blocked = !!onSettled
+  const oracleNext = reading && spread.oracleMethod ? picked.findIndex((_, i) => !revealed.includes(i)) : -1
   const { cards, seats, arc } = useMemo(() => {
     const cards = reading ? picked : [...picked, ...deck.filter(c => !picked.includes(c))]
     if (!width || !height) return { cards, seats: [] }
@@ -146,7 +147,7 @@ export default function Table({ back, stage, spread, deck, picked, revealed, sel
       return <button key={c.number} type="button" className="piece" aria-label={label} title={reading ? spread.positions[i] : undefined}
         style={{ width: seat.size, height: seat.size * ratio, transform: place(seat), zIndex: seat.z }}
         data-raised={!blocked && hover === c.number || undefined}
-        disabled={blocked || dealt}
+        disabled={blocked || dealt || (spread.oracleMethod && !revealed.includes(i) && i !== oracleNext)}
         onPointerEnter={e => { if (!blocked && !dealt && e.pointerType !== 'touch') point(true) }}
         onPointerLeave={() => point(false)}
         onPointerDown={e => {

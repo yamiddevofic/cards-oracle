@@ -164,10 +164,13 @@ function Mesa({ initialPreferences, initialConsultants = [] }) {
   useEffect(() => { if (history.error) announce({ title: 'La lectura no quedó en el historial', text: history.error }) }, [history.error])
   // What can be talked about: the message, or the cards that are face up.
   const subject = useMemo(() => {
-    if (result?.text && !result.loading) return { reading: result.reading, text: result.text, cards: picked, at: i => i }
+    if (result?.text && !result.loading) {
+      const cards = picked.slice(0, result.reading?.cartas?.length || picked.length)
+      return { reading: result.reading, text: result.text, cards, at: i => i }
+    }
     if (!revealed.length || result?.loading) return null
     return { text: '', ...readingSoFar({ question, deckName: DECK_OPTIONS.find(d => d.value === deck).label, spread, picked, revealed, notes, clarifications, reverse: config.reverse, figure }) }
-  }, [result, deck, question, spread, picked, revealed, notes, clarifications, config.reverse])
+  }, [result, deck, question, spread, picked, revealed, notes, clarifications, config.reverse, figure])
   const thread = useConversation(config, subject, setConnection, (turns, stopped) => {
     if (result?.text && !result.loading) persist(result, turns, 'reply')
     if (!stopped) jess.shine()
@@ -350,7 +353,13 @@ function Mesa({ initialPreferences, initialConsultants = [] }) {
   function inspect(i) {
     clearTimeout(timer.current)
     const fresh = !revealed.includes(i)
+    if (fresh && spread.oracleMethod && i !== revealed.length) return
     if (fresh) {
+      if (spread.oracleMethod && result) {
+        request.current?.abort()
+        request.current = null
+        setResult(null)
+      }
       play('turn')
       reveal([...revealed, i])
     }
@@ -495,7 +504,9 @@ function Mesa({ initialPreferences, initialConsultants = [] }) {
     regular.current = restoredLayout
     setLayout(restoredLayout)
     pick(record.picked)
-    reveal(record.picked.map((_, i) => i))
+    const revealedCount = record.spread.oracleMethod ? record.result.revealed || record.picked.length : record.picked.length
+    const restoredCards = Array.from({ length: revealedCount }, (_, i) => i)
+    reveal(restoredCards)
     if (record.picked.length === 1) {
       setResult(null)
       if (record.result.by !== basic) setReply({ text: record.result.text, by: record.result.by })
@@ -503,7 +514,10 @@ function Mesa({ initialPreferences, initialConsultants = [] }) {
       focus(0)
       return show('study')
     }
-    const data = payload(record.question, record.deckName, record.spread, record.picked, record.result.notes, record.result.clarifications, undefined, record.figure)
+    const data = record.spread.oracleMethod && revealedCount < record.picked.length
+      ? readingSoFar({ question: record.question, deckName: record.deckName, spread: record.spread, picked: record.picked,
+        revealed: restoredCards, notes: record.result.notes, clarifications: record.result.clarifications, figure: record.figure }).reading
+      : payload(record.question, record.deckName, record.spread, record.picked, record.result.notes, record.result.clarifications, undefined, record.figure)
     setResult({ ...record.result, reading: data })
     change('read')
     show('message')
@@ -526,7 +540,11 @@ function Mesa({ initialPreferences, initialConsultants = [] }) {
     close()
   }
 
-  const withoutAI = data => ({ text: localReading(question, spread, picked, data), by: basic, reading: data })
+  const withoutAI = data => {
+    const cards = picked.slice(0, data.cartas?.length || picked.length)
+    return { text: localReading(question, spread, cards, data), by: basic, reading: data,
+      ...(spread.oracleMethod && cards.length < picked.length && { revealed: cards.length }) }
+  }
 
   // Whoever does not want to wait reads what the table already knows.
   function settle() {
@@ -542,13 +560,17 @@ function Mesa({ initialPreferences, initialConsultants = [] }) {
     visit(false)
     if (alone) return inspect(0)
     show('message')
-    if (result && !retry) return
-    const data = payload(question, deckName, spread, picked, notes, clarifications, config.reverse, figure)
+    const data = spread.oracleMethod && revealed.length < picked.length
+      ? readingSoFar({ question, deckName, spread, picked, revealed, notes, clarifications, reverse: config.reverse, figure }).reading
+      : payload(question, deckName, spread, picked, notes, clarifications, config.reverse, figure)
+    if (result && !retry && result.reading?.cartas?.length === data.cartas.length) return
     const plain = withoutAI(data)
     const previous = result?.notesChanged && result.text ? result : null
     function completed(value) {
-      setResult(value)
-      persist(value, thread.said(), 'final')
+      const completedValue = spread.oracleMethod && data.cartas.length < picked.length
+        ? { ...value, revealed: data.cartas.length } : value
+      setResult(completedValue)
+      persist(completedValue, thread.said(), 'final')
       jess.shine()
     }
     if (config.provider === 'basic') return completed(plain)
@@ -556,9 +578,10 @@ function Mesa({ initialPreferences, initialConsultants = [] }) {
     const controller = new AbortController()
     request.current = controller
     const by = providerName[config.provider] + ' · ' + config.model
-    const searching = Boolean(config.embeddingModel && picked.length >= 3)
+    const searching = Boolean(config.embeddingModel && data.cartas.length >= 3)
     let memory, hits
-    let pending = { loading: true, by, reading: data, previous, searching }
+    let pending = { loading: true, by, reading: data, previous, searching,
+      ...(spread.oracleMethod && data.cartas.length < picked.length && { revealed: data.cartas.length }) }
     const paint = patch => { if (request.current === controller) setResult(pending = { ...pending, ...patch }) }
     paint()
     try {
@@ -663,6 +686,7 @@ function Mesa({ initialPreferences, initialConsultants = [] }) {
     aria-label={'Su figura: ' + figure.name + (setup ? '. Cambiar' : '')}>
     <img src={'/images/baraja_span/' + figure.number + '.jpg'} alt=""/><span>{figure.name}</span>
   </button>
+  const oracleBoundary = spread.oracleMethod && revealed.length > 0 && revealed.length < total && revealed.length % 7 === 0
   const held = modal === 'study' || (modal === 'detail' && !picked[index].guide) ? picked[index].number : null
 
   return <ReadingTools.Provider value={tools}>
@@ -697,9 +721,13 @@ function Mesa({ initialPreferences, initialConsultants = [] }) {
           <Picks total={total} done={picked.length}/>
           {picked.length > 0 && <button className="secondary" disabled={gathered} onClick={undo}><Undo2 size={16}/>Deshacer</button>}
         </Dock> : <Dock back={emblem || leave} aside={emblem ? <>{leave}{positions}</> : positions}>
-          <button className="primary" disabled={laying || turning} onClick={() => next < 0 ? finish() : inspect(next)}>
-            {next < 0 ? alone ? 'Ver la respuesta' : 'Ver el mensaje' : <>Revelar carta<span className="screen-reader"> {next + 1}</span></>}
-          </button>
+          {oracleBoundary ? <>
+            <p className="dock-hint">Línea {revealed.length / 7} completa. Puede leerla ahora o continuar.</p>
+            <button className="primary" disabled={laying || turning} onClick={() => finish()}>Ver mensaje</button>
+            <button className="secondary" disabled={laying || turning} onClick={() => inspect(next)}>Empezar línea {revealed.length / 7 + 1}</button>
+          </> : <button className="primary" disabled={laying || turning} onClick={() => next < 0 ? finish() : inspect(next)}>
+            {next < 0 ? alone ? 'Ver la respuesta' : 'Ver el mensaje' : spread.oracleMethod ? <>Revelar siguiente carta<span className="screen-reader"> {next + 1}</span></> : <>Revelar carta<span className="screen-reader"> {next + 1}</span></>}
+          </button>}
         </Dock>}
       </main>
       <JessCorner/>
@@ -730,7 +758,8 @@ function Mesa({ initialPreferences, initialConsultants = [] }) {
       {modal === 'restart' && <RestartDialog {...{ history, saveCurrent, restart, close }} savable={savable}/>}
       {(modal === 'study' || modal === 'detail') && <Study {...{ index, spread, picked, revealed, inspect }} reply={reply} answered={alone ? setReply : undefined} keep={{ saved: !!history.savedId && !history.error, save: saveCurrent }} close={visiting ? () => finish() : close} question={withContext(question, clarifications)} finish={() => finish()}
         detail={modal === 'detail'} explore={() => show('detail')} back={() => show('study')} replies={replies} discuss={said => discuss('study', index, said || (alone ? tableResult().text : ''))}/>}
-      {modal === 'message' && result && <Message {...{ question, result, deckName, spread, picked, close, thread, history, saveCurrent }}
+      {modal === 'message' && result && <Message {...{ question, result, deckName, spread, close, thread, history, saveCurrent }}
+        picked={picked.slice(0, result.reading?.cartas?.length || picked.length)}
         visit={visitCard} settle={settle} revise={() => finish(true)} discuss={() => discuss('message', null, result.text)}
         retry={config.provider !== 'basic' && thread.turns.every(turn => turn.early) && !thread.pending ? () => finish(true) : null} settings={() => open('settings')}/>}
       {modal === 'conversation' && subject && <Conversation {...{ question, spread, picked, revealed, close, thread, config, listening, history }} finished={!!subject.text} card={origin !== 'message'} help={() => jess.open()}

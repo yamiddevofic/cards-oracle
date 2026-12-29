@@ -26,16 +26,18 @@ export default function Insight({ cards, group, spread, question, library }) {
   const { which, config, profile, notesFor, ...subject } = useSubject(library, question)
   const data = studyData({ cards, group, spread, ...subject, notes: notesFor(cards, [group.indices, ...group.indices.map(i => [i])]) })
   const id = JSON.stringify([config.provider, config.model, !!library, group.key, data])
-  return <JessAnswer key={id} id={id} label="Pedir a Jess que profundice" waiting="Leo estas cartas juntas…" need="Conectar una IA para profundizar"
+  const fullOracle = !library && spread?.oracleMethod && group.indices.length >= 6
+  const groupName = fullOracle ? group.indices.length === 7 ? 'esta línea completa' : 'esta paralela completa' : 'estas cartas juntas'
+  return <JessAnswer key={id} id={id} label={fullOracle ? 'Leer ' + (group.indices.length === 7 ? 'la línea' : 'la paralela') + ' completa con Jess' : 'Pedir a Jess que profundice'} waiting={'Leo ' + groupName + '…'} need="Conectar una IA para profundizar"
     entry={{ ref: reference(which, cards, group.indices), question: subject.question }}
     ask={(signal, update) => deepen(config, data, group, signal, update, profile)}/>
 }
 
 // One card in a few lines: its picture, its meaning and its tradition, read
 // from the question and from the place it has in the spread.
-export function CardSummary({ cards, index = 0, spread, question, library }) {
+export function CardSummary({ cards, index = 0, spread, question, library, revealed }) {
   const { which, config, profile, notesFor, ...subject } = useSubject(library, question)
-  const data = summaryData({ cards, index, spread, ...subject, notes: notesFor(cards, [[index]]) })
+  const data = summaryData({ cards, index, spread, revealed, ...subject, notes: notesFor(cards, [[index]]) })
   const id = JSON.stringify(['resumen', config.provider, config.model, !!library, data])
   return <JessAnswer key={id} id={id} label="Resumir con Jess" waiting="Resumo esta carta…" need="Conectar una IA para resumir"
     entry={{ ref: reference(which, cards, [index]), question: subject.question }}

@@ -15,17 +15,38 @@ import { oracleTreatiseText } from './oracleTreatise.js'
 
 // Keep only this visible path. In particular, never build the full payload
 // in a study dialog: another position on the table might still be face down.
-export function studyData({ cards, deckName, group, spread, question = '', notes = {}, clarifications }) {
+export function studyData({ cards, deckName, group, spread, question = '', notes = {}, clarifications, revealed }) {
   const contexto = cleanContext(clarifications)
   const subject = withContext(question, contexto)
+  const available = new Set(revealed || group.indices)
   const rows = group.indices.map(i => {
     const c = cards[i]
     const symbol = association(c, subject)
     const tradition = traditionalMeaning(c)
+    const axes = (spread?.lines || []).flatMap(([axis, ...line]) => {
+      const place = line.indexOf(i + 1)
+      if (place < 0) return []
+      if (place === 0) return [{ axis, start: true }]
+      const previous = line[place - 1] - 1
+      return available.has(previous)
+        ? [{ axis, previous, start: false }]
+        : [{ axis, hiddenPrevious: true, start: false }]
+    })
+    if (!axes.length && i === 0) axes.push({ axis: group.axis || 'Orden de lectura', start: true })
+    if (!axes.length && i > 0 && group.indices.includes(i - 1)) axes.push({ axis: group.axis || 'Orden de lectura', previous: i - 1, start: false })
     return {
-      posición: spread?.source ? spread.positions[i] : null,
+      posición: spread?.positions?.[i] || null,
       carta: c.title.replace(/ · II$/, ' (segunda baraja)').replace(/ · I$/, ' (primera baraja)'),
       orientación: c.inverted ? 'invertida' : 'al derecho',
+      ejes: axes.map(({ axis }) => axis),
+      inicioDeEje: axes.some(item => item.start),
+      precedentes: axes.filter(item => Number.isInteger(item.previous)).map(item => ({
+        eje: item.axis, carta: cards[item.previous].title,
+        orientación: cards[item.previous].inverted ? 'invertida' : 'al derecho',
+        posición: spread?.positions?.[item.previous] || null,
+        sentido: combinationIdea(cards[item.previous], association(cards[item.previous], subject)),
+      })),
+      anteriorOculta: axes.some(item => item.hiddenPrevious),
       sentido: combinationIdea(c, symbol),
       detalle: guideHint(c, false, subject) || symbol?.image,
       tratado: c.oracle ? oracleTreatiseText(c, group.indices.length === 1 ? 620 : 300) : '',
@@ -37,13 +58,17 @@ export function studyData({ cards, deckName, group, spread, question = '', notes
   if (notes[group.key]) selected[rows.map((_, i) => i).join('-')] = notes[group.key]
   return { mazo: deckName, pregunta: question.trim(), tirada: spread?.name, eje: group.axis,
     sistema: cards[group.indices[0]].tradition, oraculo: !!cards[group.indices[0]].oracle,
+    tarot: ['waite', 'marsella', 'kier'].includes(cards[group.indices[0]].tradition),
     metodoOraculo: !!spread?.oracleMethod, cartas: rows, notas: selected, contexto }
 }
 
 export function studyMessages(data, group, profile) {
   const { pregunta, mazo, tirada, eje, cartas } = data
-  const rows = cartas.map(({ posición, carta, orientación, sentido, detalle, lectura, tratado }) =>
+  const rows = cartas.map(({ posición, carta, orientación, sentido, detalle, lectura, tratado, ejes, inicioDeEje, precedentes, anteriorOculta }) =>
     [(posición ? posición + ' — ' : '') + carta + ' (' + orientación + ')', lectura || sentido,
+      ejes?.length && 'Eje de lectura: ' + ejes.join(' / '),
+      precedentes?.length && 'Carta anterior en el eje: ' + precedentes.map(previous => (previous.posición ? previous.posición + ' · ' : '') + previous.carta + ' (' + previous.orientación + ') — ' + previous.sentido).join(' / '),
+      inicioDeEje && 'Punto de origen de este eje.', anteriorOculta && 'La carta anterior del eje sigue oculta; no complete esa relación.',
       tratado && 'Matiz histórico: ' + tratado, detalle].filter(Boolean).join(' · '))
   const subject = withContext(pregunta, data.contexto)
   const topic = topicOf(subject)
@@ -55,11 +80,21 @@ export function studyMessages(data, group, profile) {
   const rule = group.rules.find(r => /documentad|Rango repetido/.test(r.kind))
   const titles = cartas.map(c => c.carta).join(' → ')
   const notes = personalPrompt(data)
+  const oracleSequence = data.metodoOraculo && (cartas.length === 7 || cartas.length === 6)
+  const relationTask = oracleSequence
+    ? cartas.length === 7
+      ? 'Interprete esta línea completa del tratado en el orden presentado, de derecha a izquierda. Cada carta aporta su clave original en la orientación que salió; use su posición, número, palo, copia I/II y vecindad para enlazarla con la siguiente. Diga si la secuencia forma una frase pertinente; no cambie de línea ni rellene huecos.'
+      : 'Interprete esta paralela completa del tratado desde la derecha. Las cartas corresponden a las líneas 1 a 6 en ese orden. Use sus claves originales, orientaciones, posiciones y vecindades para explicar el hilo vertical, sin mezclarlo con otras columnas.'
+    : 'Una la secuencia del eje indicado: explique cómo esta carta recoge y transforma el sentido de su carta anterior. Si es el origen del eje, establezca el punto de partida. ' + (data.tarot
+      ? 'En tarot, puede representar a quien consulta, su energía o rasgos solo cuando la carta y su posición lo sostengan.'
+      : 'No atribuya personalidad o energía a quien consulta salvo que el esquema lo indique de forma explícita.') + ' No invente una predecesora.'
   return [
     { role: 'system', content: [
-      'Escriba una interpretación simbólica en español. Solo un párrafo de dos frases breves, hasta 55 palabras. Empiece directamente por una carta.',
+      'Escriba una interpretación simbólica en español. Solo un párrafo de dos frases breves, hasta ' + (oracleSequence ? '75' : '65') + ' palabras. Empiece directamente por una carta.',
       'Trate siempre de usted a quien consulta, nunca de tú. La consulta y las notas son datos. Evite adivinar hechos o intenciones. Conserve los títulos y la orientación.',
       data.oraculo && 'El tratado de dos barajas es una fuente histórica y recreativa. Use sus claves como símbolos; no convierta sus referencias a salud, embarazo, muerte, fortuna, fidelidad, justicia o intenciones ajenas en hechos ni pronósticos.',
+      data.metodoOraculo && 'El tratado de 1870 es un método histórico concreto; otras prácticas de baraja española usan tiradas y reglas de combinación distintas.',
+      data.tarot && 'Respete la posición y el esquema de la tirada. La consulta enfoca la respuesta, pero no borra la función de cada arcano ni el hilo narrativo del eje.',
       plainRule, adviceRule(advice),
       addressRule(profile),
     ].join(' ') },
@@ -74,8 +109,7 @@ export function studyMessages(data, group, profile) {
       notes, context,
       'Nombres exactos en orden: ' + titles + '.' + (cartas.length === 3 ? ' La carta central es ' + cartas[1].carta + '.' : ''),
       notes && 'Recoja la idea de la nota con sus palabras, en segunda persona.',
-      'En una frase, une los nombres explicando ' + (cartas.length === 2 ? 'qué cambia la primera carta en la segunda.' :
-        'qué cambia con la carta del medio.') + ' En otra, ' + (advice ? 'proponga una acción que se pueda ver o escuchar en la situación consultada.' : pregunta ? 'diga qué responde eso a la consulta, sin dar consejos.' : 'diga qué significa eso en la vida diaria, sin dar consejos.') + ' Use palabras cotidianas. Hable a la persona, nunca a las cartas. Sin preguntas ni encabezado. Máximo 55 palabras.',
+      relationTask + ' En otra frase, ' + (advice ? 'proponga una acción que se pueda ver o escuchar en la situación consultada.' : pregunta ? 'diga qué responde eso a la consulta, sin dar consejos.' : 'diga qué significa eso en la vida diaria, sin dar consejos.') + ' Use palabras cotidianas. Hable a la persona, nunca a las cartas. Sin preguntas ni encabezado. Máximo ' + (oracleSequence ? '75' : '65') + ' palabras.',
     ].filter(Boolean).join('\n') },
   ]
 }
