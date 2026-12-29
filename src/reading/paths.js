@@ -5,9 +5,14 @@ export function paths(count, spread, revealed) {
   if (spread.oracleMethod) {
     const lines = (spread.lines || []).filter(([, ...cards]) => cards.length === 7)
     const rows = lines.flatMap(([axis, ...line]) => {
-      const indices = line.map(number => number - 1)
-      if (indices.length !== 7 || indices.some(n => n >= count || (visible && !visible.has(n)))) return []
-      return [{ key: indices.join('-'), indices, axis, sequence: true }]
+      const seen = line.map(number => number - 1).filter(n => n < count && (!visible || visible.has(n)))
+      const runs = []
+      for (const n of seen) {
+        const last = runs.at(-1)
+        if (last && n === last.at(-1) + 1) last.push(n)
+        else runs.push([n])
+      }
+      return runs.filter(run => run.length >= 2).map(run => ({ key: run.join('-'), indices: run, axis, sequence: true }))
     })
     const fullyRevealed = lines.length === 6 && count >= 42 &&
       Array.from({ length: 42 }, (_, i) => !visible || visible.has(i)).every(Boolean)

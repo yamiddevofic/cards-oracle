@@ -112,12 +112,20 @@ test('El oráculo de 42 cartas deja leer solo las filas completas y reserva las 
   const picked = decks.oraculo.slice(0, 42)
   const partial = count => readingSoFar({ question: '¿Cómo avanza mi proyecto?', deckName: 'Oráculo', spread, picked,
     revealed: Array.from({ length: count }, (_, i) => i) })
+  const two = partial(2).reading
+  assert.deepEqual(two.relaciones.map(group => [group.key, group.indices, group.axis, group.sequence]), [['0-1', [0, 1], 'Línea 1 · de derecha a izquierda', true]])
+  const five = partial(5).reading
+  assert.deepEqual(five.relaciones.map(group => group.indices.length), [5])
   const first = partial(7).reading
   assert.equal(first.cartas.length, 7)
   assert.deepEqual(first.relaciones.map(group => group.axis), ['Línea 1 · de derecha a izquierda'])
   assert.equal(first.relaciones[0].indices.length, 7)
   assert.ok(!JSON.stringify(first).includes(picked[7].title))
   assert.match(localReading('¿Cómo avanza mi proyecto?', spread, picked.slice(0, 7), first), /Línea 1, de derecha a izquierda:/)
+  const eight = partial(8).reading
+  assert.deepEqual(eight.relaciones.map(group => group.key), ['0-1-2-3-4-5-6'])
+  const nine = partial(9).reading
+  assert.deepEqual(nine.relaciones.map(group => group.key), ['0-1-2-3-4-5-6', '7-8'])
   const twoRows = partial(14).reading
   assert.deepEqual(twoRows.relaciones.map(group => group.indices.length), [7, 7])
   const complete = partial(42).reading
