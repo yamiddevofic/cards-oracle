@@ -3,6 +3,7 @@ import { reflections } from './oracle.js'
 import { kierPlates } from './kierPlates.js'
 import { symbolonPlates } from './symbolonPlates.js'
 import { kier as kierLinks } from './links/kier.js'
+import { oracleTreatise } from './oracleTreatise.js'
 import rider from '../rider.json' with { type: 'json' }
 import kier from '../cartas.json' with { type: 'json' }
 import spanish from '../baraja_espanola_data.json' with { type: 'json' }
@@ -33,7 +34,7 @@ function oracleCard(c, i) {
   const title = rank + ' de ' + palo[0].toUpperCase() + palo.slice(1) + (i < 38 ? ' · I' : ' · II')
   const [upright, reversed] = reflections[i]
   return { ...card(c.numero, 'baraja_span/' + c.numero + '.jpg', title,
-    c.palabras_clave, upright, c.palabras_clave_al_reves, reversed, palo), oracle: true }
+    c.palabras_clave, upright, c.palabras_clave_al_reves, reversed, palo), oracle: true, treatise: oracleTreatise[i] }
 }
 
 // The two decks share a source file, but palabras_clave belongs to the

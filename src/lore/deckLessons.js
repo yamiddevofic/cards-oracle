@@ -97,13 +97,14 @@ export const deckLessons = {
     points: [
       ['Sirve para', 'Recibir un mensaje concreto. Cada naipe tiene un tema propio, como «Viaje» o «Amistad».'],
       ['Es diferente porque', 'El mismo naipe aparece dos veces, y cada copia dice algo distinto.'],
+      ['Cómo se lee', 'La tirada clásica usa 42 cartas en seis líneas de siete. Lea de derecha a izquierda y pruebe una línea completa a la vez.'],
       ['Le conviene si', 'Prefiere una idea clara por carta en lugar de una escena para interpretar.'],
     ],
     groups: [
       { name: 'Primera serie', count: 38, card: 0, text: 'Lleva la marca I. Le faltan la Sota de Oros y el Caballo de Copas, que representan a quien consulta.' },
       { name: 'Segunda serie', count: 40, card: 38, text: 'Lleva la marca II. Es la baraja completa, con otros mensajes.' },
     ],
-    tip: 'La marca I o II aparece siempre en el nombre de la carta. En el dibujo no hay diferencia.',
+    tip: 'La marca I o II aparece en el nombre. La tirada clásica prueba primero la línea de abajo, de derecha a izquierda; las demás sirven de respaldo.',
     example: {
       cards: [21, 61], title: 'Los dos Cuatros de Espadas',
       steps: [

@@ -9,6 +9,7 @@ import { schoolMethods, schoolPairsFor, schoolStudy } from './escuelaMarsella'
 import { traditionalMeaning } from './heritage'
 import { ReadingTools } from './readingTools'
 import { agree } from './profile'
+import { oracleTreatiseSource } from './oracleTreatise'
 
 const references = {
   waite: ['A. E. Waite', 'https://www.globalgreyebooks.com/online-ebooks/arthur-edward-waite_pictorial-key-to-the-tarot_complete-text.html'],
@@ -63,6 +64,25 @@ export default function Meaning({ card, question = '', library }) {
     </>
   }
   if (card.guide) return <p>{meaning}</p>
+  if (card.oracle) {
+    const historic = card.treatise
+    const oldKey = historic?.[card.inverted ? 'reversed' : 'upright']
+    return <>
+      {info.keys && !info.meaning.startsWith(info.keys) && <p className="keywords">{info.keys}</p>}
+      <p>{meaning}</p>
+      {symbol?.kind === 'spanish' && <details className="symbol-notes">
+        <summary>El palo de {symbol.name}</summary>
+        <p>{symbol.note}</p>
+      </details>}
+      <details className="symbol-notes">
+        <summary>Matices del tratado · carta {card.number}</summary>
+        {oldKey && <p><strong>{card.inverted ? 'Invertida' : 'Al derecho'}:</strong> {oldKey}.</p>}
+        {historic?.detail && <p>{historic.detail}</p>}
+        <p className="symbol-caption">Referencia histórica y recreativa. Sus asociaciones se leen como símbolos, no como predicciones ni hechos sobre quien consulta.</p>
+        <p className="symbol-caption">{oracleTreatiseSource}</p>
+      </details>
+    </>
+  }
   const original = <>
     {info.keys && !info.meaning.startsWith(info.keys) && <p className="keywords">{info.keys}</p>}
     <p>{meaning}</p>

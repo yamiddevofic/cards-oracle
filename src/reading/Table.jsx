@@ -40,7 +40,7 @@ export default function Table({ back, stage, spread, deck, picked, revealed, sel
     if (!width || !height) return { cards, seats: [] }
     const { offsetLeft, offsetParent } = container.current
     const { arc, stack } = reading ? {} : selection(width, height, deck.length, 2 * offsetLeft + width - (offsetParent?.clientWidth ?? width))
-    const layout = reading ? grid(width, height, spread.points, !spread.source) : []
+    const layout = reading ? grid(width, height, spread.points, !spread.source && !spread.oracleMethod) : []
     const seats = cards.map((card, i) => {
       if (reading) return restingPose(layout[i], card, 'read', i, back, revealed.includes(i))
       if (i < picked.length) return restingPose(stacked(stack, i), card, 'dealt', i, back, false)

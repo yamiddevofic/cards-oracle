@@ -77,8 +77,8 @@ function Mesa({ initialPreferences, initialConsultants = [] }) {
   const [lore, consult] = useState([])
   const [deck, setDeck] = useState('rider-waite')
   const [figure, setFigure] = useState(null)
-  const [{ preset, amount }, setLayout] = useState({ preset: spreads[0], amount: '5' })
-  const regular = useRef({ preset: spreads[0], amount: '5' })
+  const [{ preset, amount }, setLayout] = useState({ preset: spreads.find(item => !item.deck), amount: '5' })
+  const regular = useRef({ preset: spreads.find(item => !item.deck), amount: '5' })
   const maximum = decks[deck].length
   const spread = useMemo(() => preset || freeSpread(Math.min(maximum, Math.max(1, Number(amount) || 1))), [amount, maximum, preset])
   const [passes, setPasses] = useState([])
@@ -166,7 +166,7 @@ function Mesa({ initialPreferences, initialConsultants = [] }) {
   const subject = useMemo(() => {
     if (result?.text && !result.loading) return { reading: result.reading, text: result.text, cards: picked, at: i => i }
     if (!revealed.length || result?.loading) return null
-    return { text: '', ...readingSoFar({ question, deckName: DECK_OPTIONS.find(d => d.value === deck).label, spread, picked, revealed, notes, clarifications, reverse: config.reverse }) }
+    return { text: '', ...readingSoFar({ question, deckName: DECK_OPTIONS.find(d => d.value === deck).label, spread, picked, revealed, notes, clarifications, reverse: config.reverse, figure }) }
   }, [result, deck, question, spread, picked, revealed, notes, clarifications, config.reverse])
   const thread = useConversation(config, subject, setConnection, (turns, stopped) => {
     if (result?.text && !result.loading) persist(result, turns, 'reply')
@@ -244,6 +244,16 @@ function Mesa({ initialPreferences, initialConsultants = [] }) {
   function selectDeck(key) {
     show('')
     jess.touch()
+    if (key !== deck && key === 'oraculo') {
+      const classic = spreads.find(item => item.oracleMethod)
+      const chosen = { preset: classic, amount: '42' }
+      regular.current = chosen
+      setLayout(chosen)
+    } else if (key !== deck && deck === 'oraculo') {
+      const chosen = { preset: spreads.find(item => !item.deck), amount: '5' }
+      regular.current = chosen
+      setLayout(chosen)
+    }
     setDeck(key)
     openChest(true)
     unpack(true)
@@ -414,7 +424,7 @@ function Mesa({ initialPreferences, initialConsultants = [] }) {
   }
 
   function tableResult() {
-    const plain = withoutAI(payload(question, deckName, spread, picked, notes, clarifications, config.reverse))
+    const plain = withoutAI(payload(question, deckName, spread, picked, notes, clarifications, config.reverse, figure))
     return alone && reply ? { ...plain, ...reply } : plain
   }
   const saveCurrent = () => persist(result || tableResult(), thread.turns, 'manual')
@@ -481,7 +491,9 @@ function Mesa({ initialPreferences, initialConsultants = [] }) {
     setClarifications(record.result.clarifications || [])
     setDeck(record.deck)
     setFigure(record.figure)
-    setLayout({ preset: record.spread.source ? record.spread : null, amount: String(record.picked.length) })
+    const restoredLayout = { preset: record.spread.source || record.spread.oracleMethod ? record.spread : null, amount: String(record.picked.length) }
+    regular.current = restoredLayout
+    setLayout(restoredLayout)
     pick(record.picked)
     reveal(record.picked.map((_, i) => i))
     if (record.picked.length === 1) {
@@ -491,7 +503,7 @@ function Mesa({ initialPreferences, initialConsultants = [] }) {
       focus(0)
       return show('study')
     }
-    const data = payload(record.question, record.deckName, record.spread, record.picked, record.result.notes, record.result.clarifications)
+    const data = payload(record.question, record.deckName, record.spread, record.picked, record.result.notes, record.result.clarifications, undefined, record.figure)
     setResult({ ...record.result, reading: data })
     change('read')
     show('message')
@@ -531,7 +543,7 @@ function Mesa({ initialPreferences, initialConsultants = [] }) {
     if (alone) return inspect(0)
     show('message')
     if (result && !retry) return
-    const data = payload(question, deckName, spread, picked, notes, clarifications, config.reverse)
+    const data = payload(question, deckName, spread, picked, notes, clarifications, config.reverse, figure)
     const plain = withoutAI(data)
     const previous = result?.notesChanged && result.text ? result : null
     function completed(value) {
@@ -712,7 +724,7 @@ function Mesa({ initialPreferences, initialConsultants = [] }) {
         protect={() => open('account')} register={() => open('register')}
         canSave={savable && !history.savedId}
         unsaved={!!(thread.draft || thread.pending || result?.loading || (!setup && (!history.savedId || history.error)))}/>}
-      {modal === 'spreads' && <SpreadPicker initial={{ preset, amount }} {...{ question, daily, maximum, play, close }} confirm={confirmSpread}
+      {modal === 'spreads' && <SpreadPicker initial={{ preset, amount }} {...{ question, daily, maximum, play, close, deck }} confirm={confirmSpread}
         reversible={config.reverse && decks[deck].every(card => card.reversed)}/>}
       {modal === 'positions' && <PositionsDialog spread={spread} close={close}/>}
       {modal === 'restart' && <RestartDialog {...{ history, saveCurrent, restart, close }} savable={savable}/>}

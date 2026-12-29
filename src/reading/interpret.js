@@ -15,6 +15,7 @@ import { asksForLore, correspondenceHint } from '../lore/correspondences.js'
 import { balance, spreads } from './spreads.js'
 import { because, cardAnswer, follow, keyPlaces, mainAnswer, placeAnswer } from './answer.js'
 import { adviceRule, asksWhy, described, loyalRule, openingRule, plainRule, wantsAdvice } from './intent.js'
+import { doubleDeckMethod, oracleTreatiseText } from './oracleTreatise.js'
 
 const team = /equipo|repartir|distribuir|delegar|coordinar/i
 const relationship = /pareja|\bamor|(?:mi|nuestra|esta|una|su) relaci[oó]n\b|relaci[oó]n (?:con|a distancia|sentimental)|novi[oa]|matrimonio|enamorar|sentimientos|mi ex\b|v[ií]nculo(?!\s+entre)/i
@@ -81,7 +82,9 @@ function cardName(c, first = false) {
 export function localReading(question, spread, cards, reading) {
   const notes = reading?.notas
   const entries = Object.entries(notes || {})
-  let summary = basicStory(withContext(question, reading?.contexto), spread, cards, reading)
+  let summary = spread.oracleMethod && cards.length === 42
+    ? oracleLocalStory(cards, reading)
+    : basicStory(withContext(question, reading?.contexto), spread, cards, reading)
   if (reading?.balanza) summary = reading.balanza + '\n\n' + summary
   if (!entries.length) return summary
   const selected = primary => personalText(Object.fromEntries(entries.filter(([, value]) => value.primary === primary)), cards)
@@ -91,6 +94,19 @@ export function localReading(question, spread, cards, reading) {
     main.length ? 'Su interpretación\n' + main.join('\n') : '',
     main.length ? 'Otra perspectiva de la mesa\n' + summary : summary,
     extra.length ? 'Lo que añade a la lectura\n' + extra.join('\n') : '',
+  ].filter(Boolean).join('\n\n')
+}
+
+function oracleLocalStory(cards, reading) {
+  const lines = Array.from({ length: 6 }, (_, row) => {
+    const entries = cards.slice(row * 7, row * 7 + 7).map(card =>
+      cardName(card, true) + ' — ' + face(card).keys)
+    return 'Línea ' + (row + 1) + ', de derecha a izquierda: ' + entries.join(' → ')
+  })
+  return [
+    reading?.figuraConsultante && 'Figura consultante: ' + reading.figuraConsultante + ' (marcador aparte).',
+    'Método del oráculo: lea cada línea completa de derecha a izquierda. Empiece por la primera y avance solo si no forma una frase clara para la consulta. Si ninguna funciona, compare las columnas paralelas desde la derecha; no fuerce una respuesta.',
+    ...lines,
   ].filter(Boolean).join('\n\n')
 }
 
@@ -210,13 +226,16 @@ function plainAnswer(cards, spread, question) {
   return [mainAnswer(cards, spread, question) + ' ' + follow(cards[main], main, spread, question), ...rest].join('\n')
 }
 
-export function payload(original, deck, spread, cards, notes, answers, reverse) {
+export function payload(original, deck, spread, cards, notes, answers, reverse, figure) {
   const contexto = cleanContext(answers)
   const question = withContext(original, contexto)
   const words = question.toLowerCase().match(/\p{L}{4,}/gu) || []
-  const meaningLimit = cards.length === 1 ? 360 : cards.length <= 11 ? 180 : 0
+  const method = !!spread.oracleMethod && cards.length === 42 && cards.every(c => c.oracle)
+  const meaningLimit = cards.length === 1 ? 360 : cards.length <= 11 ? 180 : method ? 160 : 0
   const symbols = cards.map(c => association(c, question))
-  const traditions = cards.map(c => traditionalMeaning(c)?.note || '')
+  const traditions = cards.map(c => c.oracle
+    ? oracleTreatiseText(c, method ? 180 : cards.length === 1 ? 620 : 300)
+    : traditionalMeaning(c)?.note || '')
   const count = balance(spread, cards, reverse)
   // Signs and letters travel with a short spread, or when they are asked for.
   const lore = cards.length <= 3 || asksForLore(question) ? cards.slice(0, 12).flatMap((c, i) => {
@@ -225,6 +244,8 @@ export function payload(original, deck, spread, cards, notes, answers, reverse) 
   }).join('. ') : ''
   return {
     pregunta: original, mazo: deck, tirada: spread.name,
+    ...(cards[0]?.oracle && figure && { figuraConsultante: figure.name || figure.label }),
+    ...(method && { metodo: doubleDeckMethod }),
     ...(cards[0]?.tradition === 'marsella' && { enfoque: 'Marsella: observe gestos, miradas, números y relaciones entre cartas. La escuela de Jodorowsky propone una lectura simbólica del presente. Las inversiones son matices opcionales de esta mesa.' }),
     ...(cards[0]?.tradition === 'marsella' && {
       estudios: cards.slice(0, 12).map(c => { const s = schoolStudy(c); return s && { carta: c.title, invertida: !!c.inverted, observacion: s.observation, pregunta: s.prompt, tema: s.theme } }),
@@ -238,7 +259,7 @@ export function payload(original, deck, spread, cards, notes, answers, reverse) 
     ...(count && { balanza: count.text }),
     idea: cards.length === 1 && generalDay(question) ? symbols[0]?.step || dailyIdea(cards[0]) : undefined,
     // What the table answers by itself: Jess tells it in her own words.
-    respuesta: cards.length > 1 ? plainAnswer(cards, spread, question) : undefined,
+    respuesta: cards.length > 1 && !method ? plainAnswer(cards, spread, question) : undefined,
     patrones: recurring(symbols),
     relaciones: combinations(cards, spread, question),
     palos: cards.length > 11 ? legend(symbols) : '',
@@ -264,16 +285,16 @@ export function payload(original, deck, spread, cards, notes, answers, reverse) 
 
 // The reading as it stands: only what is already face up, each card still in
 // its own place. `at` finds a card of the table in it.
-export function readingSoFar({ question, deckName, spread, picked, revealed, notes, clarifications, reverse }) {
+export function readingSoFar({ question, deckName, spread, picked, revealed, notes, clarifications, reverse, figure }) {
   const shown = picked.map((_, i) => i).filter(i => revealed.includes(i))
   const at = i => shown.indexOf(i)
-  if (shown.length === picked.length) return { cards: picked, at, reading: payload(question, deckName, spread, picked, notes, clarifications, reverse) }
+  if (shown.length === picked.length) return { cards: picked, at, reading: payload(question, deckName, spread, picked, notes, clarifications, reverse, figure) }
   const cards = shown.map(i => picked[i])
   const place = list => shown.map(i => list[i])
   const part = { ...spread, balance: false, lines: [], positions: place(spread.positions) }
   const mine = Object.entries(notes || {}).map(([key, note]) => [key.split('-').map(i => at(Number(i))), note])
     .filter(([indices]) => !indices.includes(-1)).map(([indices, note]) => [indices.join('-'), note])
-  const reading = payload(question, deckName, part, cards, Object.fromEntries(mine), clarifications)
+  const reading = payload(question, deckName, part, cards, Object.fromEntries(mine), clarifications, reverse, figure)
   // Two cards with a gap between them do not become neighbours.
   reading.relaciones = combinations(picked, spread, withContext(question, reading.contexto), revealed).map(group => {
     const indices = group.indices.map(at)
@@ -303,11 +324,19 @@ function focusFor(spread) {
 // the cards and leave the question for the end, or do not come back to it.
 const direct = 'Primer párrafo: una o dos frases que respondan la consulta de forma directa, como una conclusión, sin nombrar cartas, sin anunciar lo que va a decir y sin prometer que algo ocurrirá.'
 
-function jointTask({ tirada, cartas }, subject) {
+function jointTask({ tirada, cartas, metodo }, subject) {
   const spread = spreads.find(s => s.name === tirada)
   const close = wantsAdvice(subject) ? 'Cierre con una acción en imperativo que use un detalle de la consulta o de las aclaraciones. Evite pedir más contexto.'
     : spread?.advice ? 'Cierre con lo que aconseja la carta de «' + spread.positions[spread.advice[0]] + '», en una frase. No añada otros consejos.'
       : 'Termine cuando haya respondido. No dé consejos ni le diga qué hacer.'
+  if (metodo) return [
+    'Aplique el método de las seis líneas. El orden de las cartas ya está presentado de derecha a izquierda dentro de cada línea.',
+    direct,
+    'Empiece por la línea 1. Use la primera línea completa que forme una frase clara; si la línea 1 no la forma, pruebe las siguientes en orden. No mezcle líneas para completar una frase.',
+    'Solo si ninguna línea funciona, compare las columnas paralelas desde la derecha. Si tampoco aparece un hilo claro, dígalo y no fuerce una respuesta.',
+    'Segundo párrafo: indique qué línea o columna utilizó, conecte sus cartas en el orden presentado y explique qué aportan el número, la orientación y las vecinas. Use los matices del tratado como contexto simbólico, no como hechos ni pronósticos.',
+    close, 'Hasta 120 palabras en total.',
+  ].join(' ')
   const places = spread ? keyPlaces(spread, subject).map(i => '«' + spread.positions[i] + '»') : []
   if (cartas.length > 3) return [focusFor(tirada), direct,
     places.length && 'Apoye esa respuesta sobre todo en ' + places.join(' y ') + '.',
@@ -327,6 +356,7 @@ const singleSystem = [
   'Empiece por la respuesta a la consulta y no se desvíe de ella. Interprete la carta en su posición. Use el palo, el número o el arquetipo solo cuando aclaren el significado. No los recite ni sustituya el sentido de una carta invertida.',
   'Una figura puede representar un papel o una actitud. No atribuya pensamientos ni hechos a otras personas.',
   'Ofrezca una lectura simbólica sin predicciones, culpas ni suposiciones. Entregue solo el mensaje, sin presentación, listas ni preguntas.',
+  'Si aparece el Tratado de cartomancia, úselo como referencia histórica y recreativa. Sus asociaciones no son hechos ni pronósticos, sobre todo en temas de salud, embarazo, muerte, fortuna, fidelidad, justicia o intenciones ajenas.',
 ].join(' ')
 
 const jointSystem = [
@@ -334,6 +364,7 @@ const jointSystem = [
   'Conserve títulos, posiciones y orientación. Las claves ya incluyen la inversión. No las use como nombres.',
   'Empiece por la respuesta a la consulta y use las cartas para sostenerla. Cuente cómo una carta cambia el sentido de otra. Evite enumerar definiciones, repetir claves o copiar frases.',
   'Distinga la acepción tradicional de la aplicación actual. Elija el matiz pertinente. Las posiciones son símbolos. No dé por hecho lo que pasó, no prediga el futuro ni atribuya intenciones a terceros.',
+  'Si aparece el Tratado de cartomancia, úselo como referencia histórica y recreativa; sus asociaciones no son hechos ni pronósticos.',
   'Hable a quien consulta. Reserve la primera persona para una frase que podría decir. Evite introducciones, listas, preguntas y repeticiones.',
 ].join(' ')
 
@@ -347,7 +378,7 @@ export function readingMessages(reading, options) {
   const rows = cartas.map(({ posición, carta, orientación, claves, significado }, i) => {
     const label = tirada === 'Tirada libre' ? '' : posición + ' — '
     const name = carta + ' (' + orientación + ')'
-    const original = (cartas.length <= 6 || selected.has(i)) && reading.tradicion?.[i]
+    const original = (reading.metodo || cartas.length <= 6 || selected.has(i)) && reading.tradicion?.[i]
     const symbol = (simbolos[i] ? (single ? '\nAsociación: ' : ' · ') + simbolos[i] : '') +
       (original ? ' | Tradición: ' + original : '')
     if (single) return 'Carta: ' + name + '\nClaves: ' + claves + (significado ? '\nSignificado: ' + significado : '') + symbol
@@ -361,8 +392,10 @@ export function readingMessages(reading, options) {
   const content = [
     'Consulta: ' + JSON.stringify(pregunta),
     'Mazo: ' + mazo,
+    reading.figuraConsultante && 'Figura que representa a quien consulta: ' + reading.figuraConsultante + '. Es un marcador aparte, no una carta adicional de la línea.',
     guideInstruction(reading.sistema),
     reading.enfoque,
+    reading.metodo && 'Método del oráculo: ' + reading.metodo,
     reading.estudios && 'Síntesis del curso de Jodorowsky para observar las cartas: ' + reading.estudios.map((s, i) => s ? (i + 1) + '. ' + s.carta + '. ' + (s.invertida ? 'Matice esta observación según la orientación elegida. ' : '') + s.observacion + ' ' + s.pregunta : '').filter(Boolean).join(' '),
     reading.parejasEscuela?.length && 'Temas de parejas del índice: ' + reading.parejasEscuela.join(' '),
     !single && 'Tirada: ' + tirada,
@@ -371,7 +404,7 @@ export function readingMessages(reading, options) {
     reading.asociaciones && 'Signos, planetas y letras según la tradición del mazo: ' + reading.asociaciones + '. Úselos solo si aclaran la respuesta.',
     reading.respuesta && 'Respuesta de la mesa: ' + reading.respuesta,
     patrones && 'Hilo entre las cartas: ' + patrones,
-    !single && relationshipPrompt(reading, options),
+    !single && !reading.metodo && relationshipPrompt(reading, options),
     personalPrompt(reading, groups),
     contextPrompt(reading.contexto),
     readerPrompt(options?.profile),

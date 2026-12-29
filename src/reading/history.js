@@ -76,7 +76,7 @@ export function restore(entry) {
       !Array.isArray(cards) || !cards.length || cards.length > decks[deck].length ||
       cards.some(n => !Number.isSafeInteger(n)) || new Set(cards.map(Math.abs)).size !== cards.length) return null
   const spread = entry.spread === 'Tirada libre' ? freeSpread(cards.length) : spreads.find(s => s.name === entry.spread)
-  if (spread?.positions.length !== cards.length) return null
+  if (spread?.positions.length !== cards.length || (spread.deck && spread.deck !== deck)) return null
   const figure = deck === 'oraculo' ? oracleFigures.find(f => f.number === entry.figure) : null
   if (deck === 'oraculo' && !figure) return null
   const picked = cards.map(number => {

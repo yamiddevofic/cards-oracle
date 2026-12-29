@@ -16,7 +16,7 @@ function Tile({ spread, name, count, pressed, tip, choose }) {
 }
 
 // First choose, then read what every position stands for before confirming.
-export default function SpreadPicker({ initial, question, daily, maximum, reversible, confirm, close, play }) {
+export default function SpreadPicker({ initial, question, daily, maximum, reversible, confirm, close, play, deck }) {
   const [preset, select] = useState(initial.preset)
   const [amount, setAmount] = useState(initial.amount)
   const [kind, filter] = useState('')
@@ -27,7 +27,8 @@ export default function SpreadPicker({ initial, question, daily, maximum, revers
   const only = !preset && Number(amount) === 1
   const total = spread.positions.length
   const pick = (next, size) => { play('leaf'); point(null); select(next); if (size) setAmount(size) }
-  const visible = spreads.filter(s => !kind || s.kind === kind).sort((a, b) => (b.name === tip) - (a.name === tip))
+  const visible = spreads.filter(s => (!s.deck || s.deck === deck) && (!kind || s.kind === kind))
+    .sort((a, b) => (b.name === tip) - (a.name === tip))
   return <Dialog title="Elija su tirada" name="spread-picker" kind="wide" close={close} footer={<>
     <span className="picked-spread"><strong>{only ? 'Una carta' : spread.name}</strong>{total} {total === 1 ? 'carta' : 'cartas'}</span>
     <button className="primary" disabled={!preset && !valid} onClick={() => confirm({ preset, amount })}>Usar esta tirada</button>

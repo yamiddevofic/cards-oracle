@@ -274,6 +274,21 @@ a { color: var(--accent); text-underline-offset: .22em; text-decoration-thicknes
   .deck-name { margin-inline: 0; font-size: 1rem }
   .dock .begin { min-height: 48px; font-size: 1.125rem }
 }
+/* On narrow screens, keep the main reading action above the navigation. The
+   figure chip and the two links otherwise compete for the same short row. */
+@media (max-width: 760px), (max-height: 520px) and (min-width: 560px) {
+  .oracle.at-read .dock {
+    grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+    grid-template-areas: "main main" "back end";
+    align-items: center;
+  }
+  .oracle.at-read .dock > .dock-side:first-child { grid-area: back; justify-content: flex-start }
+  .oracle.at-read .dock > .dock-main { grid-area: main; grid-column: auto; order: 0 }
+  .oracle.at-read .dock > .dock-end { grid-area: end; justify-content: flex-end }
+  .oracle.at-read .dock .text-button { white-space: normal; text-align: center; line-height: 1.2 }
+  .oracle.at-read .dock:has(.figure-chip) .dock-end { flex-direction: column; align-items: flex-end; gap: 0 }
+  .oracle.at-read .dock:has(.figure-chip) .dock-end .text-button { min-height: 36px }
+}
 @media (prefers-reduced-motion: reduce) {
   :root { scroll-behavior: auto }
   *, ::before, ::after { animation-duration: .01ms !important; animation-iteration-count: 1 !important; transition-duration: .01ms !important }

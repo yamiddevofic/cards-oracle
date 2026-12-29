@@ -1,5 +1,5 @@
 export const DECK_OPTIONS = [
-  { value: 'oraculo', label: 'Oráculo con baraja española', note: 'Dos barajas unidas en un solo oráculo de tono íntimo.' },
+  { value: 'oraculo', label: 'Oráculo con baraja española', note: 'Dos barajas reunidas en 78 cartas; consulte la extensión clásica de seis líneas.' },
   { value: 'egipcio', label: 'Egipcio de Kier', note: 'Láminas de tres planos, del espíritu a lo cotidiano.' },
   { value: 'rider-waite', label: 'Rider-Waite', note: 'Las escenas de 1909. Ideal para empezar.' },
   { value: 'baraja-espanola', label: 'Baraja Española', note: 'Cuarenta naipes directos y prácticos.' },

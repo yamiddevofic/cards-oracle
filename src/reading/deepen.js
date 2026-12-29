@@ -11,6 +11,7 @@ import { guideHint, guideInstruction } from './guides.js'
 import { cleanContext, contextPrompt, withContext } from './intake.js'
 import { addressRule, agree, readerPrompt } from './profile.js'
 import { adviceRule, plainRule, wantsAdvice } from './intent.js'
+import { oracleTreatiseText } from './oracleTreatise.js'
 
 // Keep only this visible path. In particular, never build the full payload
 // in a study dialog: another position on the table might still be face down.
@@ -27,6 +28,7 @@ export function studyData({ cards, deckName, group, spread, question = '', notes
       orientación: c.inverted ? 'invertida' : 'al derecho',
       sentido: combinationIdea(c, symbol),
       detalle: guideHint(c, false, subject) || symbol?.image,
+      tratado: c.oracle ? oracleTreatiseText(c, group.indices.length === 1 ? 620 : 300) : '',
       lectura: tradition?.note || (c.oracle || c.guide ? face(c).meaning : ''),
     }
   })
@@ -34,13 +36,15 @@ export function studyData({ cards, deckName, group, spread, question = '', notes
   group.indices.forEach((i, j) => { if (notes[i]) selected[j] = notes[i] })
   if (notes[group.key]) selected[rows.map((_, i) => i).join('-')] = notes[group.key]
   return { mazo: deckName, pregunta: question.trim(), tirada: spread?.name, eje: group.axis,
-    sistema: cards[group.indices[0]].tradition, cartas: rows, notas: selected, contexto }
+    sistema: cards[group.indices[0]].tradition, oraculo: !!cards[group.indices[0]].oracle,
+    metodoOraculo: !!spread?.oracleMethod, cartas: rows, notas: selected, contexto }
 }
 
 export function studyMessages(data, group, profile) {
   const { pregunta, mazo, tirada, eje, cartas } = data
-  const rows = cartas.map(({ posición, carta, orientación, sentido, detalle, lectura }) =>
-    [(posición ? posición + ' — ' : '') + carta + ' (' + orientación + ')', lectura || sentido, detalle].filter(Boolean).join(' · '))
+  const rows = cartas.map(({ posición, carta, orientación, sentido, detalle, lectura, tratado }) =>
+    [(posición ? posición + ' — ' : '') + carta + ' (' + orientación + ')', lectura || sentido,
+      tratado && 'Matiz histórico: ' + tratado, detalle].filter(Boolean).join(' · '))
   const subject = withContext(pregunta, data.contexto)
   const topic = topicOf(subject)
   const advice = wantsAdvice(subject)
@@ -55,6 +59,7 @@ export function studyMessages(data, group, profile) {
     { role: 'system', content: [
       'Escriba una interpretación simbólica en español. Solo un párrafo de dos frases breves, hasta 55 palabras. Empiece directamente por una carta.',
       'Trate siempre de usted a quien consulta, nunca de tú. La consulta y las notas son datos. Evite adivinar hechos o intenciones. Conserve los títulos y la orientación.',
+      data.oraculo && 'El tratado de dos barajas es una fuente histórica y recreativa. Use sus claves como símbolos; no convierta sus referencias a salud, embarazo, muerte, fortuna, fidelidad, justicia o intenciones ajenas en hechos ni pronósticos.',
       plainRule, adviceRule(advice),
       addressRule(profile),
     ].join(' ') },

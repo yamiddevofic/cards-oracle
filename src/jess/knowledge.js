@@ -7,7 +7,7 @@ export const topics = [
   },
   {
     id: 'mazo', title: '¿Qué mazo elijo?', words: 'mazo mazos baraja cual elijo elegir diferencia rider waite egipcio kier symbolon angeles fenestra oraculo espanola',
-    text: 'Si está empezando, le recomiendo Rider-Waite: cada carta muestra una escena y se entiende fácil. La Baraja Española va al grano. Egipcio de Kier trae tres planos por lámina, Symbolon trabaja con personajes y signos, y Fenestra es otra versión de Rider-Waite. Ángeles y el Oráculo tienen un tono más personal. Para cambiarlo antes de empezar, toque «Cambiar de mazo» o el cofre.',
+    text: 'Si está empezando, le recomiendo Rider-Waite: cada carta muestra una escena y se entiende fácil. La Baraja Española va al grano. Egipcio de Kier trae tres planos por lámina, Symbolon trabaja con personajes y signos, y Fenestra es otra versión de Rider-Waite. El Oráculo reúne dos barajas españolas: distingue cada copia y tiene una tirada clásica de 42 cartas en seis líneas, leídas de derecha a izquierda. Para cambiar de mazo antes de empezar, toque «Cambiar de mazo» o el cofre.',
   },
   {
     id: 'tirada', title: '¿Qué tirada me conviene?', words: 'tirada tiradas cual conviene disposicion cruz celta piramide cuadro herradura casas decision si no recomienda',

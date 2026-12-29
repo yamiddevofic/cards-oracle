@@ -19,6 +19,31 @@ function layout({ cards, ...spread }) {
   }
 }
 
+const doubleOracleSpread = layout({
+  name: 'Oráculo clásico · dos barajas', kind: 'fondo', deck: 'oraculo', oracleMethod: true,
+  about: 'Extensión de 42 cartas: seis líneas de siete, leídas de derecha a izquierda. Pruebe la primera línea y avance solo si no forma una frase clara.',
+  key: [0, 1, 2, 3, 4, 5, 6], why: [0, 1, 2, 3, 4, 5, 6],
+  lines: Array.from({ length: 6 }, (_, row) => [
+    'Línea ' + (row + 1) + ' · de derecha a izquierda', ...Array.from({ length: 7 }, (_, col) => row * 7 + col + 1),
+  ]),
+  cards: Array.from({ length: 42 }, (_, i) => {
+    const row = Math.floor(i / 7) + 1
+    const col = i % 7 + 1
+    const edge = col === 1 ? 'extremo derecho' : col === 7 ? 'extremo izquierdo' : 'posición ' + col + ' desde la derecha'
+    const meaning = row === 1
+      ? 'Primera línea del oráculo. Léala completa de derecha a izquierda; úsela si forma una frase clara.'
+      : 'Línea de respaldo ' + row + '. Considérela completa solo si las líneas anteriores no forman una frase clara.'
+    return [
+      'Línea ' + row + ' · ' + edge,
+      '¿Qué aporta esta carta a la frase de la línea?',
+      meaning,
+      ['now', row === 1 ? 'En la primera frase aparece' : 'Si hace falta continuar, aparece'],
+      4 - col,
+      3.5 - row,
+    ]
+  }),
+})
+
 export const spreads = [
   layout({
     name: 'Línea del tiempo', kind: 'inicio',
@@ -198,6 +223,7 @@ export const spreads = [
       ['Casa 12 · Mundo interior', '¿Qué conviene soltar?', 'Descanso, sueños y aquello que ya no necesita cargar.', ['now', 'Lo que ocurre en su mundo interior es'], -2, -0.8],
     ],
   }),
+  doubleOracleSpread,
 ]
 
 export const kinds = [['inicio', 'Para empezar'], ['decidir', 'Para decidir'], ['vinculos', 'Vínculos'], ['fondo', 'En profundidad']]

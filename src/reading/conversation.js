@@ -62,15 +62,18 @@ export function followUpMessages(reading, summary, turns, next, matches = [], hi
   const context = [
     'Consulta original: ' + JSON.stringify(pregunta),
     'Mazo: ' + mazo + '\nTirada: ' + tirada,
+    reading.figuraConsultante && 'Figura que representa a quien consulta: ' + reading.figuraConsultante + '. Es un marcador aparte, no una carta adicional.',
+    reading.metodo && 'Método de lectura: ' + reading.metodo,
     guideInstruction(reading.sistema),
     reading.asociaciones && 'Asociaciones de cada carta en la tradición de su mazo: ' + reading.asociaciones,
     ...cartas.map((c, i) => c.posición + ' — ' + c.carta + ' (' + c.orientación + ') — ' + c.claves +
       (c.significado ? ' | ' + c.significado : '') + (simbolos[i] ? ' · ' + simbolos[i] : '') +
-      (reading.tradicion?.[i] && (cartas.length <= 6 || (cartas.length <= 11 ? positions.has(i) : c.significado || next.focus === i))
+      (reading.tradicion?.[i] && (reading.metodo ? i < 7 || positions.has(i) || next.focus === i
+        : cartas.length <= 6 || (cartas.length <= 11 ? positions.has(i) : c.significado || next.focus === i))
         ? ' · Tradición: ' + reading.tradicion[i] : '')),
     palos && 'Asociaciones de la tirada: ' + palos,
     patrones && 'Hilo entre las cartas: ' + patrones,
-    relationshipPrompt(reading, options),
+    !reading.metodo && relationshipPrompt(reading, options),
     personalPrompt(reading, chosen, next.focus),
     contextPrompt(reading.contexto),
     readerPrompt(profile),
@@ -83,7 +86,9 @@ export function followUpMessages(reading, summary, turns, next, matches = [], hi
     ? ' La persona pide ayuda para expresar algo. Incluya una frase literal entre comillas, en primera persona, que pueda decirle al interlocutor que menciona.'
     : '') + (next.quote ? ' La persona seleccionó un fragmento. Responda sobre ese fragmento, con otras palabras y sin repetirlo.' : '')
   return [
-    { role: 'system', content: [instructions + guidance, adviceRule(advice || wantsWords), addressRule(profile), personalContext(next.question, advice) ||
+    { role: 'system', content: [instructions + guidance,
+      reading.metodo && 'En el oráculo de dos barajas, respete las seis líneas leídas de derecha a izquierda. No mezcle filas ni presente los matices históricos como hechos o pronósticos.',
+      adviceRule(advice || wantsWords), addressRule(profile), personalContext(next.question, advice) ||
       personalContext(withContext(pregunta, reading.contexto), advice)].filter(Boolean).join(' ') },
     { role: 'user', content: context },
     { role: 'assistant', content: summary || opening },

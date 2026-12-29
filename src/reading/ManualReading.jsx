@@ -47,7 +47,7 @@ export default function ManualReading({ deck: current, people, names, reverse, s
   const [question, ask] = useState('')
   const [deck, setDeck] = useState(current)
   const [figure, setFigure] = useState(oracleFigures[0])
-  const [layout, lay] = useState(spreads[0].name)
+  const [layout, lay] = useState(() => (current === 'oraculo' ? spreads.find(item => item.oracleMethod) : spreads.find(item => !item.deck)).name)
   const [amount, count] = useState(1)
   const [rows, fill] = useState({})
   const [story, tell] = useState('')
@@ -75,7 +75,7 @@ export default function ManualReading({ deck: current, people, names, reverse, s
       await save({
         created: when.getTime(), deck, question: question.trim(), spread, picked, figure: deck === 'oraculo' ? figure : null, person: name, turns: [],
         // Without a description the cards still say what they mean.
-        result: text ? { text, by: byHand } : { text: localReading(question.trim(), spread, picked, payload(question.trim(), label, spread, picked, {}, [], reverse)), by: 'Lectura sin IA' },
+        result: text ? { text, by: byHand } : { text: localReading(question.trim(), spread, picked, payload(question.trim(), label, spread, picked, {}, [], reverse, figure)), by: 'Lectura sin IA' },
       }, birth)
     } catch { warn('No se pudo guardar. Revise si el navegador tiene espacio.') }
   }
@@ -100,9 +100,13 @@ export default function ManualReading({ deck: current, people, names, reverse, s
       <section>
         <h3>La tirada</h3>
         <div className="real-layout">
-          <DeckSelect deck={deck} change={value => { setDeck(value); fill({}) }}/>
+          <DeckSelect deck={deck} change={value => {
+            setDeck(value)
+            fill({})
+            lay((value === 'oraculo' ? spreads.find(item => item.oracleMethod) : spreads.find(item => !item.deck)).name)
+          }}/>
           <select className="field" aria-label="Tipo de tirada" value={layout} onChange={e => { lay(e.target.value); fill({}) }}>
-            {spreads.map(item => <option key={item.name} value={item.name}>{item.name} · {item.positions.length} cartas</option>)}
+            {spreads.filter(item => !item.deck || item.deck === deck).map(item => <option key={item.name} value={item.name}>{item.name} · {item.positions.length} cartas</option>)}
             <option value="libre">Una carta o tirada libre</option>
           </select>
           {layout === 'libre' && <div className="amount">
