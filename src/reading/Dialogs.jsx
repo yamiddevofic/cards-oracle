@@ -134,9 +134,15 @@ export function Message({ question, result, deckName, spread, picked, close, vis
           <summary>Conexiones del tratado detectadas ({result.reading.crucesTratado.length})</summary>
           {result.reading.crucesTratado.map((link, i) => <p key={i}><strong>{link.desde} + {link.con.join(', ')}</strong> ({link.donde}): {link.texto}</p>)}
         </details>}
-        {spread.oracleMethod && result.revealed && result.revealed < spread.positions.length && <p className="note">
-          Jess leyó {result.revealed / 7 === 1 ? 'la primera línea de 6' : `las primeras ${result.revealed / 7} de 6 líneas${result.revealed >= 14 ? ' junto con sus columnas verticales' : ''}`}. Cierre este mensaje para revelar la siguiente.
-        </p>}
+        {spread.oracleMethod && result.revealed && result.revealed < spread.positions.length && (() => {
+          const rows = Math.floor(result.revealed / 7)
+          const extra = result.revealed % 7
+          const scope = rows === 1 && !extra ? 'la primera línea de 6'
+            : `${rows === 1 ? 'la primera línea' : `las primeras ${rows} de 6 líneas`}${extra ? ` y ${extra} ${extra === 1 ? 'carta' : 'cartas'} de la línea ${rows + 1}` : ''}${result.revealed > 7 ? ' junto con sus columnas verticales' : ''}`
+          return <p className="note">
+            Jess integró {scope}. Cierre este mensaje para seguir descubriendo y completarlo con las líneas siguientes.
+          </p>
+        })()}
         {result.notesChanged && <div className="note" role="status">
           Cambió sus notas después de recibir este mensaje.
           <div className="note-actions"><button type="button" className="text-button" disabled={!!thread.pending} onClick={revise}>Actualizar el mensaje</button></div>

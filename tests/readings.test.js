@@ -143,6 +143,15 @@ test('El oráculo de 42 cartas analiza filas y columnas al tiempo solo cuando ha
   const complete = partial(42).reading
   assert.equal(complete.relaciones.filter(group => group.sequence && group.indices.length === 7).length, 6)
   assert.equal(complete.relaciones.filter(group => !group.sequence && group.indices.length === 6).length, 7)
+
+  // Avance progresivo del mensaje: 9 cartas (línea 1 completa + 2 cartas de la línea 2) mantiene el método
+  // y conserva el hilo narrativo acumulado si se entrega previousMessage.
+  assert.ok(nine.metodo)
+  const progressive = readingMessages(nine, { previousMessage: 'Primera lectura coherente de la línea 1.', previousCount: 7 })
+  assert.match(progressive[1].content, /Lectura acumulada hasta la carta 7/)
+  assert.match(progressive[1].content, /Primera lectura coherente de la línea 1\./)
+  assert.match(progressive[1].content, /mantenga su hilo y complétela integrando/)
+  assert.match(progressive[1].content, /Prohibido enumerar carta por carta/)
 })
 
 test('Detecta cruces explícitos del tratado entre cartas reveladas sin filtrar ocultas ni ignorar orientación', () => {

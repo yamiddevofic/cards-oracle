@@ -54,6 +54,7 @@
 .connection-card:is([aria-current],button:hover) { color: var(--gold) }
 .connection-card:is([aria-current],button:hover) img { outline: 1px solid var(--gold); outline-offset: 3px }
 .connection-card em, .connection-position { display: block; color: #c5d0ce; font-style: normal; font-size: 11px }
+.connection-number { display: block; color: var(--gold); font-size: 10px; font-weight: 600; letter-spacing: .02em; font-variant-numeric: tabular-nums; line-height: 1.1 }
 dialog .connection-text { margin: 9px 0 0; color: #f5ebd7; line-height: 1.6; text-align: left }
 dialog .connection-sources { margin: 5px 0 0; font-size: 12px; line-height: 1.5 }
 .connection-sources summary { padding: 6px 0 }

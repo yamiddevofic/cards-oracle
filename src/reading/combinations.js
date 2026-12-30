@@ -139,7 +139,7 @@ export function describe(cards, symbols, question, topic, axis = '') {
       href: oracleTreatiseHref,
     }))
     const story = label + ': ' + cards.map(card =>
-      card.title + ' (' + (card.inverted ? 'invertida' : 'al derecho') + ') — ' + oracleTreatiseSummary(card, 160)).join(' → ') +
+      card.title + ' (n.º ' + card.number + (card.inverted ? ', invertida' : ', al derecho') + ') — ' + oracleTreatiseSummary(card, 160)).join(' → ') +
       (links.length ? ' Cruces del tratado: ' + formatOracleLinks(links, 4).join(' · ') : '')
     return { text: story, story, test: '', rules, specific: true }
   }

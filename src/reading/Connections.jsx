@@ -43,7 +43,7 @@ function Sources({ group, cards, spread }) {
         const entry = card.treatise
         const orientation = card.inverted ? 'reversed' : 'upright'
         return <div key={i}>
-          <span>{spread?.positions?.[i] || 'Carta ' + (i + 1)} · {card.title} · {card.inverted ? 'invertida' : 'al derecho'}</span>
+          <span>{spread?.positions?.[i] || 'Carta ' + (i + 1)} · n.º {card.number} · {card.title} · {card.inverted ? 'invertida' : 'al derecho'}</span>
           {entry?.[orientation] && <p><strong>Clave:</strong> {entry[orientation]}.</p>}
           {entry?.detail && <p>{entry.detail}</p>}
         </div>
@@ -87,6 +87,7 @@ export default function Connections({ groups, cards, focus, inspect, spread, lib
           return <Tag className="connection-card" key={i} aria-current={focus === i || undefined}
             onClick={Tag === 'button' ? () => inspect(i) : undefined}>
             <img src={preview(c.image)} alt="" className={c.inverted ? 'inverse' : ''} loading="eager"/>
+            <span className="connection-number">n.º {c.number}</span>
             <span>{c.title}{c.inverted && <em>Invertida</em>}</span>
             {!brief && (spread?.source || spread?.oracleMethod) && <span className="connection-position">{spread.positions[i]}</span>}
           </Tag>

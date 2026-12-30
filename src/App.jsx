@@ -565,7 +565,8 @@ function Mesa({ initialPreferences, initialConsultants = [] }) {
       : payload(question, deckName, spread, picked, notes, clarifications, config.reverse, figure)
     if (result && !retry && result.reading?.cartas?.length === data.cartas.length) return
     const plain = withoutAI(data)
-    const previous = result?.notesChanged && result.text ? result : null
+    const expanding = spread.oracleMethod && result?.text && result.by !== basic && result.reading?.cartas?.length < data.cartas.length
+    const previous = result?.text && (result.notesChanged || expanding) ? result : null
     function completed(value) {
       const completedValue = spread.oracleMethod && data.cartas.length < picked.length
         ? { ...value, revealed: data.cartas.length } : value
@@ -589,6 +590,7 @@ function Mesa({ initialPreferences, initialConsultants = [] }) {
         if (partial) paint({ text: partial })
       }, {
         profile,
+        ...(expanding && { previousMessage: result.text, previousCount: result.reading.cartas.length }),
         cache: thread.contextCache(),
         report: status => { memory = status },
         onMatches(matches) {
