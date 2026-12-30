@@ -324,6 +324,14 @@ function Mesa({ initialPreferences, initialConsultants = [] }) {
     if (!daily) regular.current = chosen
     setLayout(chosen)
     close()
+    if (chosen.preset?.oracleMethod) {
+      const top = pack.slice(0, chosen.preset.positions.length)
+      pick(top)
+      reveal([])
+      if (!reducedMotion()) play('deal', { count: top.length, every: dealInterval(top.length) / 1000, delay: 0.08 })
+      else play('leaf')
+      return change('deal')
+    }
     play('leaf')
     if (stage !== 'cut') change('cut')
   }
@@ -675,7 +683,9 @@ function Mesa({ initialPreferences, initialConsultants = [] }) {
   const caption = {
     setup: unpacked ? [deckName, deckNote] : chestOpen ? ['Elija su mazo', 'Hay siete sobre la mesa.'] : ['El cofre está cerrado', 'Adentro hay siete mazos. Ábralo para verlos.'],
     mix: ['Barajando', extra ? 'Mezcla adicional ' + extra : 'Mezcla ' + pass + ' de 7'],
-    ready: ['Su mazo está listo', 'Toque el mazo si quiere barajarlo otra vez.'],
+    ready: ['Su mazo está listo', spread.oracleMethod && !daily
+      ? 'Toque el mazo si quiere barajarlo otra vez, o reparta directamente las primeras 42 cartas.'
+      : 'Toque el mazo si quiere barajarlo otra vez.'],
     cut: [picked.length ? 'Elija otro montón' : 'Corte el mazo', picked.length ? 'Le falta elegir ' + howMany(missing) + '.' : 'Toque uno de los tres montones.'],
     pick: [gathered ? 'Listo' : 'Elija ' + howMany(missing), gathered ? 'Reuniendo las cartas…' : place(picked.length)],
     deal: [spread.name, 'Repartiendo las cartas…'],
@@ -714,6 +724,10 @@ function Mesa({ initialPreferences, initialConsultants = [] }) {
         </Dock> : stage === 'ready' ? <Dock back={leave}>
           {/* The card of the day already is a spread: there is nothing to choose. */}
           {daily ? <button className="primary" onClick={() => confirmSpread({ preset, amount })}>Partir el mazo</button>
+            : spread.oracleMethod ? <>
+              <button className="primary" onClick={() => confirmSpread({ preset, amount })}>Repartir 42 cartas</button>
+              <button className="secondary" onClick={() => open('spreads')}>Cambiar la tirada</button>
+            </>
             : <button className="primary" onClick={() => open('spreads')}>Elegir tirada</button>}
         </Dock> : stage === 'cut' ? <Dock back={leave} aside={picked.length
           ? <button className="text-button" onClick={undo}><Undo2 size={16}/><span>Deshacer</span></button> : null}>
