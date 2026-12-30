@@ -722,9 +722,11 @@ function Mesa({ initialPreferences, initialConsultants = [] }) {
           {!gathered && !piles[pile].some(c => picked.includes(c)) && <button className="secondary" onClick={() => change('cut')}><Repeat size={16}/>Cambiar montón</button>}
           <Picks total={total} done={picked.length}/>
           {picked.length > 0 && <button className="secondary" disabled={gathered} onClick={undo}><Undo2 size={16}/>Deshacer</button>}
-        </Dock> : <Dock back={emblem || leave} aside={emblem ? <>{leave}{positions}</> : positions}>
+        </Dock> : <Dock
+          status={oracleBoundary && <p className="dock-hint">Línea {revealed.length / 7} completa. Puede leerla ahora o continuar.</p>}
+          back={emblem || leave}
+          aside={emblem ? <div className="dock-tools">{leave}{positions}</div> : positions}>
           {oracleBoundary ? <>
-            <p className="dock-hint">Línea {revealed.length / 7} completa. Puede leerla ahora o continuar.</p>
             <button className="primary" disabled={laying || turning} onClick={() => finish()}>Ver mensaje</button>
             <button className="secondary" disabled={laying || turning} onClick={() => inspect(next)}>Empezar línea {revealed.length / 7 + 1}</button>
           </> : <button className="primary" disabled={laying || turning} onClick={() => next < 0 ? finish() : inspect(next)}>
