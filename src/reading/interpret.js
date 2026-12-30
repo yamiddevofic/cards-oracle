@@ -365,7 +365,7 @@ function jointTask(reading, subject) {
   const { tirada, cartas, metodo } = reading
   const spread = spreads.find(s => s.name === tirada)
   const availableRows = Math.floor(cartas.length / 7)
-  const close = wantsAdvice(subject) ? 'Cierre con una acción en imperativo que use un detalle de la consulta o de las aclaraciones y, si hay cartas, una clave de la lectura. Evite consejos genéricos ajenos y pedir más contexto.'
+  const close = wantsAdvice(subject) ? 'Cierre con una sola orientación en imperativo sacada directamente del contenido de estas cartas y de la consulta. Evite consejos o fórmulas repetidas como «revisar sus finanzas», «organizar un presupuesto sencillo» o tareas genéricas semanales salvo que las cartas y la pregunta hablen literalmente de eso.'
     : spread?.advice ? 'Cierre con lo que aconseja la carta de «' + spread.positions[spread.advice[0]] + '», en una frase. No añada otros consejos.'
       : 'Termine cuando haya respondido. No dé consejos ni le diga qué hacer.'
   if (metodo) {

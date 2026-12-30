@@ -53,7 +53,7 @@ export const described = (text = '') => text.split(/(?<=[.?!])\s+/)
 // is short, says what to do and comes again next to the question.
 export const plainRule = 'Hable como en una charla con un conocido, con palabras de todos los días que cualquiera entienda a la primera. Nada de acertijos, metáforas ni frases solemnes. No use palabras como florecer, germinar, nutrirse, fluir, energía, plenitud o proceso. Diga las cosas por su nombre y con frases cortas, como en «Los dos llegan cansados y ya casi no hablan». No suponga si le habla a un hombre o a una mujer.'
 export const adviceRule = advice => advice
-  ? 'La persona pide un consejo. Dele uno solo, concreto y fácil de hacer, que la acerque a lo que busca.'
+  ? 'La persona pide un consejo. Dele uno solo, breve y específico para esta carta y esta consulta, sacado de lo que dice literalmente la carta. No invente rutinas ni consejos genéricos o repetitivos (como «revisar sus finanzas», «organizar un presupuesto sencillo», «dedicar un día esta semana» o «actualizar su portafolio»), salvo que la consulta y la carta hablen de eso de forma directa.'
   : 'La persona no pidió consejos. No le diga qué hacer y no proponga pasos, tareas, ejercicios ni frases para decirle a alguien. Solo responda lo que pregunta.'
 // The first words of an answer decide the rest of it.
 export const openingRule = question => asksWhy(question)
