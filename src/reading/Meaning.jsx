@@ -9,7 +9,7 @@ import { schoolMethods, schoolPairsFor, schoolStudy } from './escuelaMarsella'
 import { traditionalMeaning } from './heritage'
 import { ReadingTools } from './readingTools'
 import { agree } from './profile'
-import { oracleTreatiseHref, oracleTreatiseSource } from './oracleTreatise'
+import { oracleTreatiseHref, oracleTreatiseSource, oracleTreatiseSummary } from './oracleTreatise'
 
 const references = {
   waite: ['A. E. Waite', 'https://www.globalgreyebooks.com/online-ebooks/arthur-edward-waite_pictorial-key-to-the-tarot_complete-text.html'],
@@ -68,12 +68,8 @@ export default function Meaning({ card, question = '', library }) {
     const historic = card.treatise
     const oldKey = historic?.[card.inverted ? 'reversed' : 'upright']
     return <>
-      {info.keys && !info.meaning.startsWith(info.keys) && <p className="keywords">{info.keys}</p>}
-      <p>{meaning}</p>
-      {symbol?.kind === 'spanish' && <details className="symbol-notes">
-        <summary>El palo de {symbol.name}</summary>
-        <p>{symbol.note}</p>
-      </details>}
+      {info.keys && <p className="keywords">{info.keys}</p>}
+      <p>{oracleTreatiseSummary(card)}</p>
       <details className="symbol-notes">
         <summary>Matices del tratado · carta {card.number}</summary>
         {oldKey && <p><strong>{card.inverted ? 'Invertida' : 'Al derecho'}:</strong> {oldKey}.</p>}

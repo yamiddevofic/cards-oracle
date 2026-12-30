@@ -14,13 +14,21 @@ export function paths(count, spread, revealed) {
       }
       return runs.filter(run => run.length >= 2).map(run => ({ key: run.join('-'), indices: run, axis, sequence: true }))
     })
-    const fullyRevealed = lines.length === 6 && count >= 42 &&
-      Array.from({ length: 42 }, (_, i) => !visible || visible.has(i)).every(Boolean)
-    if (!fullyRevealed) return rows
     const columns = Array.from({ length: 7 }, (_, column) => {
-      const indices = lines.map(([, ...cards]) => cards[column] - 1)
-      return { key: indices.join('-'), indices, axis: 'Paralela ' + (column + 1) + ' · desde la derecha · líneas 1 a 6', sequence: false }
-    })
+      const seen = lines.map(([, ...cards]) => cards[column] - 1).filter(n => n < count && (!visible || visible.has(n)))
+      const runs = []
+      for (const n of seen) {
+        const last = runs.at(-1)
+        if (last && n === last.at(-1) + 7) last.push(n)
+        else runs.push([n])
+      }
+      return runs.filter(run => run.length >= 2).map(run => ({
+        key: run.join('-'),
+        indices: run,
+        axis: 'Paralela ' + (column + 1) + ' · desde la derecha · líneas 1 a 6',
+        sequence: false,
+      }))
+    }).flat()
     return [...rows, ...columns]
   }
   const groups = new Map()

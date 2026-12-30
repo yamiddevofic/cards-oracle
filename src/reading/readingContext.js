@@ -57,8 +57,8 @@ function requested(groups, question, main, named) {
     }
   }
   const lines = groups.filter(g => g.axis !== 'Orden de lectura' && (g.indices.length === 3 ||
-    (g.indices.length === 7 && /^Línea \d/.test(g.axis))))
-  const columns = groups.filter(g => g.indices.length === 6 && /^Paralela \d/.test(g.axis))
+    (g.indices.length >= 2 && /^Línea \d/.test(g.axis))))
+  const columns = groups.filter(g => g.indices.length >= 2 && /^Paralela \d/.test(g.axis))
   if (text.includes('diagonal')) {
     const diagonals = lines.filter(g => g.axis.startsWith('Diagonal'))
     const specific = diagonals.filter(g => text.includes(cardTerms(g.axis)) ||
@@ -67,18 +67,23 @@ function requested(groups, question, main, named) {
   }
   if (text.includes('eje vertical')) return lines.filter(g => g.axis === 'Eje del tiempo')
   if (text.includes('eje horizontal')) return lines.filter(g => g.axis === 'El otro y usted')
-  if (/\b(?:columna|paralela|verticales?)\b/.test(text)) {
+  const asksVertical = /\b(?:columna|paralela|verticales?)\b/.test(text)
+  const asksHorizontal = /\b(?:fila|linea|horizontales?)\b/.test(text)
+  if (asksVertical && asksHorizontal && columns.length && lines.length) {
+    return [...lines, ...columns]
+  }
+  if (asksVertical) {
     const selected = columns.filter(g => text.includes(cardTerms(g.axis.split('·')[0])))
     if (selected.length || columns.length) return selected.length ? selected : columns
     const classic = lines.filter(g => text.includes(cardTerms(g.axis)))
     return classic.length ? classic : lines
   }
-  if (/\b(?:fila|linea|eje|base|cima)\b/.test(text)) {
+  if (/\b(?:fila|linea|eje|base|cima|horizontales?)\b/.test(text)) {
     const selected = lines.filter(g => text.includes(cardTerms(g.axis.split('·')[0])))
     return selected.length ? selected : lines
   }
   if (named.length >= 2) return groups.filter(g => named.every(i => g.indices.includes(i)) &&
-    (g.indices.length === named.length || g.indices.length === 6 || g.indices.length === 7))
+    (g.indices.length === named.length || /^Línea \d|^Paralela \d/.test(g.axis)))
   return []
 }
 
@@ -92,7 +97,7 @@ export function highlights(reading, { question = withContext(reading.pregunta, r
   const fixed = Number.isInteger(focus)
   const main = fixed ? focus : named.length === 1 ? named[0] : null
   const picked = [], covered = new Set()
-  const oracleGroups = !!reading.metodo && groups.every(g => [6, 7].includes(g.indices.length))
+  const oracleGroups = !!reading.metodo && groups.every(g => /^(?:Línea|Paralela) \d/.test(g.axis))
   const limit = fixed ? 3 : count <= 3 ? 2 : count <= 6 ? 3 : count <= 9 ? 4 : 5
   function score(g) {
     const matches = g.indices.filter(i => named.includes(i)).length
@@ -111,8 +116,16 @@ export function highlights(reading, { question = withContext(reading.pregunta, r
     group.indices.forEach(i => covered.add(i))
   }
   const direct = requested(candidates, question, main, named)
-  const asksForAxis = /\b(?:fila|linea|columna|paralela|verticales?)\b/.test(cardTerms(question))
+  const asksForAxis = /\b(?:fila|linea|columna|paralela|verticales?|horizontales?)\b/.test(cardTerms(question))
   direct.slice(0, oracleGroups && asksForAxis ? direct.length : 2).forEach(add)
+  if (oracleGroups && !direct.length && !fixed) {
+    const firstRow = candidates.find(g => /^Línea \d/.test(g.axis))
+    const firstCol = candidates.find(g => /^Paralela \d/.test(g.axis))
+    if (firstRow && firstCol) {
+      add(firstRow)
+      add(firstCol)
+    }
+  }
   if (count <= 3) add(groups.find(g => g.indices.length === count))
   else if (main !== null) add(around(groups, main)[0])
   else if (hits.length && !named.length) add(groups.find(g => g.key === hits[0]))

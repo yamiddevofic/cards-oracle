@@ -10,6 +10,7 @@ import { ShareButton } from '../sharing/Share'
 import { preview } from './artwork'
 import { combinations } from './combinations'
 import { around, highlights } from './readingContext'
+import { findOracleLinks } from './oracleLinks'
 import Connections from './Connections'
 import DeckGuide from './DeckGuide'
 import CardAnswer from './CardAnswer'
@@ -41,6 +42,7 @@ export function Study({ index, spread, picked, revealed, question, detail, explo
   const target = oracleRowComplete ? -1 : index + 1 < total ? index + 1 : next
   const groups = around(combinations(picked, spread, question, revealed), index)
   const face = card.reversed ? card.inverted ? 'Invertida' : 'Al derecho' : ''
+  const oracleLinks = card.oracle && total > 1 ? findOracleLinks(picked, spread, revealed).filter(link => link.indices.includes(index)) : []
   return <Dialog title={card.guide?.title || card.title} name="study" kind={wide ? 'wide' : 'side'} close={close} quote={share} view={index + (detail ? ' detalle' : '')}
     status={detail ? 'Detalle · ' + place : face || place}
     back={detail ? back : undefined} backLabel="Volver a la respuesta" seat={detail ? 46 : undefined}
@@ -53,7 +55,11 @@ export function Study({ index, spread, picked, revealed, question, detail, explo
     {!wide && !flat && <Loupe key={card.number} name={card.title} leave={close}/>}
     <div className="answer-view" hidden={detail}>
       {flat && <img className={'sheet-art' + (card.inverted ? ' inverse' : '')} src={card.image} alt=""/>}
-      <CardAnswer key={index} cards={picked} index={index} spread={spread} explore={explore} discuss={discuss} {...{ replies, reply, answered, keep }}/>
+      <CardAnswer key={index} cards={picked} index={index} spread={spread} explore={explore} discuss={discuss} {...{ replies, reply, answered, keep, revealed }}/>
+      {oracleLinks.length > 0 && <details className="symbol-notes" open>
+        <summary>Conexiones del tratado detectadas ({oracleLinks.length})</summary>
+        {oracleLinks.map((link, i) => <p key={i}><strong>{link.desde} + {link.con.join(', ')}</strong> ({link.donde}): {link.texto}</p>)}
+      </details>}
       {total > 1 && <Connections key={'vecinas' + index} brief cards={picked} focus={index} {...{ spread, groups, inspect, question }}/>}
     </div>
     {detail && <Detail key={index} {...{ card, index, picked, revealed, spread, groups, question, inspect, flat }}/>}
@@ -124,8 +130,12 @@ export function Message({ question, result, deckName, spread, picked, close, vis
         </div>}
         {written && result.reading?.balanza && <p className="note">{result.reading.balanza}</p>}
         <Prose text={result.text}/>
+        {written && result.reading?.crucesTratado?.length > 0 && <details className="symbol-notes">
+          <summary>Conexiones del tratado detectadas ({result.reading.crucesTratado.length})</summary>
+          {result.reading.crucesTratado.map((link, i) => <p key={i}><strong>{link.desde} + {link.con.join(', ')}</strong> ({link.donde}): {link.texto}</p>)}
+        </details>}
         {spread.oracleMethod && result.revealed && result.revealed < spread.positions.length && <p className="note">
-          Jess leyó las primeras {result.revealed / 7} de 6 líneas. Cierre este mensaje para revelar la siguiente; las paralelas se leen cuando las seis líneas estén completas.
+          Jess leyó {result.revealed / 7 === 1 ? 'la primera línea de 6' : `las primeras ${result.revealed / 7} de 6 líneas${result.revealed >= 14 ? ' junto con sus columnas verticales' : ''}`}. Cierre este mensaje para revelar la siguiente.
         </p>}
         {result.notesChanged && <div className="note" role="status">
           Cambió sus notas después de recibir este mensaje.

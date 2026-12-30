@@ -26,9 +26,13 @@ export default function Insight({ cards, group, spread, question, library }) {
   const { which, config, profile, notesFor, ...subject } = useSubject(library, question)
   const data = studyData({ cards, group, spread, ...subject, notes: notesFor(cards, [group.indices, ...group.indices.map(i => [i])]) })
   const id = JSON.stringify([config.provider, config.model, !!library, group.key, data])
-  const fullOracle = !library && spread?.oracleMethod && group.indices.length >= 6
-  const groupName = fullOracle ? group.indices.length === 7 ? 'esta línea completa' : 'esta paralela completa' : 'estas cartas juntas'
-  return <JessAnswer key={id} id={id} label={fullOracle ? 'Leer ' + (group.indices.length === 7 ? 'la línea' : 'la paralela') + ' completa con Jess' : 'Pedir a Jess que profundice'} waiting={'Leo ' + groupName + '…'} need="Conectar una IA para profundizar"
+  const oracleColumn = !library && spread?.oracleMethod && !group.sequence
+  const fullOracle = !library && spread?.oracleMethod && group.indices.length >= (oracleColumn ? 6 : 7)
+  const groupName = fullOracle ? oracleColumn ? 'esta paralela completa' : 'esta línea completa'
+    : oracleColumn ? 'esta columna vertical' : 'estas cartas juntas'
+  const label = fullOracle ? 'Leer ' + (oracleColumn ? 'la paralela' : 'la línea') + ' completa con Jess'
+    : oracleColumn ? 'Leer esta columna con Jess' : 'Pedir a Jess que profundice'
+  return <JessAnswer key={id} id={id} label={label} waiting={'Leo ' + groupName + '…'} need="Conectar una IA para profundizar"
     entry={{ ref: reference(which, cards, group.indices), question: subject.question }}
     ask={(signal, update) => deepen(config, data, group, signal, update, profile)}/>
 }

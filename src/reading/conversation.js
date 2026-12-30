@@ -10,11 +10,13 @@ import { contextPrompt, withContext } from './intake.js'
 import { addressRule, agree, readerPrompt } from './profile.js'
 import { asksForLore, correspondenceHint } from '../lore/correspondences.js'
 import { adviceRule, loyalRule, plainRule, wantsAdvice } from './intent.js'
+import { isOracleReading, oracleJessRule, oracleTreatiseSummary } from './oracleTreatise.js'
+import { oracleLinksPrompt } from './oracleLinks.js'
 
 const instructions = [
   'Usted es Jess, la tarotista, y conversa con alguien sobre su tirada. Conteste la última duda en español de Colombia, siempre de usted, en dos a cuatro frases. La primera frase responde justo lo que se pregunta. Use el hilo sin repetir la lectura.',
   plainRule, loyalRule,
-  'La tirada está cerrada. Nunca extraiga ni proponga cartas nuevas. Respete mazo, título, posición y orientación. Las claves ya incluyen la inversión y nunca son títulos.',
+  'La tirada está cerrada. Nunca extraiga ni proponga cartas nuevas. Respete mazo, título, posición y orientación, y básese exclusivamente en la descripción propia de las cartas de este mazo sin mezclar significados de otros mazos o barajas. Las claves ya incluyen la inversión y nunca son títulos.',
   'Apóyese en lo que significa la carta en su posición y, si hace falta, en su vecina. Mencione un símbolo solo si aclara la respuesta. Las frases entre comillas de la lectura son ejemplos, nadie se las ha dicho a la persona.',
   'Si la persona señala una contradicción o un error, reconózcalo y corrija la respuesta. No prediga ni atribuya intenciones.',
 ].join(' ')
@@ -73,10 +75,11 @@ export function followUpMessages(reading, summary, turns, next, matches = [], hi
         ? ' · Tradición: ' + reading.tradicion[i] : '')),
     palos && 'Asociaciones de la tirada: ' + palos,
     patrones && 'Hilo entre las cartas: ' + patrones,
+    oracleLinksPrompt(reading.crucesTratado),
     !reading.metodo && relationshipPrompt(reading, options),
     personalPrompt(reading, chosen, next.focus),
     contextPrompt(reading.contexto),
-    readerPrompt(profile),
+    readerPrompt(profile, next.question || withContext(pregunta, reading.contexto)),
     astrology.length && 'Referencias astrológicas pertinentes: ' + astrology.join(' '),
     reading.balanza && 'Recuento de la tirada: ' + reading.balanza,
   ].filter(Boolean).join('\n')
@@ -88,7 +91,9 @@ export function followUpMessages(reading, summary, turns, next, matches = [], hi
     : '') + (next.quote ? ' La persona seleccionó un fragmento. Responda sobre ese fragmento, con otras palabras y sin repetirlo.' : '')
   return [
     { role: 'system', content: [instructions + guidance,
-      reading.metodo && 'En el oráculo de dos barajas, respete las seis líneas leídas de derecha a izquierda. Si interpreta líneas ya reveladas, enlace sus claves como símbolos y no responda que no forman una frase ni que están dispersas. No mezcle filas ni presente los matices históricos como hechos o pronósticos.',
+      isOracleReading(reading) && oracleJessRule,
+      reading.crucesTratado?.length && 'Si la duda toca cartas con una conexión completa del tratado detectada arriba, mencione e integre esa conexión de forma natural y simbólica.',
+      reading.metodo && 'En el oráculo de dos barajas, lea las líneas horizontales de derecha a izquierda y, cuando haya más de una fila descubierta, analice también al mismo tiempo las columnas verticales (paralelas desde la derecha, líneas 1 a la última revelada). Enlace sus claves como símbolos, responda de forma natural y no diga que no forman una frase ni que están dispersas. No invente cartas de filas ocultas ni presente los matices históricos como hechos o pronósticos.',
       adviceRule(advice || wantsWords), addressRule(profile), personalContext(next.question, advice) ||
       personalContext(withContext(pregunta, reading.contexto), advice)].filter(Boolean).join(' ') },
     { role: 'user', content: context },
@@ -114,6 +119,7 @@ export async function clarify(config, result, turns, next, signal, update, { car
   const context = withContext(reading.pregunta, reading.contexto) + ' ' + next.question
   const simbolos = reading.cartas.map((c, i) => {
     if (!cards[i] || (cards.length > 11 && !details.includes(i))) return reading.simbolos?.[i]
+    if (cards[i].oracle) return ''
     const expanded = details.includes(i) || (cards.length <= 3 && !Number.isInteger(next.focus))
     return guideHint(cards[i], expanded, next.question) || symbolHint(association(cards[i], context), cards.length <= 3 || details.includes(i))
   })
@@ -122,7 +128,7 @@ export async function clarify(config, result, turns, next, signal, update, { car
     // In a short reading the oriented tradition and image already cover this
     // card. An older predictive gloss can obscure the user's actual question.
     if (cards.length <= 11 && cards[i].tradition === 'waite' && reading.tradicion?.[i] && simbolos[i]) return c
-    const extra = meaningExcerpt(cards[i], context)
+    const extra = cards[i].oracle ? oracleTreatiseSummary(cards[i], 360) : meaningExcerpt(cards[i], context)
     return extra ? { ...c, significado: extra } : c
   })
   // Signs and letters are many words. They travel when they are asked for, or

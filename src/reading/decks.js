@@ -1,5 +1,4 @@
 import { marsellaCards } from './marsella.js'
-import { reflections } from './oracle.js'
 import { kierPlates } from './kierPlates.js'
 import { symbolonPlates } from './symbolonPlates.js'
 import { kier as kierLinks } from './links/kier.js'
@@ -32,9 +31,16 @@ function oracleCard(c, i) {
   const { valor, palo } = c.carta
   const rank = valor === 'caballero' ? 'Caballo' : valor[0].toUpperCase() + valor.slice(1)
   const title = rank + ' de ' + palo[0].toUpperCase() + palo.slice(1) + (i < 38 ? ' · I' : ' · II')
-  const [upright, reversed] = reflections[i]
-  return { ...card(c.numero, 'baraja_span/' + c.numero + '.jpg', title,
-    c.palabras_clave, upright, c.palabras_clave_al_reves, reversed, palo), oracle: true, treatise: oracleTreatise[i] }
+  const detail = oracleTreatise[i].detail.trim()
+  const uprightKeys = c.palabras_clave?.trim() || oracleTreatise[i].upright
+  const reversedKeys = c.palabras_clave_al_reves?.trim() || oracleTreatise[i].reversed
+  const base = card(c.numero, 'baraja_span/' + c.numero + '.jpg', title,
+    uprightKeys, detail, reversedKeys, detail, palo)
+  return {
+    ...base,
+    reversed: reversedKeys ? { keys: reversedKeys, meaning: detail } : null,
+    oracle: true, treatise: oracleTreatise[i],
+  }
 }
 
 // The two decks share a source file, but palabras_clave belongs to the

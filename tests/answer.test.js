@@ -57,7 +57,7 @@ test('El mensaje empieza por la respuesta a la pregunta, con y sin IA', () => {
     const task = readingMessages(payload(question, spread.oracleMethod ? 'Oráculo' : 'Rider-Waite', spread, picked)).at(-1).content.split('\n').at(-1)
     if (spread.oracleMethod) {
       assert.match(task, /Aplique el método histórico de las dos barajas/)
-      assert.match(task, /la primera línea completa/)
+      assert.match(task, /líneas horizontales.*columnas verticales/i)
     } else {
       assert.match(task, /Primer párrafo: una o dos frases que respondan la consulta de forma directa/)
       if (spread.key && picked.length > 3) assert.ok(task.includes('«' + spread.positions[spread.key[0]] + '»'), spread.name)

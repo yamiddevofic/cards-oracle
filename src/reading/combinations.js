@@ -6,7 +6,8 @@ import { wantsAdvice } from './intent.js'
 import { linkStory, profile } from './links/profiles.js'
 import { association } from './traditions.js'
 import { oracleThemes } from './oracle.js'
-import { oracleTreatiseText } from './oracleTreatise.js'
+import { oracleTreatiseHref, oracleTreatiseSource, oracleTreatiseSummary } from './oracleTreatise.js'
+import { findOracleLinks, formatOracleLinks } from './oracleLinks.js'
 import { contrast, documented, exampleSources, repeatedRank, suitRule, trioTradition } from './pairings.js'
 
 // Short noun phrases derived from the 40-card deck's own descriptions.
@@ -126,11 +127,21 @@ function example([left, center, right], symbols, question, topic) {
 }
 
 export function describe(cards, symbols, question, topic, axis = '') {
-  if ([6, 7].includes(cards.length) && cards.every(card => card.oracle)) {
-    const label = cards.length === 7 ? axis + ', leída de derecha a izquierda' : axis + ', siguiendo las líneas 1 a 6'
+  if (cards.every(card => card.oracle) && (axis.startsWith('Paralela') || [6, 7].includes(cards.length))) {
+    const isColumn = axis.startsWith('Paralela')
+    const label = isColumn ? axis + ', siguiendo las líneas reveladas' : axis + ', leída de derecha a izquierda'
+    const links = findOracleLinks(cards)
+    const rules = links.map(link => ({
+      kind: 'Cruce del tratado de 1870',
+      pair: `${link.desde} + ${link.con.join(', ')}`,
+      note: link.texto,
+      source: oracleTreatiseSource,
+      href: oracleTreatiseHref,
+    }))
     const story = label + ': ' + cards.map(card =>
-      card.title + ' (' + (card.inverted ? 'invertida' : 'al derecho') + ') — ' + oracleTreatiseText(card, 160)).join(' → ')
-    return { text: story, story, test: '', rules: [], specific: true }
+      card.title + ' (' + (card.inverted ? 'invertida' : 'al derecho') + ') — ' + oracleTreatiseSummary(card, 160)).join(' → ') +
+      (links.length ? ' Cruces del tratado: ' + formatOracleLinks(links, 4).join(' · ') : '')
+    return { text: story, story, test: '', rules, specific: true }
   }
   const [a, b, c] = cards
   const exact = documented(cards)
@@ -144,7 +155,14 @@ export function describe(cards, symbols, question, topic, axis = '') {
       if (link) rules.push({ ...link, pair: pair.map(card => card.title).join(' + ') })
     }
   }
-  const sources = rules.filter(Boolean)
+  const oracleRules = cards.every(card => card.oracle) ? findOracleLinks(cards).map(link => ({
+    kind: 'Cruce del tratado de 1870',
+    pair: `${link.desde} + ${link.con.join(', ')}`,
+    note: link.texto,
+    source: oracleTreatiseSource,
+    href: oracleTreatiseHref,
+  })) : []
+  const sources = [...rules.filter(Boolean), ...oracleRules]
   if (tailored && !cards.some(card => card.inverted)) sources.push(...exampleSources(cards))
   if (!sources.length && a.tradition === 'waite') sources.push(contrast)
 

@@ -23,14 +23,14 @@ const calm = 900
 //
 // `reply` is what was already written about a single card, by Jess or by the
 // reader, and `answered` keeps what she writes now.
-export default function CardAnswer({ cards, index, spread, explore, discuss, replies, reply: given, answered, keep }) {
+export default function CardAnswer({ cards, index, spread, explore, discuss, replies, reply: given, answered, keep, revealed }) {
   const { deck, config, notes, profile, question, clarifications, busy, tired, settings } = useContext(ReadingTools)
   const card = cards[index]
   const info = face(card)
   const single = cards.length === 1
   const mine = notes[index]
   const ready = agree(cardAnswer({ card, index, spread, question: withContext(question, clarifications), reverse: config.reverse }), profile)
-  const data = replyData({ cards, index, deckName: DECK_OPTIONS.find(d => d.value === deck).label, spread, question, notes, clarifications, reverse: config.reverse })
+  const data = replyData({ cards, index, deckName: DECK_OPTIONS.find(d => d.value === deck).label, spread, question, notes, clarifications, reverse: config.reverse, revealed })
   const jess = useJessAnswer({
     id: JSON.stringify(['respuesta', config.provider, config.model, data]),
     entry: { ref: reference(deck, cards, [index]), question },

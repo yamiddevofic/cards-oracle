@@ -9,6 +9,8 @@ import { grid, ratio } from '../src/reading/layout.js'
 import { keyPlaces, mainAnswer } from '../src/reading/answer.js'
 import { interpret, localReading, payload, readingMessages, readingSoFar } from '../src/reading/interpret.js'
 import { checkReading, ReadingMismatch } from '../src/reading/checkReading.js'
+import { oracleTreatiseSummary } from '../src/reading/oracleTreatise.js'
+import { findOracleLinks } from '../src/reading/oracleLinks.js'
 import { DECK_OPTIONS } from '../src/constants/decks.js'
 import { backs, backRegion, backStyle, isBack } from '../src/reading/backs.js'
 
@@ -107,7 +109,7 @@ test('Las posiciones visibles y los mensajes cubren todas las tiradas y los 78 t
   }
 })
 
-test('El oráculo de 42 cartas deja leer solo las filas completas y reserva las columnas para el final', () => {
+test('El oráculo de 42 cartas analiza filas y columnas al tiempo solo cuando hay más de una fila descubierta', () => {
   const spread = spreads.find(item => item.oracleMethod)
   const picked = decks.oraculo.slice(0, 42)
   const partial = count => readingSoFar({ question: '¿Cómo avanza mi proyecto?', deckName: 'Oráculo', spread, picked,
@@ -123,20 +125,77 @@ test('El oráculo de 42 cartas deja leer solo las filas completas y reserva las 
   assert.ok(!JSON.stringify(first).includes(picked[7].title))
   assert.match(localReading('¿Cómo avanza mi proyecto?', spread, picked.slice(0, 7), first), /Línea 1, de derecha a izquierda:/)
   const eight = partial(8).reading
-  assert.deepEqual(eight.relaciones.map(group => group.key), ['0-1-2-3-4-5-6'])
+  assert.deepEqual(eight.relaciones.map(group => [group.key, group.sequence]), [
+    ['0-1-2-3-4-5-6', true],
+    ['0-7', false],
+  ])
   const nine = partial(9).reading
-  assert.deepEqual(nine.relaciones.map(group => group.key), ['0-1-2-3-4-5-6', '7-8'])
+  assert.deepEqual(nine.relaciones.map(group => [group.key, group.sequence]), [
+    ['0-1-2-3-4-5-6', true],
+    ['7-8', true],
+    ['0-7', false],
+    ['1-8', false],
+  ])
   const twoRows = partial(14).reading
-  assert.deepEqual(twoRows.relaciones.map(group => group.indices.length), [7, 7])
+  assert.equal(twoRows.relaciones.filter(group => group.sequence && group.indices.length === 7).length, 2)
+  assert.equal(twoRows.relaciones.filter(group => !group.sequence && group.indices.length === 2).length, 7)
+  assert.match(localReading('¿Cómo avanza mi proyecto?', spread, picked.slice(0, 14), twoRows), /Columnas verticales \(paralelas desde la derecha\):/)
   const complete = partial(42).reading
-  assert.equal(complete.relaciones.filter(group => group.indices.length === 7).length, 6)
-  assert.equal(complete.relaciones.filter(group => group.indices.length === 6).length, 7)
+  assert.equal(complete.relaciones.filter(group => group.sequence && group.indices.length === 7).length, 6)
+  assert.equal(complete.relaciones.filter(group => !group.sequence && group.indices.length === 6).length, 7)
+})
+
+test('Detecta cruces explícitos del tratado entre cartas reveladas sin filtrar ocultas ni ignorar orientación', () => {
+  const two = decks.oraculo[1] // #2 Ilustración → al lado del 13
+  const thirteen = decks.oraculo[12] // #13 Matrimonio
+  const spread = freeSpread(2)
+  const hidden = findOracleLinks([two, thirteen], spread, [0])
+  assert.deepEqual(hidden, [])
+
+  const visible = findOracleLinks([two, thirteen], spread, [0, 1])
+  assert.ok(visible.some(link => link.source === 0 && link.targets.includes(1) && link.exacta && /13/.test(link.texto)))
+
+  const data = payload('¿Cómo me va en el amor?', 'Oráculo', spread, [two, thirteen])
+  assert.ok(data.crucesTratado?.length > 0)
+  assert.match(localReading('¿Cómo me va en el amor?', spread, [two, thirteen], data), /Conexiones del tratado detectadas/)
+  assert.match(readingMessages(data)[1].content, /Conexiones explícitas del tratado detectadas/)
+
+  // Condición de orientación: #15 (Enfermedad) + #78 (Locura) solo aplica si #15 sale de cabeza (invertida).
+  const fifteen = decks.oraculo[14]
+  const seventyEight = decks.oraculo[77]
+  const uprightLinks = findOracleLinks([fifteen, seventyEight], spread)
+  assert.ok(!uprightLinks.some(link => link.source === 0 && /78/.test(link.texto)))
+  const reversedLinks = findOracleLinks([{ ...fifteen, inverted: true }, seventyEight], spread)
+  assert.ok(reversedLinks.some(link => link.source === 0 && /78/.test(link.texto)))
+
+  // Cruce vertical en la cuadrícula 6×7: fila 1 col 1 (#2) y fila 2 col 1 (#13).
+  const oracleSpread = spreads.find(item => item.oracleMethod)
+  const gridCards = decks.oraculo.slice(0, 42)
+  gridCards[0] = two
+  gridCards[7] = thirteen
+  const gridLinks = findOracleLinks(gridCards, oracleSpread, [0, 7])
+  assert.ok(gridLinks.some(link => link.source === 0 && link.targets.includes(7) && link.donde === 'juntas en la columna 1' && link.exacta))
+
+  // Regla de 3 cartas (#44 + #18 + #51 en línea): incompleta no se muestra; separadas en distintas filas tampoco; completa en la misma línea sí.
+  const fortyFour = decks.oraculo[43]
+  const eighteen = decks.oraculo[17]
+  const fiftyOne = decks.oraculo[50]
+  const trioGrid = Array.from({ length: 42 }, (_, i) => decks.oraculo[i === 0 ? 43 : i === 1 ? 17 : i === 2 ? 50 : 60])
+  assert.ok(!findOracleLinks(trioGrid, oracleSpread, [0, 1]).some(link => link.targets.includes(1)))
+  const completeTrio = findOracleLinks(trioGrid, oracleSpread, [0, 1, 2])
+  assert.ok(completeTrio.some(link => link.source === 0 && link.completa && link.exacta && link.donde === 'en la línea 1' && /44, 18 y 51/.test(link.texto)))
+  const splitGrid = Array.from({ length: 42 }, () => decks.oraculo[60])
+  splitGrid[0] = fortyFour
+  splitGrid[8] = eighteen
+  splitGrid[16] = fiftyOne
+  assert.ok(!findOracleLinks(splitGrid, oracleSpread, [0, 8, 16]).some(link => /44, 18 y 51/.test(link.texto)))
 })
 
 test('La consulta compacta usa la clave de la orientación correcta y solo envía la credencial a OpenRouter', async t => {
-  const data = payload('¿Cómo aprender?', 'Oráculo', freeSpread(1), [{ ...decks.oraculo[0], inverted: true }])
+  const reversed = { ...decks.oraculo[0], inverted: true }
+  const data = payload('¿Cómo aprender?', 'Oráculo', freeSpread(1), [reversed])
   const { lugar, preguntaDePosición, ...card } = data.cartas[0]
-  assert.deepEqual(card, { posición: 'Carta 1', carta: 'As de Oros (primera baraja)', orientación: 'invertida', claves: 'La desgracia', significado: decks.oraculo[0].reversed.meaning })
+  assert.deepEqual(card, { posición: 'Carta 1', carta: 'As de Oros (primera baraja)', orientación: 'invertida', claves: 'La desgracia', significado: oracleTreatiseSummary(reversed, 360) })
   assert.equal(lugar, freeSpread(1).meanings[0])
   assert.equal(preguntaDePosición, freeSpread(1).prompts[0])
   const calls = []
@@ -366,7 +425,7 @@ test('El mismo número del oráculo y de Kier usa fuentes distintas incluso en t
       assert.equal(b.claves, inverted ? 'Disputas' : 'Partida de campo')
       assert.ok(!JSON.stringify(a).includes(b.claves))
       assert.equal(a.significado, size <= 11 ? face(kier).meaning : undefined)
-      assert.equal(b.significado, size <= 11 ? face(spanish).meaning : undefined)
+      assert.equal(b.significado, size <= 11 ? oracleTreatiseSummary(spanish, size === 1 ? 360 : 180) : undefined)
     }
   }
 })
@@ -432,8 +491,14 @@ test('El control admite los textos de cada orientación, incluso si comparan con
         const basic = localReading('carta del día', spread, [card])
         assert.ok(data.cartas[0].claves)
         assert.doesNotMatch(basic, /undefined|\?\.|Hoy puedes [A-Z]/)
-        assert.equal(check(basic), basic)
-        assert.equal(check(face(card).meaning), face(card).meaning)
+        // Historical treatise entries cite neighboring card numbers and court cards.
+        if (card.oracle) {
+          assert.ok(basic.includes(oracleTreatiseSummary(card)))
+          assert.ok(face(card).meaning.length > 0 && face(card).keys.length > 0)
+        } else {
+          assert.equal(check(basic), basic)
+          assert.equal(check(face(card).meaning), face(card).meaning)
+        }
       }
     }
   }
@@ -449,4 +514,17 @@ test('Las respuestas personales se limpian y llegan a la IA solo como un resumen
   assert.deepEqual([{}, { trabajo: 'hogar' }, { trabajo: 'busca' }].map(trade.when), [false, false, true])
   assert.deepEqual(questions.filter(q => q.options).map(q => q.options.length >= 3), questions.filter(q => q.options).map(() => true))
   assert.equal(answerOf(questions.find(q => q.id === 'vinculo'), { trato: 'masculino', vinculo: 'casada' }), 'Casado')
+
+  // En preguntas generales no orienta hacia búsqueda de empleo ni profesión y prioriza el perfil completo.
+  const fullProfile = cleanProfile({ nacimiento: '1992-05-14', trabajo: 'busca', oficio: 'desarrollo de software', vinculo: 'soltera' })
+  const generalPrompt = readerPrompt(fullProfile, '¿Qué necesito tener presente este 2027?')
+  assert.match(generalPrompt, /NO oriente la respuesta hacia la búsqueda de trabajo/)
+  assert.match(generalPrompt, /astrología, casas natales, numerología tántrica, carta natal del tarot/)
+  assert.match(generalPrompt, /Trabajo \(contexto secundario\):/)
+  assert.ok(generalPrompt.indexOf('Signo solar:') < generalPrompt.indexOf('Trabajo (contexto secundario):'))
+  assert.ok(generalPrompt.indexOf('Numerología tántrica') < generalPrompt.indexOf('Trabajo (contexto secundario):'))
+  assert.ok(generalPrompt.indexOf('Carta natal del tarot') < generalPrompt.indexOf('Trabajo (contexto secundario):'))
+  const workPrompt = readerPrompt(fullProfile, '¿Cómo consigo un mejor empleo?')
+  assert.doesNotMatch(workPrompt, /NO oriente la respuesta hacia la búsqueda de trabajo/)
+  assert.match(workPrompt, /Trabajo:/)
 })

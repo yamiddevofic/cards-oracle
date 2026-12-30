@@ -8,6 +8,7 @@ import { plainCards } from './plainCards.js'
 import { asksAhead, asksWhy, described, wantsAdvice } from './intent.js'
 import { schoolStudy } from './escuelaMarsella.js'
 import { marsellaResponse } from './marsella.js'
+import { oracleTreatiseSummary } from './oracleTreatise.js'
 
 // The answer of one card to the question, from the place where it fell. It
 // says it in the first sentence and then why. What to do comes only when it
@@ -83,7 +84,8 @@ export function placeAnswer(card, index, spread, question = '') {
 export function because(card, kind) {
   const { guide } = card
   if (guide && !guide.planes) return described(guide.views[kind === 'end' ? 2 : 0])
-  if (guide || card.oracle) return described(face(card).meaning)
+  if (card.oracle) return oracleTreatiseSummary(card)
+  if (guide) return described(face(card).meaning)
   if (card.tradition === 'waite') return plainCards[card.number - 1][card.inverted ? 1 : 0]
   if (card.tradition === 'marsella') {
     const note = traditionalMeaning(card)?.note
