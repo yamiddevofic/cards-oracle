@@ -158,7 +158,7 @@ const places = {
   study: ['detalle', 'fragmento', 'zoom'], detail: ['fragmento', 'significados', 'invertidas'], message: ['mensaje', 'fragmento', 'historial'], conversation: ['mensaje', 'ia', 'privacidad'],
   library: ['biblioteca', 'invertidas', 'mazo'], saved: ['significados', 'privacidad'], history: ['historial', 'registrar', 'codigo'], settings: ['ia', 'privacidad', 'sinconexion'],
   profile: ['sobreti', 'privacidad'], people: ['sobreti', 'privacidad'], account: ['codigo', 'cuenta', 'privacidad'], role: ['tarotista', 'privacidad', 'historial'], me: ['sobreti', 'privacidad'], register: ['registrar', 'historial'],
-  astrologia: ['astrologia', 'natal'], numerologia: ['numerologia', 'natal'], khabala: ['khabala', 'astrologia'], mazos: ['historia', 'mazo', 'biblioteca'], guide: ['empezar', 'mazo', 'tirada'],
+  astrologia: ['astrologia', 'natal'], numerologia: ['numerologia', 'natal'], khabala: ['khabala', 'astrologia'], mazos: ['historia', 'mazo', 'biblioteca'], appropriati: ['historia', 'mazo', 'ia'], guide: ['empezar', 'mazo', 'tirada'],
 }
 // Clients, accounts and written down readings are matters of tarot readers.
 const readers = ['cuenta', 'registrar']
@@ -178,6 +178,7 @@ const greetings = {
   message: 'Este es su mensaje. Si algo no le queda claro, pregúnteme.',
   conversation: 'Podemos hablar de toda la tirada o de una sola carta.',
   mazos: 'Aquí le cuento de dónde viene cada mazo y quién lo hizo.',
+  appropriati: 'Elija un triunfo, una persona y un tono para jugar a dedicar versos, como en la Italia del Renacimiento.',
   library: 'Aquí están todas las cartas. Puede combinar dos o tres para leerlas juntas.',
   saved: 'Aquí cuida lo que escribió sobre sus cartas y lo que me pidió guardar.',
   history: 'Estas son las lecturas que ha guardado. Toque una para volver a abrirla.',

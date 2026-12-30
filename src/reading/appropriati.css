@@ -1,0 +1,168 @@
+.appropriati {
+  display: grid;
+  gap: 18px;
+}
+
+.appropriati-intro {
+  color: var(--muted);
+  font-size: .9375rem;
+  line-height: 1.5;
+  margin: 0;
+}
+
+.appropriati-form {
+  display: grid;
+  gap: 12px;
+  padding: 14px 16px;
+  border-radius: 14px;
+  background: #ffffff08;
+  border: 1px solid var(--line);
+}
+
+.appropriati-fields {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(210px, 1fr));
+  gap: 10px 14px;
+}
+
+.appropriati-fields label {
+  display: grid;
+  gap: 5px;
+  font-size: .8125rem;
+  color: var(--muted);
+}
+
+.appropriati-fields input,
+.appropriati-card-select select {
+  width: 100%;
+  min-height: 40px;
+  padding: 8px 12px;
+  border-radius: 10px;
+  border: 1px solid var(--line);
+  background: #16090ccc;
+  color: var(--paper);
+  font: inherit;
+}
+
+.appropriati-bar {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px 16px;
+}
+
+.appropriati-tones {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+}
+
+.appropriati-card-select {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px;
+}
+
+.appropriati-card-select select {
+  width: auto;
+  min-width: 170px;
+  flex: 1;
+}
+
+.appropriati-stage {
+  display: grid;
+  grid-template-columns: minmax(150px, 210px) minmax(0, 1fr);
+  gap: 20px;
+  align-items: center;
+  padding: 18px;
+  border-radius: 16px;
+  background: linear-gradient(155deg, #2a1117, #16080b 75%);
+  border: 1px solid #f0cd8f33;
+}
+
+.appropriati-art {
+  display: grid;
+  justify-items: center;
+  gap: 8px;
+  text-align: center;
+}
+
+.appropriati-art img {
+  width: 100%;
+  max-width: 186px;
+  aspect-ratio: 2 / 3.4;
+  object-fit: cover;
+  border-radius: 10px;
+  box-shadow: 0 12px 28px #000a;
+  border: 1px solid #f0cd8f40;
+}
+
+.appropriati-art span {
+  font-size: .8125rem;
+  color: var(--gold);
+  font-weight: 600;
+}
+
+.appropriati-verse {
+  display: grid;
+  gap: 12px;
+  min-width: 0;
+}
+
+.appropriati-verse h3 {
+  margin: 0;
+  font: 600 clamp(1.25rem, 1.05rem + .8vw, 1.65rem)/1.2 var(--serif);
+  color: #ffe6b7;
+}
+
+.appropriati-poem {
+  margin: 0;
+  padding: 14px 16px;
+  border-left: 3px solid #f0cd8f88;
+  border-radius: 0 10px 10px 0;
+  background: #ffffff06;
+  font: italic 500 clamp(1rem, .95rem + .35vw, 1.1875rem)/1.7 var(--serif);
+  color: #f8eed9;
+  white-space: pre-line;
+  overflow-wrap: anywhere;
+}
+
+.appropriati-note {
+  margin: 0;
+  font-size: .9375rem;
+  color: #e6d6d0;
+  font-style: italic;
+}
+
+.appropriati-meta {
+  margin: 0;
+  font-size: .75rem;
+  color: var(--muted);
+}
+
+.appropriati-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  align-items: center;
+}
+
+@media (max-width: 640px) {
+  .appropriati-stage {
+    grid-template-columns: 1fr;
+    justify-items: center;
+    text-align: center;
+  }
+  .appropriati-art img {
+    max-width: 150px;
+  }
+  .appropriati-poem {
+    text-align: left;
+    width: 100%;
+  }
+  .appropriati-actions {
+    justify-content: center;
+  }
+}

@@ -34,6 +34,7 @@ import DeckTable from './reading/DeckTable'
 import RiderVariant from './reading/RiderVariant'
 import { Message, Study } from './reading/Dialogs'
 import Library from './reading/Library'
+import AppropriatiDialog from './reading/AppropriatiDialog'
 import RoleDialog from './shell/RoleDialog'
 import { useRole } from './shell/useRole'
 import SavedMeanings from './reading/SavedMeanings'
@@ -764,6 +765,7 @@ function Mesa({ initialPreferences, initialConsultants = [] }) {
       {modal === 'account' && <AccountDialog close={close}/>}
       {modal === 'register' && <ManualReading deck={deck} people={people.records} names={people.names} reverse={config.reverse} save={register} close={close}/>}
       {modal === 'library' && <Library key={shelved?.deck || ''} deck={deck} start={shelved} close={close} learn={key => openLore('mazos', key)}/>}
+      {modal === 'appropriati' && <AppropriatiDialog config={config} profile={profile} close={close} settings={() => open('settings')} play={play}/>}
       {modal === 'saved' && <SavedMeanings close={close} visit={place => { look(place); show('library') }}/>}
       {modal === 'history' && <HistoryDialog {...{ role, history, close, resume, saveCurrent }} consultants={people.records}
         onPersonChange={(id, name, consultantId) => { if (id === history.savedId) sitPerson(name, consultantId) }}
