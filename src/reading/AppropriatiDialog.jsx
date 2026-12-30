@@ -88,6 +88,11 @@ export default function AppropriatiDialog({ config, profile, close, settings, pl
   return <Dialog title="Tarocchi Appropriati" kind="wide" name="appropriati" close={() => { stop(); close() }}
     status="Juego de salón · siglos XVI y XVII">
     <div className="appropriati">
+      <figure className="appropriati-banner">
+        <img src="/images/historia/tarocchi-appropriati.webp" width="1280" height="720"
+          alt="Un joven noble sostiene tres cartas de tarot frente a dos damas en un salón renacentista italiano con mesa cubierta de terciopelo rojo"/>
+        <figcaption>Recreación ilustrativa del juego de salón en la Italia del Renacimiento.</figcaption>
+      </figure>
       <p className="appropriati-intro">
         En la Italia renacentista, los triunfos del tarot se adaptaban a personas reales con versos breves, entre el halago, el humor y la sátira amable. Esto es solo literatura y juego, sin predicción alguna.
       </p>

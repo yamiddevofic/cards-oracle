@@ -9,6 +9,7 @@ export function tableFiles() {
   const images = Object.values(decks).flat().flatMap(card => [card.image, preview(card.image)])
   return [...new Set(['/index.html', '/favicon.svg', '/favicon-96.png', '/apple-touch-icon.png',
     '/icon-192.png', '/icon-512.png', '/site.webmanifest', '/mesa-roja.webp', '/mesa-roja-vertical.webp',
+    '/images/historia/tarocchi-appropriati.webp',
     ...Object.values(backs), ...storyPictures.map(({ src }) => src), ...images])]
 }
 

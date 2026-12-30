@@ -9,9 +9,10 @@ import { howMany } from '../src/reading/spreads.js'
 
 test('La copia incluye las imágenes y reversos de todos los mazos, sin rutas externas ni de usuario', () => {
   const files = tableFiles()
-  assert.equal(files.length, 685 + storyPictures.length)
+  assert.equal(files.length, 686 + storyPictures.length)
   assert.equal(new Set(files).size, files.length)
-  assert.equal(files.filter(f => f.startsWith('/images/')).length, 676 + storyPictures.length)
+  assert.equal(files.filter(f => f.startsWith('/images/')).length, 677 + storyPictures.length)
+  assert.ok(files.includes('/images/historia/tarocchi-appropriati.webp'))
   assert.equal(files.filter(f => f === backs.oraculo).length, 1)
   assert.ok(Object.values(backs).every(url => files.includes(url)))
   for (const file of files) {

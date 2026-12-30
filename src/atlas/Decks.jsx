@@ -72,6 +72,18 @@ function Basics({ deck, seeCards, words }) {
   </>
 }
 
+const extraPictures = {
+  marsella: {
+    'Tarocchi Appropriati: jugar con versos': {
+      src: '/images/historia/tarocchi-appropriati.webp',
+      width: 1280,
+      height: 720,
+      alt: 'Un joven noble sostiene tres cartas de tarot frente a dos damas en un salón renacentista italiano con mesa cubierta de terciopelo rojo',
+      caption: 'Recreación ilustrativa del juego de salón en la Italia del Renacimiento.',
+    },
+  },
+}
+
 // Then what happened, in order, with each picture next to what it shows.
 function Past({ deck }) {
   const { chapters, gallery, unknown, sources } = deckStories[deck]
@@ -79,9 +91,16 @@ function Past({ deck }) {
   return <>
     <ol className="story-path">{chapters.map(([title, ...text], i) => {
       const pictures = (beside[i] || []).map(at => gallery[at])
-      return <li key={title} data-pictures={pictures.length || undefined}>
+      const extra = extraPictures[deck]?.[title]
+      return <li key={title} data-pictures={(pictures.length || (extra ? 1 : 0)) || undefined}>
         <div><h3>{title}</h3>{text.map(part => <p key={part}>{part}</p>)}</div>
-        {!!pictures.length && <div className="story-pictures">{pictures.map(picture => <Picture key={picture.src} picture={picture}/>)}</div>}
+        {(!!pictures.length || extra) && <div className="story-pictures">
+          {pictures.map(picture => <Picture key={picture.src} picture={picture}/>)}
+          {extra && <figure className="story-illustration">
+            <img src={extra.src} width={extra.width} height={extra.height} alt={extra.alt}/>
+            <figcaption>{extra.caption}</figcaption>
+          </figure>}
+        </div>}
       </li>
     })}</ol>
     {unknown && <p className="note"><strong>Lo que no se sabe. </strong>{unknown}</p>}

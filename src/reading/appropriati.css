@@ -3,6 +3,31 @@
   gap: 18px;
 }
 
+.appropriati-banner {
+  margin: 0;
+  border-radius: 16px;
+  overflow: hidden;
+  border: 1px solid #f0cd8f38;
+  background: #14070a;
+  box-shadow: 0 14px 36px #0009;
+}
+
+.appropriati-banner img {
+  display: block;
+  width: 100%;
+  height: auto;
+  aspect-ratio: 16 / 9;
+  object-fit: cover;
+}
+
+.appropriati-banner figcaption {
+  padding: 7px 14px;
+  font-size: .75rem;
+  color: var(--muted);
+  text-align: center;
+  border-top: 1px solid var(--line);
+}
+
 .appropriati-intro {
   color: var(--muted);
   font-size: .9375rem;
